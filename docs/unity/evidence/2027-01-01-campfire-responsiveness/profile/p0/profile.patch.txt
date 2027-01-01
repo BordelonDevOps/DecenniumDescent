@@ -1,0 +1,236 @@
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
+@@ -1039,7 +1039,7 @@
+         // Exactly one submission may own the session. World and UI input remain gated
+         // until we have published its result. No Unity object is touched on the worker.
+         private static void WarmChoices(CampfireSourceSession owner,string selection,Snapshot state)
+-        {
++        { using var __probeScope9=global::TraceClock.Meter(9);
+             if(!CampfireCompletionProfile.IsSelected(state)||CampfireSourceSession.IsBattleFinished(state))return;
+             if(state.Encounter==null){owner.Options(selection);return;}
+             // Prime the same revision-bound, read-only projection Refresh requests. All
+@@ -1063,7 +1063,7 @@
+         private Action publishCommand;
+         public bool InputBusy=>!isActiveAndEnabled||LoadingEncounter||pendingCommand!=null;
+         private void RunCommand(Command command,CommandSource source=CommandSource.Direct,Action completed=null)
+-        {
++        { using var __probeScope14=global::TraceClock.Meter(14);
+             bool enemy=command==null,route=source==CommandSource.Route;
+             var submittedPanel=panel;
+             long submittedIntent=intentGeneration;
+@@ -1075,7 +1075,7 @@
+             double copied=Stamp();
+             CampfireAttackPreview forecast=null;
+             CommandResult Resolve()
+-            {
++            { using var __probeScope11=global::TraceClock.Meter(11);
+                 if(enemy)return owner.StepEnemy();
+                 if(command.ExpectedRevision==before.Revision&&Forecastable(command,before)){
+                     try{forecast=owner.PreviewAttack(command);}
+@@ -1094,7 +1094,7 @@
+                 &&before.WorldTraversals[0].StartedRevision==before.Revision
+                 &&before.WorldTraversals[0].Status==WorldTraversalStatus.Moving;
+             CommandResult ResolveAndPrepare()
+-            {
++            { using var __probeScope22=global::TraceClock.Meter(22);
+                 var watch=measure?System.Diagnostics.Stopwatch.StartNew():null;
+                 var result=Resolve();
+                 if(measure){commandMs=watch.Elapsed.TotalMilliseconds;watch.Restart();}
+@@ -1126,7 +1126,7 @@
+                 return result;
+             }
+             void Publish(Func<CommandResult> read)
+-            {
++            { using var __probeScope12=global::TraceClock.Meter(12);
+                 double resolved=Stamp();
+                 Command committedForPacing=null;
+                 try {
+@@ -1251,7 +1251,7 @@
+             }
+         }
+         private void Update()
+-        {
++        { using var __probeScope0=global::TraceClock.Meter(0);
+             if(measure){
+                 double now=Time.realtimeSinceStartupAsDouble;
+                 if(frameStart>0&&(now-frameStart)>.1)Debug.Log($"CampfireFrame frame={Time.frameCount} gapMs={(now-frameStart)*1000:F1}");
+@@ -1299,7 +1299,7 @@
+         }
+         private void Refresh(bool autoSelect=true)=>RefreshPublished(autoSelect,null);
+         private void RefreshPublished(bool autoSelect,Snapshot publishedState)
+-        {
++        { using var __probeScope10=global::TraceClock.Meter(10);
+             if(panel==null||session==null)return;
+             editingStance=false;
+             var s=publishedState??session.Capture();presentation=s;logRound=s.Encounter?.Round??0;string active=s.Encounter?.CurrentActor;
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireTacticalWorld.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireTacticalWorld.cs
+@@ -485,7 +485,7 @@
+         }
+ 
+         private void Synchronize(Snapshot s,bool replacement=false)
+-        {
++        { using var __probeScope7=global::TraceClock.Meter(7);
+             if(replacement)lastPaidRevision=-1;
+             if(selection!=view.SelectedActor)ClearPointerPreview();
+             EnsureEnvironment(s);UpdateFireOutline(s);
+@@ -969,7 +969,7 @@
+         }
+ 
+         private void Update()
+-        {
++        { using var __probeScope1=global::TraceClock.Meter(1);
+             if(view==null||tacticalCamera==null)return;
+             var s=view.Snapshot;if(s==null)return;
+             if(fireOutline!=null){
+@@ -1068,7 +1068,7 @@
+         }
+ 
+         private void HandleInput()
+-        {
++        { using var __probeScope20=global::TraceClock.Meter(20);
+             manualPan=false;
+             pointerShot=default;
+             if(view.HandleCombatLogInput()){ClearWorldAim();UpdateHoverTarget(null);return;}
+--- a/com.decennium.foundation/Laboratory/Unity/CampfirePointAndClick.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfirePointAndClick.cs
+@@ -77,7 +77,7 @@
+             return true;
+         }
+         public void MoveToCell(int x,int y)
+-        {
++        { using var __probeScope16=global::TraceClock.Meter(16);
+             if(!Begin())return;
+             var s=view.Snapshot;var body=s.Actors.Single(a=>a.Id==actor);
+             destination=new Vector2Int(x,y);
+@@ -161,7 +161,7 @@
+ 
+         internal int PlannedAllowance { get; private set; }
+         private bool Plan(Snapshot s)
+-        {
++        { using var __probeScope17=global::TraceClock.Meter(17);
+             if(!FindPath(s,actor,target,destination,ordinary,view.AvailableOptions,planned))return false;
+             PlannedAllowance=planned.Count;
+             if(!ordinary&&planned.Count>0){
+@@ -175,7 +175,7 @@
+             =>PreviewSteps(x,y,targetId,path,out hint,out _);
+ 
+         internal bool PreviewSteps(int x,int y,string targetId,List<Vector2Int> path,out string hint,out int budgetSteps)
+-        {
++        { using var __probeScope19=global::TraceClock.Meter(19);
+             budgetSteps=0;
+             if(path==null)throw new ArgumentNullException(nameof(path));
+             path.Clear();hint="";
+@@ -234,7 +234,7 @@
+         }
+ 
+         private static bool FindPath(Snapshot s,string mover,string targetId,Vector2Int goal,bool outside,IReadOnlyList<Command> available,List<Vector2Int> path)
+-        {
++        { using var __probeScope2=global::TraceClock.Meter(2);
+             path.Clear();
+             var body=s.Actors.Single(a=>a.Id==mover);
+             bool fractional=!outside&&s.WorldTraversals.Any(e=>e.ActorId==mover&&e.DistanceFeet>default(RuleQuantity)&&e.DistanceFeet<new RuleQuantity(5));
+@@ -267,7 +267,7 @@
+         }
+         private void Update()=>Pump(null);
+         private void Pump(Snapshot initialPlan)
+-        {
++        { using var __probeScope5=global::TraceClock.Meter(5);
+             if(!Active||view==null||view.CombatLogOwnsInput||view.ConsumeCancelInput()||view.InputBusy)return;
+             if(stopAfterCommit){view.CancelNavigation();return;}
+             var s=view.Snapshot;
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireTacticalGuides.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireTacticalGuides.cs
+@@ -171,7 +171,7 @@
+             shownShot=pointerShot=default;primaryForecast=null;
+         }
+         private void LateUpdate()
+-        {
++        { using var __probeScope3=global::TraceClock.Meter(3);
+             ObservePlayback();
+             PoseCharacters();
+             if(view==null||!view.isActiveAndEnabled||tacticalCamera==null||navigation==null||IsFollowingAttack){
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireCombatFeedback.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireCombatFeedback.cs
+@@ -407,7 +407,7 @@
+         }
+ 
+         private void LateUpdate()
+-        {
++        { using var __probeScope4=global::TraceClock.Meter(4);
+             float now=Time.realtimeSinceStartup;
+             foreach(var bubble in pool){
+                 if(!bubble.Root.gameObject.activeSelf)continue;
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireAutoParty.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireAutoParty.cs
+@@ -203,7 +203,7 @@
+         }
+ 
+         private void TickParty()
+-        {
++        { using var __probeScope15=global::TraceClock.Meter(15);
+             if(!partyAuto||InputBusy||BattleFinished||panel==null||session==null)return;
+             if(panel.ClassListContains("menu-open")||IsTargeting||PreparationPlaybackActive
+                 ||partyRoute!=null&&partyRoute.Active||Time.realtimeSinceStartup<partyReady
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireWaystationPresentation.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireWaystationPresentation.cs
+@@ -35,7 +35,7 @@
+             =>new Vector3(((float)((double)x.Numerator/x.Denominator)-2)*Cell,0,((float)((double)y.Numerator/y.Denominator)-2)*Cell);
+ 
+         public static bool CanDisplayActor(Snapshot snapshot,string actorId)
+-        {
++        { using var __probeScope6=global::TraceClock.Meter(6);
+             if(snapshot==null)return false;
+             if(!CampfireApproachProfile.IsSelected(snapshot))return true;
+             if(!CampfireApproachProfile.IsLocal(snapshot,actorId))return false;
+@@ -52,7 +52,7 @@
+             return true;
+         }
+         internal static bool TryPresentedPosition(Snapshot snapshot,string actorId,out Vector3 position)
+-        {
++        { using var __probeScope18=global::TraceClock.Meter(18);
+             position=Vector3.zero;
+             if(!CanDisplayActor(snapshot,actorId))return false;
+             if(!CampfireApproachProfile.IsSelected(snapshot)||CampfireSourceScenario.Party.Contains(actorId)){
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireBattleCamera.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireBattleCamera.cs
+@@ -49,7 +49,7 @@
+             }
+         }
+         private void PresentCommit(Snapshot before,Snapshot after)
+-        {
++        { using var __probeScope21=global::TraceClock.Meter(21);
+             RecordBolts(before,after);
+             if(before==null||after==null||!CampfireCompletionProfile.IsSelected(after)){
+                 combatFeedback?.Record(before,after);return;
+@@ -543,7 +543,7 @@
+         }
+         private bool wasSoldierAiming;
+         private void TickImpact()
+-        {
++        { using var __probeScope23=global::TraceClock.Meter(23);
+             if(IsFollowingAttack&&!shotInFlight&&Time.realtimeSinceStartup>=impactAt)ReleaseStrike();
+             // Recover the lane once after a close shot. Never chase the pointer.
+             const string soldier=CampfireSourceRosterContent.Soldier;
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireCharacterMotion.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireCharacterMotion.cs
+@@ -50,7 +50,7 @@
+         }
+ 
+         private void PoseCharacters()
+-        {
++        { using var __probeScope8=global::TraceClock.Meter(8);
+             float now=Time.realtimeSinceStartup;
+             // Use the same displayed choice as the targeting guide. No target
+             // lookup, odds calculation or independent test of admissibility.
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireAbilityTargeting.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireAbilityTargeting.cs
+@@ -680,7 +680,7 @@
+         }
+ 
+         public void PreviewAbilityTarget(string actor,int x,int y)
+-        {
++        { using var __probeScope13=global::TraceClock.Meter(13);
+             if(!CanIssueWorldIntent||!IsTargeting)return;
+             // Crossing a tile boundary on the same visible character does not
+             // change a unit target. Ground and zone abilities still use exact cells.

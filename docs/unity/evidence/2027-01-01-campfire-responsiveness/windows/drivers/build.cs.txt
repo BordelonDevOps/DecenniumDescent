@@ -1,0 +1,118 @@
+using Decennium.Foundation.EditorTools;
+using Newtonsoft.Json;
+using System;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.Compilation;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+
+
+
+
+
+
+
+
+public static class CampfireStageCompilationEvidence
+{
+    static string Hash(string path) { using(var h=SHA256.Create()) return BitConverter.ToString(h.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant(); }
+    static string Resolve(string path)
+    {
+        if(Path.IsPathRooted(path)) return path;
+        var package=UnityEditor.PackageManager.PackageInfo.FindForAssetPath(path);
+        if(package!=null) return Path.Combine(package.resolvedPath,path.Substring(package.assetPath.Length).TrimStart('/','\\'));
+        return Path.Combine(Directory.GetParent(Application.dataPath).FullName,path);
+    }
+    public static string Run()
+    {
+        if(EditorApplication.isCompiling||EditorUtility.scriptCompilationFailed)throw new InvalidOperationException("Compilation is not clean.");
+        var assemblies=CompilationPipeline.GetAssemblies().Where(a=>a.name.StartsWith("Decennium.")).Select(a=>new {
+            name=a.name,defines=a.defines,output=a.outputPath,sha256=Hash(Resolve(a.outputPath)),
+            sources=a.sourceFiles.Select(p=>new {path=p,sha256=Hash(Resolve(p))}).ToArray()
+        }).ToArray();
+        var report=new {at=DateTime.UtcNow.ToString("O"),unity=Application.unityVersion,playing=Application.isPlaying,
+            compiling=EditorApplication.isCompiling,compilationFailed=EditorUtility.scriptCompilationFailed,assemblies};
+        string repo=SimpleBuildLocal.Out();
+        string output=Path.Combine(repo,"UNITY_COMPILATION.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(output));
+        File.WriteAllText(output,JsonConvert.SerializeObject(report,Formatting.Indented));
+        return assemblies.Length+" assemblies; "+assemblies.Sum(a=>a.sources.Length)+" source files; "+output;
+    }
+}
+
+// External build operation; retains each Development Player under a unique artifact directory.
+
+
+
+
+
+
+
+public static class CampfireFinishBuild
+{
+    [Serializable] private sealed class Record {public string result;public int errors;public int warnings;public ulong bytes;public string executable;public string unity;public string scene;public bool development;}
+    public static string Run()
+    {
+        if(Application.isPlaying)throw new InvalidOperationException("Stop Play Mode before building.");
+        string folder=Path.Combine(SimpleBuildLocal.Out(),"player");
+        if(Directory.Exists(folder))throw new IOException("Build destination already exists: "+folder);
+        Directory.CreateDirectory(folder);string executable=Path.Combine(folder,"CampfireAmbush.exe");
+        var pipeline=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/DecenniumTestOnly/Campfire3DPipeline.asset");
+        if(pipeline==null||!File.Exists(CampfirePlayableBuilder.ScenePath))throw new InvalidOperationException("Existing campfire scene or renderer missing.");
+        var previous=QualitySettings.renderPipeline;string product=PlayerSettings.productName;BuildReport report;
+        try {
+            PlayerSettings.productName="Decennium Descent - Campfire Ambush";QualitySettings.renderPipeline=pipeline;
+            report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{CampfirePlayableBuilder.ScenePath},locationPathName=executable,target=BuildTarget.StandaloneWindows64,options=BuildOptions.Development});
+        } finally {QualitySettings.renderPipeline=previous;PlayerSettings.productName=product;AssetDatabase.SaveAssets();}
+        string result=Path.Combine(folder,"BUILD_RESULT.json");
+        File.WriteAllText(result,JsonUtility.ToJson(new Record{result=report.summary.result.ToString(),errors=report.summary.totalErrors,warnings=report.summary.totalWarnings,bytes=report.summary.totalSize,executable=executable,unity=Application.unityVersion,scene=CampfirePlayableBuilder.ScenePath,development=true},true));
+        if(report.summary.result!=BuildResult.Succeeded)throw new InvalidOperationException("Build failed: "+result);
+        return result;
+    }
+}
+
+public static class SimpleBuildLocal { public static string Out(){ var args=Environment.GetCommandLineArgs(); int i=Array.IndexOf(args,"-simpleOut"); if(i<0)throw new InvalidOperationException("No output folder"); return args[i+1]; } public static void Run(){Debug.Log(CampfireStageCompilationEvidence.Run());PublicLogTest.Run(); Debug.Log(CampfireFinishBuild.Run());}}
+
+
+public static class PublicLogTest
+{
+    public static void Run(){
+        string output=Path.Combine(SimpleBuildLocal.Out(),"DISCLOSURE.txt");
+        try{
+            var assemblies=AppDomain.CurrentDomain.GetAssemblies();
+            Type Find(string name)=>assemblies.Select(a=>a.GetType("Decennium.Foundation."+name)).First(t=>t!=null);
+            var view=Find("Laboratory.CampfireAmbushView");
+            var mask=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic;
+            var matched=view.GetMethod("MatchedDefense",mask);
+            var plain=view.GetMethod("RollText",mask);
+            var ctor=Find("Laboratory.CampfireAttackPreview").GetConstructors(System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Single(c=>c.GetParameters().Length==14);
+            var args=ctor.GetParameters();
+            object Preview(bool exact)=>ctor.Invoke(new object[]{"target",8,13,6,2,"Ability",Activator.CreateInstance(args[6].ParameterType),false,args[8].ParameterType.IsValueType?Activator.CreateInstance(args[8].ParameterType):null,true,false,exact,"",0});
+            object Roll(int ac,int mod,int d)=>Activator.CreateInstance(Find("CombatAttackRoll"),System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance,null,new object[]{d,2,d,mod,ac,d+mod>=ac,false,1u,2u,2L},null);
+            object f=Preview(true),r=Roll(13,8,3);
+            string Read(object p,string target,object roll)=>(string)matched.Invoke(null,new[]{p,target,roll});
+            var report=new System.Text.StringBuilder();
+            void Check(string label,bool pass){if(!pass)throw new Exception(label);report.AppendLine(label+" PASS");}
+            string visible=Read(f,"target",r);
+            Check("Public matching defense and gap",visible.Contains("AC 13")&&visible.Contains("short by 2"));
+            Check("Missing preview",Read(null,"target",r)=="");
+            Check("Withheld preview",Read(Preview(false),"target",r)=="");
+            Check("Different target",Read(f,"other",r)=="");
+            Check("Different AC",Read(f,"target",Roll(14,8,3))=="");
+            Check("Different modifier",Read(f,"target",Roll(13,7,3))=="");
+            Check("No numerical margin on natural one",!Read(f,"target",Roll(13,8,1)).Contains("short by"));
+            Check("No numerical margin on hit",!Read(f,"target",Roll(13,8,7)).Contains("short by"));
+            string raw=(string)plain.Invoke(null,new object[]{r,false});
+            Check("Unmatched roll has no defense or margin",raw.Contains("higher")&&raw.Contains("MISS")&&!raw.Contains("AC ")&&!raw.Contains("short by"));
+            File.WriteAllText(output,report.ToString());
+        }catch(Exception x){File.WriteAllText(output,x.ToString());}
+    }
+}
+
+
+

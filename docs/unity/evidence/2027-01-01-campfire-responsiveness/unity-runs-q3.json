@@ -1,0 +1,246 @@
+{
+  "editor": "6000.3.28f1",
+  "seed": 1,
+  "profile": "Isolated hidden D3D11 Play Mode, 2 job workers, separate empty product on every run.",
+  "originalControl": "9d237f55d011a938716ca56db15e9f66d121bee4",
+  "stagePlan": "54984b7c50e447506613701a75422ddd9f54d0c5407900b1f4b93ecf9b9d747a",
+  "notes": [
+    "Control composed from archived source plus six R3 file overlays. Each stack is applied in order. Sorted digest is SHA256 over UTF-8 rows path TAB lower-case hex-SHA256 LF sorted by path.",
+    "The extra RelayProbe.cs in the isolated Unity package contains the per-run TEST_ONLY driver. Every run starts fresh. No loaded save initiates a combat. Primary routes and fights used identical drivers.",
+    "The earlier h0 test intentionally retained its two harness assertions that were later corrected. P0, P1 and P3 use a separate instrumented profile. Q3Gate and Q3Edge apply independent explicit gates. Those diagnostic builds are excluded from ordinary measurements."
+  ],
+  "arms": {
+    "r3": {
+      "stack": [
+        "r0",
+        "r3"
+      ],
+      "overlayManifestSha256": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd"
+      },
+      "composedCSharpFiles": 927,
+      "sortedPathHashDigest": "45a5b26b30dfc9280ff6b2f5dba0d13b3e719b37b98e35e91e6342b8e44db04c",
+      "run": {
+        "h0": {
+          "HudProbe.cs.txt": "d4153148c943834ca8f9ff90ae9ab5768eebb0df1791328d7ca7ace62e593ad5",
+          "play.txt": "590e2cc8c5ea2f32e1ad66b92efb35d9b38b3cf38e0e7955844e41dabca28c5a",
+          "runHud.ps1": "a6ce7ec81d3888cd637b253471d469ff426e22db45474d46fac82c33e9abba34",
+          "views.tsv": "37bc5e648d236c987306b37f73fab4f30515bc748988dbceff9d30502244fa8e",
+          "editor.log": "3cdab45ccaf80ebcad0f0d5651570034b153bef0159db3c1c2b4d97f758ebd5c"
+        },
+        "r3": {
+          "PaidProbe.cs.txt": "3daa0f3495e4a50af80907330ed6b1f45869f6eecc30ac58fb4a6cc0ed086c5e",
+          "play.txt": "d909131928efb41163c446ada8a17b21d706975af327e721fe47397e30980e97",
+          "runPaid.ps1": "84241df3f18e4ba49c1ff0fd1247337e3496ca4bbe94b34ba74208c52c25850e",
+          "editor.log": "ee5bc0b42edae570f474193ff3dc9b214d48bca6cfd3236b0c2b8c5b8f134e82"
+        },
+        "r3fight": {
+          "FightProbe.cs.txt": "19761a299c47cead72d8fc35bb7d93950870f0bb8b158e437a6117ed6de9cf2e",
+          "play.txt": "9d9368066a6906a423e082ebd5e4ec7f430fc903f844a615bba5eaa5a6f8c853",
+          "runFight.ps1": "bd642701718355eb7fbd91ed635c73e17684b09a91c4d49bbb3d8c6037cceb03",
+          "frames.tsv": "16f359e3f464ae1aac914f76169933a3f7493075612c3845f4546cfabec4e835",
+          "intervals.tsv": "0d028811a7fd8568d304c108c2418c277d077d6dfc0d1acc62b363733cb5277f",
+          "commits.tsv": "dd33119d2390673262f2e1f2ae02bc392d3b74e33c15e9aaa468e8d18e1fd94c",
+          "opening.ddsave": "6658b7552015324fc8a84fad4e932e66709d1cafd1ba6e8f4b310a59441f870c",
+          "terminal.ddsave": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3",
+          "replay.ddsave": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3",
+          "editor.log": "de7fab6f53c469fb73a477ba56f03b3016859df152b864dfa3b7c93d415eb79f"
+        }
+      }
+    },
+    "q1": {
+      "stack": [
+        "r0",
+        "r3",
+        "q1"
+      ],
+      "overlayManifestSha256": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q1": "0f17f9d5bfec83586e46cd6e8e817abf1086d8ad883f2246dd4a74de6d563bb0"
+      },
+      "composedCSharpFiles": 927,
+      "sortedPathHashDigest": "f98bfe3745b179f09a2752ee5c124ea678958b099ca5dab9b8c21e6774040c19",
+      "run": {
+        "h1": {
+          "HudProbe.cs.txt": "1ba4a564e712563406f12434427429133c6f3b2ee0ba74713900c2209157cef7",
+          "play.txt": "b00cf0e2572bee1e2de4fe059043a865220cbedfb94078769f2dfade24732857",
+          "runHud.ps1": "a6ce7ec81d3888cd637b253471d469ff426e22db45474d46fac82c33e9abba34",
+          "views.tsv": "3515d50dbf52a6d475dc3ee5334a729d655d2185941ef09c9b37240690a57fcc",
+          "editor.log": "e59a4427021fc6884ced61a91d8a95a3ec7a25f9efc76e2eb70a1b6292b01d2c"
+        }
+      }
+    },
+    "q3": {
+      "stack": [
+        "r0",
+        "r3",
+        "q3"
+      ],
+      "overlayManifestSha256": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q3": "a2b0c5463159eded71f43384716862ebc4037417265fb8253bae9f1096dcf82d"
+      },
+      "composedCSharpFiles": 927,
+      "sortedPathHashDigest": "fa1ba451f87540f47b31941cea5f89bcca80881d947e8362e45f4bd11531c786",
+      "run": {
+        "h3": {
+          "HudProbe.cs.txt": "1ba4a564e712563406f12434427429133c6f3b2ee0ba74713900c2209157cef7",
+          "play.txt": "77a57f1274b49f4095ccc11c4648a93ce8f8aeb3affd0a6f8ee6682f7cd878c7",
+          "runHud.ps1": "a6ce7ec81d3888cd637b253471d469ff426e22db45474d46fac82c33e9abba34",
+          "views.tsv": "3515d50dbf52a6d475dc3ee5334a729d655d2185941ef09c9b37240690a57fcc",
+          "editor.log": "d5bc09f8339769c7306c625aab784b2fad053f143638541547ccf752ac4f4ec6"
+        },
+        "q3": {
+          "PaidProbe.cs.txt": "3daa0f3495e4a50af80907330ed6b1f45869f6eecc30ac58fb4a6cc0ed086c5e",
+          "play.txt": "cdf8af047648f48fdb8ba86707ebb1bb03f90e773521ab0133990a352a9b33e4",
+          "runPaid.ps1": "84241df3f18e4ba49c1ff0fd1247337e3496ca4bbe94b34ba74208c52c25850e",
+          "editor.log": "627e6ab33720374354bc8e05e2590439650a97625e2dcd02690b2620ef0ea27b"
+        },
+        "q3fight": {
+          "FightProbe.cs.txt": "19761a299c47cead72d8fc35bb7d93950870f0bb8b158e437a6117ed6de9cf2e",
+          "play.txt": "07cec61a3082942d5408d148fc9e3c4294afe9084ae8a92e2beaa35bd630e805",
+          "runFight.ps1": "bd642701718355eb7fbd91ed635c73e17684b09a91c4d49bbb3d8c6037cceb03",
+          "frames.tsv": "5fa653ee93702ba036d4abe0f83116cd5185962d6558a4e91f4015e8be74b28a",
+          "intervals.tsv": "efef1b9181c68d16f48cb263b6757e31d0fc97a39fedd748b53b0be9ef16e9b8",
+          "commits.tsv": "7ef77518093114348c6da81d5fea0fdb18e442bbe07b7c9478e2d76875f38a71",
+          "opening.ddsave": "6658b7552015324fc8a84fad4e932e66709d1cafd1ba6e8f4b310a59441f870c",
+          "terminal.ddsave": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3",
+          "replay.ddsave": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3",
+          "editor.log": "a643c5de58a18d28ee047cf9a719e7e61208e842dfb07dc6b665238f504a630c"
+        }
+      }
+    },
+    "p0": {
+      "stack": [
+        "r0",
+        "r3",
+        "p0"
+      ],
+      "overlayManifestSha256": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "p0": "1c4ca39f226afab4393e20435680f6c409299f34effdff3510ce6522214fb1e8"
+      },
+      "composedCSharpFiles": 927,
+      "sortedPathHashDigest": "f16668f86ff067e6f5fd98c52d6b1ac56907f92954bf5c7f84998566071658ff",
+      "run": {
+        "p0": {
+          "ProfileProbe.cs.txt": "68a7b38663e91f5e315ffd2997bc89d8397c47865f63012ec154ec1b79d566ec",
+          "play.txt": "6a4b667b522f615cc7a71428cf10c4f9835df1dff3444f0276946a4b6f8e249c",
+          "runProfile.ps1": "283a7fd1c70f3247bdb379b008dc1156c0d3484cc1cd1fbf1546d2e7b65bdc0c",
+          "telemetry.tsv": "ea12b00f681421018b03b5ab022f78fccd36ff75c5e57e072e36a61ea1d8439a",
+          "worker.tsv": "613d862f6145553681f862caab1a789e62cc11030b9abc9cc27bb0aa8b53749b",
+          "commits.tsv": "a388f292c540d61a25d9fac27e92b86bc778b2ed8a3d9758feae0403a29f7179",
+          "editor.log": "70a625ccbdab0608f029566a2b61f641e8895e3fec163fd7c2fc4d8239b07c91"
+        }
+      }
+    },
+    "p1": {
+      "stack": [
+        "r0",
+        "r3",
+        "q1",
+        "p1"
+      ],
+      "overlayManifestSha256": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q1": "0f17f9d5bfec83586e46cd6e8e817abf1086d8ad883f2246dd4a74de6d563bb0",
+        "p1": "2d25566423de8c994f4b9dc32b9c262a56e0e4c6a5343e7de7d73b1aa84e401d"
+      },
+      "composedCSharpFiles": 927,
+      "sortedPathHashDigest": "2be43ccae94b837022fd7eb78c1650081b921fcc9ef7be3a8e194a8c5d7ca711",
+      "run": {
+        "p1": {
+          "ProfileProbe.cs.txt": "68a7b38663e91f5e315ffd2997bc89d8397c47865f63012ec154ec1b79d566ec",
+          "play.txt": "40582871f7e7f91d590b0b649d2a73bb7dfc0c1bd13c8b4712517e360a0f6894",
+          "runProfile.ps1": "283a7fd1c70f3247bdb379b008dc1156c0d3484cc1cd1fbf1546d2e7b65bdc0c",
+          "telemetry.tsv": "836c23523fb679506b47fe6dac0bd6b0e0eb7c7004449e3a5be8a2560712c061",
+          "worker.tsv": "f9193ccf5b10db1aba69c69a656818c0c43aef4eaa270155786ee2337b9c7789",
+          "commits.tsv": "8b339a7e626d357859e2ff842c59a8b740b9a7b47aa0bfdeac4b46fca2da23e6",
+          "editor.log": "58ecda168d66250ec2e3fb983c8cdb3436ead6c8faa4f18a5e29d342e3a4adf3"
+        }
+      }
+    },
+    "p3": {
+      "stack": [
+        "r0",
+        "r3",
+        "q3",
+        "p3"
+      ],
+      "overlayManifestSha256": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q3": "a2b0c5463159eded71f43384716862ebc4037417265fb8253bae9f1096dcf82d",
+        "p3": "853f08d9ba5c48d2e4d7a1f51e23b31a15c9b57cee6c1d06d79ced8be4e962d5"
+      },
+      "composedCSharpFiles": 927,
+      "sortedPathHashDigest": "5e24046188cb114e6f885e2358cee08ad11e0b849a3f47b42100d7a091e95ed0",
+      "run": {
+        "p3": {
+          "ProfileProbe.cs.txt": "68a7b38663e91f5e315ffd2997bc89d8397c47865f63012ec154ec1b79d566ec",
+          "play.txt": "f9d5ca52853728abbeee90a57218e0492133e280c897c14667a7f6f20de37694",
+          "runProfile.ps1": "283a7fd1c70f3247bdb379b008dc1156c0d3484cc1cd1fbf1546d2e7b65bdc0c",
+          "telemetry.tsv": "a6b765c11ac7399aa0f6453a3c8bedf519567c9f2301dce3980b5441602e62cd",
+          "worker.tsv": "be46d0c0e906618443773373c66a799b7fec048ef8dadc8d367ee244933395bc",
+          "commits.tsv": "201ea97d77f797930bf7f38eb8902fa21e506bba4c45c5ce5ecd20324e22728d",
+          "editor.log": "4feb0d02405f7b842d429fe0fce235537bdee2405897bbd17113fb732ffc4f01"
+        }
+      }
+    },
+    "q3Edge": {
+      "stack": [
+        "r0",
+        "r3",
+        "q3",
+        "q3Edge"
+      ],
+      "overlayManifestSha256": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q3": "a2b0c5463159eded71f43384716862ebc4037417265fb8253bae9f1096dcf82d",
+        "q3Edge": "2091b48cec78916b55ce680479cca312f5ab34e1ba855857e86e94de65915701"
+      },
+      "composedCSharpFiles": 927,
+      "sortedPathHashDigest": "70b020c8371d5c16f29f6cbc3295328e9ea206c93327cad2dc3e6bad4f5ce9ae",
+      "run": {
+        "q3Edge": {
+          "EdgeProbe.cs.txt": "a922bbe5a9bfdf789e7829cdb8d9472926704717fbc13318b35ad3ceb5ae4616",
+          "play.txt": "f7aa602f0901a48844a16ba015e73a3e7d098a7b17ddfe407254e4b7407326d5",
+          "runEdge.ps1": "1f30c9b8074896d76416950034ec1bb6d13eb9b88d5fd977e9f2a12e920a84bb",
+          "tactical-events.tsv": "cdb8948a433613a477c2e26fd2b441837acbd5b247d30c7e1e61e9c2f32b850e",
+          "events.tsv": "171270a207a35d090048f4e10c49da172daa64ec06f452d9c5f5cdcdea9df67a",
+          "editor.log": "eed8996031665d5a84992dddbdff937db6f30e29d52bdc043f8ff53aa81dde49"
+        }
+      }
+    },
+    "q3Gate": {
+      "stack": [
+        "r0",
+        "r3",
+        "q3",
+        "q3Gate"
+      ],
+      "overlayManifestSha256": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q3": "a2b0c5463159eded71f43384716862ebc4037417265fb8253bae9f1096dcf82d",
+        "q3Gate": "f4555ae915d4af766c935a9a1edf97572a9667aa6f0f2fdb12e81e2a6dc2e7cd"
+      },
+      "composedCSharpFiles": 927,
+      "sortedPathHashDigest": "5b0d8c1628dcd980f974cff5adb0d26b699c90948ae7cfc6eb584bb48af9ea22",
+      "run": {
+        "q3Gate": {
+          "GateProbe.cs.txt": "039898a4d15c9581803b5bb2349595e1f184423e107ab96aaa9390e9d5f42503",
+          "play.txt": "98f955c6b619f1b1ef2293699cb5434770a915962e7bb9daebd2fae5e4a15008",
+          "runGate.ps1": "01ab4a5c38188b663d468ab6547b050c0f013586cf2588c4056b54fa2b47173f",
+          "editor.log": "44642b2c0f8e1c8c5bc0b0e4a2372fe6e2c526615bb1a2ba04dcb776e0455ba2"
+        }
+      }
+    }
+  }
+}

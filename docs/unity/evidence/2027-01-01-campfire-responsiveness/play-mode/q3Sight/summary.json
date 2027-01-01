@@ -1,0 +1,71 @@
+{
+  "complete": false,
+  "tests": 16,
+  "issues": [
+    "2027-01-01T07:07:30.9291648Z FAIL Resolved legal entry and player damage",
+    "2027-01-01T07:07:32.4459025Z FAIL Legal tactical sight and fire scenarios exercised",
+    "2027-01-01T07:07:32.4498947Z ERROR System.InvalidOperationException: One or more probe assertions failed: 2"
+  ],
+  "events": [
+    {
+      "case": "TacticalSightFlank",
+      "actor": "camp.party.thief",
+      "from": "3,5",
+      "to": "4,5",
+      "native": "37",
+      "paid": "True",
+      "acceptedMs": "296.143",
+      "firstPaidMs": "319.983",
+      "firstShiftMs": "319.991",
+      "publishMs": "2059.856",
+      "hudMs": "2095.580",
+      "holdMs": "1575.739",
+      "sight0": "010000",
+      "sight1": "110011",
+      "hp0": "35",
+      "hp1": "35",
+      "temp0": "0",
+      "temp1": "0",
+      "pending": "False",
+      "steps": "1",
+      "digest": "AEA1DA9AE27D4D859934D0F1C6A0454D8E15DC9220C1FEB3DC67E6CDB0E4A175"
+    },
+    {
+      "case": "Fire",
+      "actor": "camp.party.paladin",
+      "from": "7,7",
+      "to": "7,7",
+      "native": "144",
+      "paid": "False",
+      "acceptedMs": "283.350",
+      "firstPaidMs": "-1.000",
+      "firstShiftMs": "-1.000",
+      "publishMs": "1852.356",
+      "hudMs": "1877.978",
+      "holdMs": "1559.138",
+      "sight0": "111111",
+      "sight1": "111111",
+      "hp0": "40",
+      "hp1": "40",
+      "temp0": "0",
+      "temp1": "0",
+      "pending": "True",
+      "steps": "1",
+      "digest": "219F47DFE8250071970C9CC8DBDE0ADCBD5519E0B4E97BF1587F7CB07019B124"
+    }
+  ],
+  "sha256": {
+    "SightProbe.cs.txt": "89fcc64bc501ab645cff56f7706bb73a2425ca9a40190adb057059dc193b1190",
+    "sight.tsv": "86618c43659b8b353c4fb4ddf800bd98d52df883ea24f1399008f2d13c576476",
+    "sight.patch.txt": "cf01fd599c3f697e0fdebd1146de61da3537fce56c3fbce9af606d707586bb81",
+    "play.txt": "5b9c39f05da42577d7add2b057181d42c3fdd72e8f64a41930596eefbcdbede3",
+    "editor.log": "89824b0a312f6d0db0ecaa7a36ec5123d925c9c579d413cc3a681fa2e1c596fd",
+    "source.json": "2091b48cec78916b55ce680479cca312f5ab34e1ba855857e86e94de65915701"
+  },
+  "notes": [
+    "TEST_ONLY fresh seed 1 Play Mode. Gates are identical to q3Edge, including a pre-resolution gate and a post-commit pre-warming gate held for >=1550 milliseconds. Event times are observations under artificial holds and cannot be used for performance estimates.",
+    "The sight search on copies uses prospective actor coordinates only to locate a candidate command. All scene actions come from normal legal options and the committed snapshot. Observed rig visibility excludes briefed markers, matching party-wide visibility.",
+    "Detached predicate checks explicitly marked SYNTHETIC are not additional gameplay actions. HP-only and temporary-HP-only losses are tested independently. Negative timing fields indicate no observed event.",
+    "First fire attempt retained as failed. An opportunity response was pending at r144. The Paladin remained on (7,7) with unchanged HP. This demonstrates a hold, not arrival. The copied predicate in this pending case cannot isolate the fire condition."
+  ]
+}

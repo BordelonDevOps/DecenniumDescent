@@ -1,0 +1,539 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEditor;
+using UnityEngine.UIElements;
+using UnityEditor.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UI=Decennium.Foundation.Laboratory.CampfireAmbushView;
+using R=Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+[DefaultExecutionOrder(-31000)]
+public sealed class RelayProbe:MonoBehaviour {
+    static string Arg(string name)=>Environment.GetCommandLineArgs().SkipWhile(a=>a!=name).Skip(1).First();
+    static string Folder=>Arg("-trialOutput");
+    static string Product=>Arg("-trialProduct");
+    static void Write(string msg)=>File.AppendAllText(Path.Combine(Folder,"play.txt"),DateTime.UtcNow.ToString("O")+" "+msg+"\n");
+    static void Require(bool good,string reason){if(!good)throw new InvalidOperationException(reason);}
+    static int failedChecks; static void Check(bool good,string reason){if(!good)failedChecks++;Write((good?"PASS ":"FAIL ")+reason);}
+    public static void Run(){
+        Require(Application.isBatchMode&&!EditorApplication.isPlayingOrWillChangePlaymode,"Expected clean batch startup");
+        Require(PlayerSettings.companyName=="DDTrial"&&PlayerSettings.productName==Product,"Wrong isolated Editor project");
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    static void Fail(Exception e){Write("ERROR "+e);Debug.LogException(e);EditorApplication.Exit(1);}
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Connect(){
+        if(!Application.isBatchMode||!Environment.GetCommandLineArgs().Contains("-trialOutput"))return;
+        try{
+            var u=UnityEngine.Object.FindFirstObjectByType<UI>();
+            string cache=Application.temporaryCachePath,save=Application.persistentDataPath;
+            Require(Application.productName==Product&&Application.companyName=="DDTrial"
+                &&Path.GetFileName(save)==Product&&Path.GetFileName(cache)==Product,"Unexpected preferences, cache or save scope");
+            bool emptyCache=!Directory.Exists(cache)||!Directory.EnumerateFiles(cache,"*",SearchOption.AllDirectories).Any();
+            bool emptySave=!Directory.Exists(save)||!Directory.EnumerateFiles(save,"*",SearchOption.AllDirectories).Any();
+            Require(emptySave&&emptyCache&&!Directory.EnumerateFiles(Folder,"*.ddsave").Any(),"Preexisting trial data");
+            Write("Unity "+Application.unityVersion+" isolated fresh project, empty save + cache, "+Product);
+            new GameObject("Relay checks").AddComponent<RelayProbe>().v=u;
+        }catch(Exception ex){Fail(ex);}
+    }
+    UI v;
+    IEnumerator it;
+    bool finished;
+    void Update(){
+        if(finished)return;
+        try{
+            if(TraceClock.live)TraceClock.Frame(v);
+            if(it==null)it=Exercise();
+            if(it.MoveNext())return;
+            Require(failedChecks==0,"One or more probe assertions failed: "+failedChecks);finished=true; Write("END OF PROBE");EditorApplication.Exit(0);
+        }catch(Exception ex){finished=true;Fail(ex);}
+    }
+    static string Hash(byte[] bytes){
+        using var sha=System.Security.Cryptography.SHA256.Create();
+        return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","");
+    }
+    static void Submit(CampfireSourceSession game,Command c){
+        var result=c==null?game.StepEnemy():game.SubmitPlayer(c);
+        Require(result?.Outcome==Outcome.Committed,(c?.Id??"enemy")+" -> "+result?.Code);
+    }
+    static bool Visible(VisualElement b){
+        if(b==null||b.panel==null||!b.visible)return false;
+        for(var e=b;e!=null;e=e.parent)if(e.resolvedStyle.display==DisplayStyle.None)return false;
+        return true;
+    }
+    static double Now=>Time.realtimeSinceStartupAsDouble*1000.0;
+    static double Press(Button b,bool mouse=false){
+        Require(b!=null&&b.enabledInHierarchy&&Visible(b),"Unusable button "+b?.text);
+        var p=b.worldBound.center;
+        var pick=b.panel.Pick(p);
+        bool hit=pick==b||b.Contains(pick);
+        var t=Now;
+        if(!mouse){
+            using var e=NavigationSubmitEvent.GetPooled();e.target=b;b.SendEvent(e);
+        }else{
+            Require(hit,"Mouse did not pick "+b.text+" at "+p+" picked "+pick?.name);
+            using var d=PointerDownEvent.GetPooled(new Event {type=EventType.MouseDown, button=0,mousePosition=p,clickCount=1});
+            d.target=pick;pick.SendEvent(d);
+            using var up=PointerUpEvent.GetPooled(new Event {type=EventType.MouseUp, button=0,mousePosition=p,clickCount=1});
+            up.target=pick;pick.SendEvent(up);
+        }
+        return Now-t;
+    }
+    Button Find(string label)=>v.RelayPanel.Query<Button>().ToList().FirstOrDefault(b=>Visible(b)&&b.enabledInHierarchy&&b.text!=null&&b.text.IndexOf(label,StringComparison.OrdinalIgnoreCase)>=0);
+    void Info(string step){
+        var labels=v.RelayPanel.Query<Label>().ToList().Where(b=>Visible(b)&&!string.IsNullOrWhiteSpace(b.text)&&b.text.Length>11).Select(b=>b.text.Replace('\n',' ')).Take(14);
+        var buttons=v.RelayPanel.Query<Button>().ToList().Where(b=>Visible(b)&&b.enabledInHierarchy&&!string.IsNullOrWhiteSpace(b.text)).Select(b=>b.text.Replace('\n',' '));
+        Write(step+" r"+v.Revision+" auto="+v.AutoPartyEnabled+" busy="+v.InputBusy+" selected="+v.SelectedActor+" buttons=["+string.Join("|",buttons)+"] text=["+string.Join("|",labels)+"]");
+    }
+    static void Metric(string name,List<double> a){
+        var vals=a.OrderBy(x=>x).ToArray();if(vals.Length==0)return;
+        Write($"TIMING {name} ms n={vals.Length} median={vals[(vals.Length-1)/2]:F3} p95={vals[(int)Math.Ceiling(vals.Length*.95)-1]:F3} max={vals.Last():F3}");
+        File.AppendAllText(Path.Combine(Folder,"timing.tsv"),name+"\t"+string.Join("\t",a.Select(x=>x.ToString("F4")))+"\n");
+    }
+    static void Stage(CampfireSourceSession g){
+        foreach(var row in File.ReadLines(Arg("-trialInput")).Skip(1).Take(6)){
+            var f=row.Split('\t');
+            Submit(g,g.Options(f[0]).First(c=>c.Id==f[3]&&c.Kind.ToString()==f[1]&&c.Target==f[2]));
+        }
+    }
+    public static void Stage(CampfireSourceSession game,string path){
+        foreach(var row in File.ReadLines(path).Skip(1).Take(108)){
+            var f=row.Split('\t');
+            var choices=game.Options(f[0]);
+            string id=f[3];
+
+            var c=choices.FirstOrDefault(x=>x.Id==id&&x.Kind.ToString()==f[1]&&x.Target==f[2]);
+            if(c==null)throw new Exception("No match for "+id+" in "+string.Join(",",choices.Take(8).Select(x=>x.Id)));
+            Submit(game,c);
+        }
+    }
+    public static void Formation(CampfireSourceSession game,string path,bool ready=true){
+        Stage(game,path);
+        void Walk(string actor,string steps){
+            foreach(char d in steps){
+                int dx=d=='W'?-1:d=='E'?1:0,dy=d=='N'?1:0;
+                Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.BeginWorldStep&&x.Target=="walk"&&x.X==dx&&x.Y==dy));
+                while(game.Capture().WorldTraversals.Length!=0)
+                    Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.AdvanceClock));
+            }
+        }
+        Walk(R.Paladin,"E");
+        Walk(R.Soldier,"WWWNN");
+        if(!ready)return;
+        Submit(game,game.Options(R.Soldier).First(x=>x.Kind==CommandKind.PrepareOverwatch&&x.X==9&&x.Y==6));
+        Submit(game,game.Options(R.Thief).First(c=>c.Kind==CommandKind.PrepareBackstab
+            &&c.Target==CampfireSourceScenario.Enemies[2]&&c.CampfireOpening.Intent.Combat.WeaponAbility==CharacterAbility.Dexterity
+            &&c.CampfireOpening.Intent.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome
+            &&c.CampfireOpening.Intent.Combat.PressInstruction==PressHitInstruction.KeepExisting));
+    }
+    public static Command Lead(CampfireSourceSession game){
+        return game.Options(R.Paladin).First(c=>c.Kind==CommandKind.DeclareCampfireOpening
+            &&c.Target==CampfireSourceScenario.Enemies[0]&&c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon
+            &&c.CampfireOpening.Intent.Combat.WeaponAbility==CharacterAbility.Strength
+            &&c.CampfireOpening.Intent.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome
+            &&c.CampfireOpening.Intent.Combat.PressInstruction==PressHitInstruction.KeepExisting);
+    }
+    public static Command Opening(CampfireSourceSession game){
+        return game.Options(R.Thief).First(c=>c.Kind==CommandKind.DeclareCampfireOpening
+            &&c.Target==CampfireSourceScenario.Enemies[2]&&c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon
+            &&c.CampfireOpening.Intent.Combat.WeaponAbility==CharacterAbility.Dexterity
+            &&c.CampfireOpening.Intent.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome);
+    }
+    public static Command Pick(CampfireSourceSession game,Snapshot s,out string reason){
+        reason="party";
+        if(CampfireSourceSession.HasAutomaticDecision(s)){
+            reason="enemy response";
+#if PINCER
+            if(CampfirePincerProfile.IsSelected(s)&&!CampfireSourceSession.HasPendingResponse(s)){
+                var a=s.Encounter.CurrentActor;
+                CampfireWardenTactics.Choose(s,a,game.Options(a),out reason);
+            }
+#endif
+            return null;
+        }
+        var actor=s.Encounter?.CurrentActor;
+        if(actor==null){
+            return CampfireSourceScenario.Party.SelectMany(a=>game.Options(a)).First(x=>x.Kind==CommandKind.ResolveCampfireInitiativeTie);
+        }
+        if(CampfireSourceSession.HasPendingResponse(s)){
+            foreach(string a in CampfireSourceScenario.Party){
+                var answer=CampfirePartyGuide.CombatAction(s,a,game.Options(a));
+                if(answer!=null&&CampfirePartyGuide.Response(answer))return answer;
+            }
+            throw new Exception("No response r"+s.Revision);
+        }
+        var opt=game.Options(actor);
+        if(s.Encounter.Round==1){
+            var opening=s.SourceApproach.Opening;
+            if(actor==R.Paladin&&opening.Status==SourceOpeningIntentStatus.Pending){
+                var stance=opt.FirstOrDefault(c=>c.Kind==CommandKind.SelectCombatStance&&c.Combat.Stance==(int)CombatStance.Guarded);
+                if(stance!=null)return stance;
+                var attack=opt.FirstOrDefault(c=>c.Id==opening.Intent.Id);
+                if(attack!=null)return attack;
+            }
+        }
+        return CampfirePartyGuide.CombatAction(s,actor,opt)??opt.First(c=>c.Kind==CommandKind.EndRegularTurn);
+    }
+    IEnumerator Exercise(){
+        for(int i=0;i<800&&(v.InputBusy||v.Revision<0);i++)yield return null;
+        Require(v.EncounterSeed==1&&v.Revision==0,"fresh seed");
+        var world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        var nav=UnityEngine.Object.FindFirstObjectByType<CampfirePointAndClick>();
+        v.RelaySize(1600,900);world.RelaySize(1600,900);
+        InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+        var key=InputSystem.AddDevice<Keyboard>();key.MakeCurrent();
+        void esc(bool down){
+            InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
+            key.MakeCurrent();InputSystem.QueueStateEvent(key,down?new KeyboardState(Key.Escape):new KeyboardState());
+            InputSystem.Update();InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsInDynamicUpdate;
+        }
+        for(int i=0;i<12;i++)yield return null;
+        TraceClock.Open(Folder,gameObject);var genesis=v.RelayGame.Save();
+        foreach(string trial in new[]{"warm","thief","cleric"}){
+            bool reverse=trial=="reverse";
+            if(trial!="warm"&&!reverse){
+                v.RelayRestart();
+                for(int i=0;i<600&&(v.InputBusy||v.Revision!=0);i++)yield return null;
+                Require(v.RelayGame.Save().SequenceEqual(genesis),"fresh seed reset");
+            }
+            var g=v.RelayGame; if(!reverse)Stage(g);
+            var actor=trial=="soldier"?R.Soldier:trial=="cleric"?R.Cleric:trial=="paladin"?R.Paladin:R.Thief;
+            if(!reverse){v.ColdRender();v.SelectActor(actor);}
+            else{
+                var settledBody=world.RelayRoot(R.Thief);
+                var anchor=CampfireTacticalWorld.Position(1,7);
+                var beforeRest=g.Save();double rest=Now;float drift=0;
+                while(Now-rest<1250){
+                    drift=Mathf.Max(drift,Vector3.Distance(anchor,settledBody.position));
+                    yield return null;
+                }
+                Check(drift<.002f&&v.Revision==22&&!v.InputBusy&&!nav.Active&&beforeRest.SequenceEqual(g.Save()),$"reverse setup stationary for {Now-rest:F1}ms, r{v.Revision}, max drift {drift:F5}, facing {settledBody.eulerAngles.y:F2}");
+            }
+            for(int i=0;i<12;i++)yield return null;
+            var a=v.Snapshot.Actors.Single(x=>x.Id==actor);
+            var start=new Vector2Int(a.X,a.Y);
+            var path=new List<Vector2Int>();
+            var goal=reverse?new Vector2Int(1,3):actor==R.Thief?new Vector2Int(1,7):new Vector2Int(9,4);
+            TraceClock.BeginPhase(trial);
+            if(!nav.TryPreviewRoute(goal.x,goal.y,null,path,out var reason)||path.Count<3){
+                Write("Fallback "+goal+" reason="+reason);
+                for(int rad=8;rad>=3&&path.Count<3;rad--)
+                    for(int dx=-rad;dx<=rad&&path.Count<3;dx++)
+                        for(int dy=rad;dy>=0&&path.Count<3;dy--){
+                            if(Math.Abs(dx)+dy!=rad)continue;
+                            var p=new List<Vector2Int>();var next=start+new Vector2Int(dx,dy);
+                            if(nav.TryPreviewRoute(next.x,next.y,null,p,out _)&&p.Count>=3){goal=next;path=p;}
+                        }
+            }
+            Require(path.Count>=3,"real route needed");
+            if(reverse)Require(start==new Vector2Int(1,7)&&goal==new Vector2Int(1,3)&&path[0]==new Vector2Int(1,6),"Expected opposite direction after standing still");
+            var root=world.RelayRoot(actor);
+            var bones=root.GetComponentsInChildren<Transform>(true);
+            var lf=bones.FirstOrDefault(x=>x.name=="Foot.L");
+            var rf=bones.FirstOrDefault(x=>x.name=="Foot.R");
+            var origin=CampfireTacticalWorld.Position(start.x,start.y);var dest=CampfireTacticalWorld.Position(goal.x,goal.y);
+            bool cancel=trial=="stop";int settled=0;double holdStart=0;
+            var buf=new System.Text.StringBuilder();
+            buf.AppendLine("frame\tms\tdt\trevision\tbusy\tactive\tsubmitted\tx\tz\tyaw\tvisYaw\tfootLx\tfootLy\tfootLz\tfootRx\tfootRy\tfootRz\tactorX\tactorY\tvisible\tpaidRevision");
+            double t0=Now;
+            long rev=v.Revision;long count=nav.SubmittedSteps;
+            var distance=Vector3.Distance(root.position,origin);
+            Write($"BEGIN {trial} {actor} start={start} end={goal} error={distance:F4} cell={Vector3.Distance(CampfireTacticalWorld.Position(0,0),CampfireTacticalWorld.Position(1,0))} bones={lf!=null&&rf!=null} hash={Hash(g.Save())} path={string.Join("/",path)}");
+            var records=new List<string>();double last=Now;t0=last;
+            nav.MoveToCell(goal.x,goal.y);bool released=false;bool stopped=false;
+            for(int i=0;i<12000;i++){
+                var b=v.Snapshot.Actors.Single(x=>x.Id==actor);
+                var pos=root.position;var l=lf==null?Vector3.zero:lf.position;var r=rf==null?Vector3.zero:rf.position;
+                double now=Now;
+                buf.AppendLine($"{i}\t{now-t0:F4}\t{now-last:F4}\t{v.Revision}\t{(v.InputBusy?1:0)}\t{(nav.Active?1:0)}\t{nav.SubmittedSteps-count}\t{pos.x:F6}\t{pos.z:F6}\t{root.eulerAngles.y:F3}\t{world.RelayVisual(actor).eulerAngles.y:F3}\t{l.x:F5}\t{l.y:F5}\t{l.z:F5}\t{r.x:F5}\t{r.y:F5}\t{r.z:F5}\t{b.X}\t{b.Y}\t{(root.gameObject.activeInHierarchy?1:0)}\t{world.RelayPaidRevision}");
+                last=now;
+                if(v.Revision!=rev){
+                    rev=v.Revision;var cmd=CommandHistory.Read(v.Snapshot.Receipts.Last());
+                    records.Add($"{rev}:{cmd.Kind}@{b.X},{b.Y}");
+                }
+                if(cancel&&v.InputBusy&&nav.Active&&!stopped&&nav.SubmittedSteps-count>=1){esc(true);stopped=true;records.Add("ESC@"+rev);}
+                else if(cancel&&stopped&&!released){esc(false);released=true;}
+                var expected=cancel?CampfireTacticalWorld.Position(b.X,b.Y):dest;
+                if(!nav.Active&&!v.InputBusy&&Vector3.Distance(pos,expected)<.00001f){
+                    if(settled==0)holdStart=now;
+                    settled++;
+                }else settled=0;
+                if((settled>=22&&now-holdStart>=800)||now-t0>120000)break;
+                yield return null;
+            }
+            File.WriteAllText(Path.Combine(Folder,trial+".tsv"),buf.ToString());
+            Write(trial+" receipts "+string.Join(" ",records));
+            Require(!v.InputBusy&&!nav.Active&&settled>=22&&last-holdStart>=800,"Incomplete timed route "+trial+" r"+v.Revision+" busy="+v.InputBusy+" active="+nav.Active+" settle="+settled);
+            var after=g.Capture();var final=after.Actors.Single(x=>x.Id==actor);
+            Write($"END {trial} revision={after.Revision} actor={final.X},{final.Y} error={Vector3.Distance(root.position,dest):F6} submitted={nav.SubmittedSteps-count} pending={after.WorldTraversals.Length} hash={Hash(g.Save())} status={nav.Status}");
+            Check(distance<.002f,"start "+trial);
+            Check(!nav.Active&&settled>=22&&(cancel?stopped&&nav.SubmittedSteps-count<path.Count:final.X==goal.x&&final.Y==goal.y&&Vector3.Distance(root.position,dest)<.002f),"end "+trial);
+            File.WriteAllBytes(Path.Combine(Folder,trial+".ddsave"),g.Save());
+            if(nav.Active)v.CancelPlayerIntent();TraceClock.Pause();
+        }
+
+        // Fresh native tactical response and movement. No loaded combat or manufactured state.
+        v.RelayRestart();
+        for(int i=0;i<500&&(v.InputBusy||v.Revision!=0);i++)yield return null;
+        var tactical=v.RelayGame;
+        Formation(tactical,Arg("-trialInput"));
+        Submit(tactical,Lead(tactical));
+        Check(Hash(tactical.Save())=="6658B7552015324FC8A84FAD4E932E66709D1CAFD1BA6E8F4B310A59441F870C","r124 matches independent seed 1 opening");
+        while(tactical.Capture().Revision<142)Submit(tactical,Pick(tactical,tactical.Capture(),out _));
+        v.ColdRender();
+        for(int i=0;i<8;i++)yield return null;
+        TraceClock.BeginPhase("tactical");var response=tactical.Save();
+        var ordinary=Find("Ordinary weapon damage");
+        Check(ordinary!=null&&CampfireSourceSession.HasPendingResponse(v.Snapshot),"Mandatory damage response offered");
+        nav.MoveToCell(6,7);
+        for(int i=0;i<8;i++)yield return null;
+        Check(!nav.Active&&!v.InputBusy&&response.SequenceEqual(tactical.Save()),"Mandatory response protected against premature route");
+        if(ordinary!=null){
+            Press(ordinary);
+            for(int i=0;i<800&&(v.InputBusy||v.Revision==142);i++)yield return null;
+        }
+        for(int i=0;i<7;i++)yield return null;
+        var state=tactical.Capture();
+        Write("tactical r"+state.Revision+" actor="+state.Encounter?.CurrentActor+" response="+CampfireSourceSession.HasPendingResponse(state)+" steps="+v.AvailableOptions.Count(c=>c.Kind==CommandKind.TacticalStep));
+        var leader=state.Actors.Single(x=>x.Id==R.Paladin);
+        var options=new List<List<Vector2Int>>();
+        for(int y=leader.Y-3;y<=leader.Y+3;y++)for(int x=leader.X-3;x<=leader.X+3;x++){
+            if(Math.Abs(x-leader.X)+Math.Abs(y-leader.Y)>3)continue;
+            var attempt=new List<Vector2Int>();
+            if(nav.TryPreviewRoute(x,y,null,attempt,out _)&&attempt.Count>0&&attempt.Count<=3)options.Add(attempt);
+        }
+        var chosen=options.OrderByDescending(p=>p.Count).ThenByDescending(p=>p.Last().y).FirstOrDefault();
+        Require(chosen!=null,"No tactical route "+nav.Status);
+        var aim=chosen.Last();
+        var prevSteps=nav.SubmittedSteps;
+        var log=new System.Text.StringBuilder("frame\tms\tdt\trevision\tbusy\tactive\tsubmitted\tx\tz\tyaw\tvisYaw\tfootLx\tfootLy\tfootLz\tfootRx\tfootRy\tfootRz\tactorX\tactorY\tvisible\tpaidRevision\n");
+        var trooper=world.RelayRoot(R.Paladin);
+        var rig=trooper.GetComponentsInChildren<Transform>(true);
+        var left=rig.First(x=>x.name=="Foot.L");var right=rig.First(x=>x.name=="Foot.R");
+        var startCell=new Vector2Int(leader.X,leader.Y);
+        var size=Vector3.Distance(CampfireTacticalWorld.Position(0,0),CampfireTacticalWorld.Position(1,0));
+        Write($"BEGIN tactical {R.Paladin} start={startCell} end={aim} error={Vector3.Distance(trooper.position,CampfireTacticalWorld.Position(leader.X,leader.Y)):F6} cell={size} bones=True hash={Hash(tactical.Save())} path={string.Join("/",chosen)}");
+        double began=Now;double lastFrame=began;int finalFrames=0;double finalHold=0;
+        nav.MoveToCell(aim.x,aim.y);
+        for(int f=0;f<9000;f++){
+            var b=v.Snapshot.Actors.Single(x=>x.Id==R.Paladin);
+            var pos=trooper.position;var l=left.position;var rr=right.position;
+            double now=Now;
+            log.AppendLine($"{f}\t{now-began:F4}\t{now-lastFrame:F4}\t{v.Revision}\t{(v.InputBusy?1:0)}\t{(nav.Active?1:0)}\t{nav.SubmittedSteps-prevSteps}\t{pos.x:F6}\t{pos.z:F6}\t{trooper.eulerAngles.y:F3}\t{world.RelayVisual(R.Paladin).eulerAngles.y:F3}\t{l.x:F5}\t{l.y:F5}\t{l.z:F5}\t{rr.x:F5}\t{rr.y:F5}\t{rr.z:F5}\t{b.X}\t{b.Y}\t{(trooper.gameObject.activeInHierarchy?1:0)}\t{world.RelayPaidRevision}");
+            lastFrame=now;
+            bool blocked=CampfireSourceSession.HasPendingResponse(v.Snapshot);
+            if(!v.InputBusy&&(!nav.Active||blocked)&&Vector3.Distance(pos,CampfireTacticalWorld.Position(b.X,b.Y))<.00001f){if(finalFrames==0)finalHold=now;finalFrames++;}else finalFrames=0;
+            if((finalFrames>75&&now-finalHold>=800)||now-began>90000)break;
+            yield return null;
+        }
+        File.WriteAllText(Path.Combine(Folder,"tactical.tsv"),log.ToString());
+        Require(!v.InputBusy&&finalFrames>75&&lastFrame-finalHold>=800,"Incomplete tactical route");
+        if(!v.InputBusy){
+            var actual=tactical.Capture().Actors.Single(x=>x.Id==R.Paladin);
+            var diff=Vector3.Distance(trooper.position,CampfireTacticalWorld.Position(aim.x,aim.y));
+            Write($"END tactical revision={v.Revision} actor={actual.X},{actual.Y} error={diff:F6} submitted={nav.SubmittedSteps-prevSteps} pending={CampfireSourceSession.HasPendingResponse(v.Snapshot)} hash={Hash(tactical.Save())} status={nav.Status}");
+            File.WriteAllBytes(Path.Combine(Folder,"tactical.ddsave"),tactical.Save());
+            Check(nav.SubmittedSteps>prevSteps&&((!nav.Active&&diff<.002f)||CampfireSourceSession.HasPendingResponse(v.Snapshot)),"Tactical route reaches endpoint or stops for authoritative reaction");
+        }
+    
+        TraceClock.Pause();
+        v.RelayRestart();
+        for(int i=0;i<500&&(v.InputBusy||v.Revision!=0);i++)yield return null;
+        var game=v.RelayGame;Formation(game,Arg("-trialInput"));
+        Submit(game,Lead(game));
+        Check(Hash(game.Save())=="6658B7552015324FC8A84FAD4E932E66709D1CAFD1BA6E8F4B310A59441F870C","r124 fresh opening");
+        var combatRecords=new List<string>();
+        var canonical=File.ReadAllLines(Path.Combine(Path.GetDirectoryName(Folder),"r3fight","commits.tsv"));
+        int matched=0;
+        void Verify(Snapshot after){
+            int index=(int)after.Revision-124;
+            var c=CommandHistory.Read(after.Receipts.Last());
+            var row=canonical[index].Split('\t');
+            Require(c.Actor==row[4]&&c.Kind.ToString()==row[5]&&c.Target==row[6]&&after.RandomState.ToString()==row[8]&&c.Id==row[13],"Mismatch r"+after.Revision);
+            matched++;
+        }
+        while(game.Capture().Revision<211){Submit(game,Pick(game,game.Capture(),out _));Verify(game.Capture());}
+        v.ColdRender();
+        for(int i=0;i<14;i++)yield return null;
+        Write("BEGIN combat from r211 legal fresh profile.");
+        long latest=211;
+        void Published(Snapshot before,Snapshot after){
+            Verify(after);latest=after.Revision;
+            var c=CommandHistory.Read(after.Receipts.Last());
+            combatRecords.Add($"{Time.frameCount}\t{TraceClock.Now:F4}\t{after.Revision}\t{c.Actor}\t{c.Kind}\t{c.Target}\t{after.RandomState}");
+            if(after.Revision%8==0)Write("Published r"+after.Revision);
+        }
+        v.StateCommitted+=Published;
+        TraceClock.BeginPhase("combat");
+        Press(v.RelayPanel.Q<Button>("party-switch"));
+        v.RelayEnemies();
+        double stopAfter=Now+150000;
+        while(v.Revision<253&&Now<stopAfter)yield return null;
+        if(v.AutoPartyEnabled)Press(v.RelayPanel.Q<Button>("party-switch"));
+        v.StopEnemyProfile();
+        for(int i=0;i<25;i++)yield return null;
+        TraceClock.Close();
+        v.StateCommitted-=Published;
+        File.WriteAllLines(Path.Combine(Folder,"commits.tsv"),combatRecords);
+        Check(latest==253&&matched==129,$"Fresh native game matched r125-253, commits={matched}");
+        Write("Profile complete");
+    }
+    Texture2D grabUI,grab3d;
+    void Composite(string file,CampfireTacticalWorld world){
+        var ui=v.ProofTexture;var cam=world.FilmCamera;
+        Require(cam!=null&&cam.width==ui.width&&cam.height==ui.height,"Missing camera target "+file);
+
+        var old=RenderTexture.active;
+        if(grabUI==null||grabUI.width!=ui.width){
+            if(grabUI){Destroy(grabUI);Destroy(grab3d);}
+            grabUI=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+            grab3d=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+        }
+        var rect=new Rect(0,0,ui.width,ui.height);
+        RenderTexture.active=cam;grab3d.ReadPixels(rect,0,0);
+        RenderTexture.active=ui;grabUI.ReadPixels(rect,0,0);RenderTexture.active=old;
+        var span=grab3d.GetRawTextureData<Color32>();var ink=grabUI.GetRawTextureData<Color32>();
+        for(int i=0;i<span.Length;i++){
+            var a=ink[i];if(a.a==0)continue;
+            int w=255-a.a;var b=span[i];
+            span[i]=new Color32((byte)Math.Min(255,a.r+w*b.r/255),(byte)Math.Min(255,a.g+w*b.g/255),(byte)Math.Min(255,a.b+w*b.b/255),255);
+        }
+        grab3d.Apply(); File.WriteAllBytes(Path.Combine(Folder,file+".jpg"),grab3d.EncodeToJPG(91));
+    }
+}
+
+[DefaultExecutionOrder(31001)]
+public sealed class LastProbe:MonoBehaviour{
+    void LateUpdate(){if(TraceClock.live)TraceClock.afterLate=TraceClock.Now;}
+}
+public static class TraceClock{
+    public static volatile bool live;
+    private static readonly System.Diagnostics.Stopwatch clock=System.Diagnostics.Stopwatch.StartNew();
+    internal static double Now=>clock.Elapsed.TotalMilliseconds;
+    private static readonly string[] Names={"view","world","nav","late","feedback","pump","visibility","sync","poses","warm","refresh","resolve","publish","forecast","dispatch","tactics","route","plan","actor","preview","hud","signals","command","impact","prepare","render"};
+    public static readonly double[] elapsed=new double[26];
+    public static readonly int[] calls=new int[26];
+    public static readonly long[] alloc=new long[26];
+    internal static double renderBeg,renderEnd,afterLate;
+    private static string folder,phase;
+    private static long main;
+    static StreamWriter trace;
+    static int frame,gc;
+    static long mem;
+    static double start;
+    static readonly System.Collections.Concurrent.ConcurrentQueue<string> workers=new System.Collections.Concurrent.ConcurrentQueue<string>();
+    static readonly List<Unity.Profiling.ProfilerRecorder> counters=new List<Unity.Profiling.ProfilerRecorder>();
+    static readonly List<string> countNames=new List<string>();
+    public struct Scope:IDisposable{
+        public int id;
+        public double time;
+        public long before;
+        public void Dispose(){
+            if(id<0)return;
+            long n=GC.GetAllocatedBytesForCurrentThread()-before;
+            double end=Now;
+            if(System.Threading.Thread.CurrentThread.ManagedThreadId==main){
+                elapsed[id]+=end-time;alloc[id]+=n;calls[id]++;
+            }else if(id==9||id==11||end-time>2){
+                workers.Enqueue($"{phase}\t{frame}\t{Names[id]}\t{time:F4}\t{end:F4}\t{end-time:F4}\t{n}");
+            }
+        }
+    }
+    public static Scope Meter(int id)=>live?new Scope{id=id,time=Now,before=GC.GetAllocatedBytesForCurrentThread()}:new Scope{id=-1};
+    static void Begin(UnityEngine.Rendering.ScriptableRenderContext c,List<Camera> cams){if(live&&renderBeg==0)renderBeg=Now;}
+    static void End(UnityEngine.Rendering.ScriptableRenderContext c,List<Camera> cams){if(live)renderEnd=Now;}
+    static void Pre(Camera c){if(live&&renderBeg==0)renderBeg=Now;}
+    static void Post(Camera c){if(live)renderEnd=Now;}
+    public static void Open(string path,GameObject parent){
+        main=System.Threading.Thread.CurrentThread.ManagedThreadId;
+        folder=path;parent.AddComponent<LastProbe>();
+        Camera.onPreCull+=Pre;Camera.onPostRender+=Post;
+        UnityEngine.Rendering.RenderPipelineManager.beginContextRendering+=Begin;
+        UnityEngine.Rendering.RenderPipelineManager.endContextRendering+=End;
+        trace=new StreamWriter(Path.Combine(path,"telemetry.tsv"),false,new System.Text.UTF8Encoding(false),131072);
+        var handles=new List<Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle>();
+        Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetAvailable(handles);
+        using var listing=new StreamWriter(Path.Combine(path,"markers.txt"));
+        var watch=new HashSet<string>{"Main Thread","Render Thread","PlayerLoop","GC.Collect","GC.Alloc","GC Allocated In Frame","GC Used Memory","Gfx.WaitForPresentOnGfxThread","WaitForTargetFPS","Camera.Render","PostLateUpdate.UpdateAllRenderers","BehaviourUpdate","ScriptRunBehaviourUpdate","Update.ScriptRunBehaviourUpdate","PreLateUpdate.ScriptRunBehaviourLateUpdate","UIElements.UpdatePanels","UIElementsRepaintPanels","UIElements.UpdateRuntimePanels","RenderPipelineManager.DoRenderLoop_Internal","Gfx.WaitForGfxCommandsFromMainThread","GPU Frame Time","PresentFrame","Gfx.PresentFrame","GarbageCollector.CollectIncremental","GC.CollectIncremental","UI.UpdateCanvases","Physics.Simulate","UIElements.UpdateLayout"};
+        foreach(var handle in handles){
+            var desc=Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetDescription(handle);
+            listing.WriteLine(desc.Name+"\t"+desc.UnitType);
+            if(!watch.Contains(desc.Name)||countNames.Contains(desc.Name))continue;
+            try{var rec=Unity.Profiling.ProfilerRecorder.StartNew(desc.Category,desc.Name,1);if(rec.Valid){counters.Add(rec);countNames.Add(desc.Name);}}catch(Exception){}
+        }
+        trace.Write("phase\tframe\tstart\tms\trevNow\tbusyNow\tgc\tmainBytes\tlateEnd\trenderStart\trenderEnd");
+        foreach(string n in Names)trace.Write("\t"+n+"Ms\t"+n+"N\t"+n+"Bytes");
+        foreach(var n in countNames)trace.Write("\t"+n);
+        trace.WriteLine();
+    }
+    public static void BeginPhase(string name){phase=name;Frame(null);live=true;}
+    public static void Frame(UI view){
+        var now=Now;var memory=GC.GetAllocatedBytesForCurrentThread();var cycles=GC.CollectionCount(0);
+        if(live&&view!=null){
+            trace.Write($"{phase}\t{frame}\t{start:F4}\t{now-start:F4}\t{view.Revision}\t{(view.InputBusy?1:0)}\t{cycles-gc}\t{memory-mem}\t{(afterLate>0?afterLate-start:-1):F4}\t{(renderBeg>0?renderBeg-start:-1):F4}\t{(renderEnd>0?renderEnd-start:-1):F4}");
+            for(int k=0;k<Names.Length;k++){
+                if(calls[k]==0){trace.Write("\t0\t0\t0");continue;}
+                trace.Write($"\t{elapsed[k]:F5}\t{calls[k]}\t{alloc[k]}");
+                elapsed[k]=0;calls[k]=0;alloc[k]=0;
+            }
+            foreach(var rec in counters)trace.Write("\t"+rec.LastValue);
+            trace.WriteLine();
+        }
+        start=now;gc=cycles;mem=GC.GetAllocatedBytesForCurrentThread();frame=Time.frameCount;
+        renderBeg=renderEnd=afterLate=0;
+    }
+    public static void Pause(){
+        live=false;trace.Flush();
+        using var sw=new StreamWriter(Path.Combine(folder,"worker.tsv"),true);
+        while(workers.TryDequeue(out var s))sw.WriteLine(s);
+    }
+    public static void Close(){
+        Pause();trace.Close();
+        foreach(var rec in counters)rec.Dispose();
+        Camera.onPreCull-=Pre;Camera.onPostRender-=Post;
+        UnityEngine.Rendering.RenderPipelineManager.beginContextRendering-=Begin;
+        UnityEngine.Rendering.RenderPipelineManager.endContextRendering-=End;
+    }
+}
+
+namespace Decennium.Foundation.Laboratory {
+    public sealed partial class CampfireTacticalWorld {
+        internal void RelaySize(int w,int h)=>tacticalCamera.targetTexture=new RenderTexture(w,h,24);
+        internal RenderTexture FilmCamera=>tacticalCamera.targetTexture;
+        internal bool RelayFault(string id){var b=bodies[id];if(b.PivotAngle==0)return false;b.Bearing=Quaternion.identity;return true;}
+        internal void RelayClose(string id){focus=bodies[id].Root.position+Vector3.up*.93f;zoom=ApproachMinimumZoom;yaw=36;CameraPose(true); }
+        internal Transform RelayRoot(string actor)=>bodies[actor].Root;
+        internal long RelayPaidRevision=>lastPaidRevision;
+        internal Transform RelayVisual(string actor)=>bodies[actor].Visual;
+    }
+    public sealed partial class CampfireAmbushView {
+        internal RenderTexture ProofTexture=>runtimePanelSettings.targetTexture;
+        internal CampfireSourceSession RelayGame=>session;
+        internal VisualElement RelayPanel=>panel;
+        internal void RelayEnemies()=>automaticEnemies.SetValueWithoutNotify(true);
+        internal void StopEnemyProfile()=>automaticEnemies.SetValueWithoutNotify(false);
+        internal void RelaySize(int width,int height){
+            automaticEnemies.SetValueWithoutNotify(false);
+            runtimePanelSettings.clearColor=true;
+            runtimePanelSettings.colorClearValue=Color.clear;
+            runtimePanelSettings.targetTexture=new RenderTexture(width,height,24);
+        }
+        internal void RelayRestart(){RepeatEncounter();automaticEnemies.SetValueWithoutNotify(false);}
+        internal void ColdRender(){
+            if(InputBusy||partyAuto||automaticEnemies.value)throw new InvalidOperationException("Autonomous UI input.");
+            stanceAttemptTurn=session.Capture().Encounter?.CurrentTurnId;
+            Refresh();StateReplaced?.Invoke(presentation);
+        }
+    }
+}
+#endif

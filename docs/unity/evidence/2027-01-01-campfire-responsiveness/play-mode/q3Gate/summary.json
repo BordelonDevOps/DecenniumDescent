@@ -1,0 +1,16 @@
+{
+  "completed": true,
+  "assertions": 24,
+  "issues": [],
+  "sha256": {
+    "GateProbe.cs.txt": "039898a4d15c9581803b5bb2349595e1f184423e107ab96aaa9390e9d5f42503",
+    "gate.patch.txt": "34fbcd541fec4fc0014d616bc0019234dd1a96a46c7e9ccf60c18d6e4b3a81a7",
+    "play.txt": "98f955c6b619f1b1ef2293699cb5434770a915962e7bb9daebd2fae5e4a15008",
+    "editor.log": "44642b2c0f8e1c8c5bc0b0e4a2372fe6e2c526615bb1a2ba04dcb776e0455ba2",
+    "source.json": "f4555ae915d4af766c935a9a1edf97572a9667aa6f0f2fdb12e81e2a6dc2e7cd"
+  },
+  "editorSearchInitializationDiagnostic": true,
+  "notes": [
+    "Three scenarios cancel before or after revealing the paid snapshot and perform one normal step. The gate straddles Volatile.Write. Before and during the second hold, the HUD is still on the previous revision. The earlier-delegate check on the first scenario has no predecessor and is vacuous. The second and third scenarios have real previous workers. Each includes a same-current-worker duplicate check."
+  ]
+}

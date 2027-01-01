@@ -1,0 +1,688 @@
+{
+  "result": "PASS",
+  "sourceManifest": "A2B0C5463159EDED71F43384716862EBC4037417265FB8253BAE9F1096DCF82D",
+  "compiledSourceChanges": {
+    "SnapshotCodec.cs": [
+      "7b51e92a71c9fb919982921952da3067b2be5536bd4e0f84b3c28ad7b386f7ee",
+      "b62a57ad820bf1541b41fd01ea3236e73159581f2bd4d771ba478f04e141701b"
+    ],
+    "CombatJournalStream.cs": [
+      "69e2a012f612677af2d60506c96131689c8886db547ca3a9255ff29fc3b4e24e",
+      "1bdc7f5791605a70d4d77da595e0b63a48cc5e4f4ef7f33aa28fbca0b92a8bac"
+    ]
+  },
+  "assemblies": {
+    "baseline": {
+      "Core": "12608D58F4E777FAA622FA98EF0553B227C1F6605D857EC75FCC0E1CE55E1814",
+      "Persistence": "AC3CC024566587805EE67A9DE54B5AC34685F4B7F288FDFAD889BE887F7CBA4E",
+      "LabModel": "BC18518E93289614E2B3D554590B8C3683C996F134F379275C1C5DBC04F76021"
+    },
+    "optimized": {
+      "Core": "12608D58F4E777FAA622FA98EF0553B227C1F6605D857EC75FCC0E1CE55E1814",
+      "Persistence": "38C621362654F9FAFE73D4A023784FBFC14FA33A8C36E47EE899EA5FB79ADDE1",
+      "LabModel": "BC18518E93289614E2B3D554590B8C3683C996F134F379275C1C5DBC04F76021"
+    }
+  },
+  "runs": [
+    "baseline1",
+    "optimized1",
+    "optimized2",
+    "baseline2"
+  ],
+  "caseSha256": "445ac20f4c35c31de254277dd76ce551a20b27e7b9120ceed18d0f6004ef7205",
+  "malformedRejected": 28,
+  "frameSizes": [
+    0,
+    1,
+    39,
+    40,
+    65535,
+    65536,
+    65537,
+    131071,
+    131072,
+    131073,
+    262177,
+    1048579,
+    6291457
+  ],
+  "spareCapacity": [
+    0,
+    1,
+    65553
+  ],
+  "invalidUsedLengths": [
+    -1,
+    10,
+    2147483647
+  ],
+  "utf8": {
+    "test": "text",
+    "valid": 16,
+    "errors": [
+      "EncoderFallbackException",
+      "EncoderFallbackException",
+      "EncoderFallbackException",
+      "EncoderFallbackException",
+      "EncoderFallbackException",
+      "ArgumentNullException"
+    ],
+    "sha256": "A217AC527CB0C7353FF66CA35E0FDB2C43885FC4B1A44BBB342591B9736BDD55"
+  },
+  "identicalSaveBytes": [
+    {
+      "test": "save",
+      "name": "opening.ddsave",
+      "revision": 124,
+      "receipts": 124,
+      "turns": 1,
+      "size": 147922,
+      "framed": true,
+      "sha256": "6658B7552015324FC8A84FAD4E932E66709D1CAFD1BA6E8F4B310A59441F870C"
+    },
+    {
+      "test": "save",
+      "name": "terminal.ddsave",
+      "revision": 632,
+      "receipts": 632,
+      "turns": 153,
+      "size": 303255,
+      "framed": true,
+      "sha256": "59B6F9653A9473C9145FC6EA162157C45331C00A10D63D910D210577606409A3"
+    },
+    {
+      "test": "save",
+      "name": "seed14.terminal.ddsave",
+      "revision": 852,
+      "receipts": 852,
+      "turns": 330,
+      "size": 334635,
+      "framed": true,
+      "sha256": "EF0EAD64887D7B35AB8DB91D10A0769FD60245138BA00720077DE83C2195679C"
+    },
+    {
+      "test": "save",
+      "name": "proof9.ddsave",
+      "revision": 834,
+      "receipts": 834,
+      "turns": 284,
+      "size": 337664,
+      "framed": true,
+      "sha256": "809F1AC67448E4E2402A0965228E617D53C4573C5C66AE3937254DFB546FAD50"
+    },
+    {
+      "test": "save",
+      "name": "historical9.ddsave",
+      "revision": 769,
+      "receipts": 769,
+      "turns": 254,
+      "size": 322657,
+      "framed": false,
+      "sha256": "051A874EB227D2181C3CB1895C65B55DA100637C1A8624E59D3BA77A845BC44D"
+    },
+    {
+      "test": "save",
+      "name": "long.ddsave",
+      "revision": 1079,
+      "receipts": 1079,
+      "turns": 513,
+      "size": 289557,
+      "framed": true,
+      "sha256": "D91FADA5C9F6DAC85D0B055235917C9611EB3198777D1A7C62C57F22A1C4858D"
+    },
+    {
+      "test": "save",
+      "name": "next.ddsave",
+      "revision": 1080,
+      "receipts": 1080,
+      "turns": 514,
+      "size": 289677,
+      "framed": true,
+      "sha256": "F39CF1802D4C3975A5706936A9124B0E2F51674063118184A47CD4E60A6E3254"
+    }
+  ],
+  "framedEncodeAggregate": {
+    "baseline": {
+      "n": 144,
+      "medianAllocatedBytes": 6224328,
+      "medianUs": 29230.7,
+      "maxUs": 870183.5,
+      "gen0": 152,
+      "gen1": 59,
+      "gen2": 43,
+      "pauseUs": 223382
+    },
+    "optimized": {
+      "n": 144,
+      "medianAllocatedBytes": 4511480,
+      "medianUs": 27891.9,
+      "maxUs": 219094.7,
+      "gen0": 104,
+      "gen1": 18,
+      "gen2": 17,
+      "pauseUs": 177003
+    }
+  },
+  "operations": [
+    {
+      "fixture": "opening.ddsave",
+      "operation": "Encode",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 2355736,
+        "medianUs": 7291.1,
+        "maxUs": 308899.2,
+        "gen0": 14,
+        "gen1": 5,
+        "gen2": 4,
+        "pauseUs": 23127
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 1511712,
+        "medianUs": 8954.2,
+        "maxUs": 12685.5,
+        "gen0": 8,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseUs": 6972
+      },
+      "allocatedBytesSaved": 844024,
+      "medianTimeReductionPercent": -22.8
+    },
+    {
+      "fixture": "opening.ddsave",
+      "operation": "EncodeCanonical",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 1661600,
+        "medianUs": 3025.1,
+        "maxUs": 15416,
+        "gen0": 9,
+        "gen1": 5,
+        "gen2": 4,
+        "pauseUs": 7446
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 817800,
+        "medianUs": 2511.6,
+        "maxUs": 9435.6,
+        "gen0": 2,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseUs": 759
+      },
+      "allocatedBytesSaved": 843800,
+      "medianTimeReductionPercent": 17.0
+    },
+    {
+      "fixture": "opening.ddsave",
+      "operation": "Pack",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 673384,
+        "medianUs": 803.1,
+        "maxUs": 2699.5,
+        "gen0": 0,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseUs": 242
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 214136,
+        "medianUs": 790.4,
+        "maxUs": 4827.6,
+        "gen0": 0,
+        "gen1": 0,
+        "gen2": 0,
+        "pauseUs": 0
+      },
+      "allocatedBytesSaved": 459248,
+      "medianTimeReductionPercent": 1.6
+    },
+    {
+      "fixture": "terminal.ddsave",
+      "operation": "Encode",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 5977904,
+        "medianUs": 35931.8,
+        "maxUs": 73881.7,
+        "gen0": 28,
+        "gen1": 10,
+        "gen2": 8,
+        "pauseUs": 41173
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 4303440,
+        "medianUs": 36534.4,
+        "maxUs": 99899.7,
+        "gen0": 24,
+        "gen1": 2,
+        "gen2": 2,
+        "pauseUs": 28454
+      },
+      "allocatedBytesSaved": 1674464,
+      "medianTimeReductionPercent": -1.7
+    },
+    {
+      "fixture": "terminal.ddsave",
+      "operation": "EncodeCanonical",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 3259224,
+        "medianUs": 6857.6,
+        "maxUs": 22237.7,
+        "gen0": 13,
+        "gen1": 8,
+        "gen2": 7,
+        "pauseUs": 7485
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 1583752,
+        "medianUs": 9000.1,
+        "maxUs": 60617.1,
+        "gen0": 4,
+        "gen1": 2,
+        "gen2": 2,
+        "pauseUs": 8132
+      },
+      "allocatedBytesSaved": 1675472,
+      "medianTimeReductionPercent": -31.2
+    },
+    {
+      "fixture": "terminal.ddsave",
+      "operation": "Pack",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 1353408,
+        "medianUs": 1902.2,
+        "maxUs": 5905.6,
+        "gen0": 4,
+        "gen1": 3,
+        "gen2": 2,
+        "pauseUs": 2056
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 369688,
+        "medianUs": 2197.3,
+        "maxUs": 5543.8,
+        "gen0": 2,
+        "gen1": 1,
+        "gen2": 1,
+        "pauseUs": 1442
+      },
+      "allocatedBytesSaved": 983720,
+      "medianTimeReductionPercent": -15.5
+    },
+    {
+      "fixture": "seed14.terminal.ddsave",
+      "operation": "Encode",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 6448840,
+        "medianUs": 43138.8,
+        "maxUs": 870183.5,
+        "gen0": 31,
+        "gen1": 11,
+        "gen2": 8,
+        "pauseUs": 34611
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 4707928,
+        "medianUs": 54738.6,
+        "maxUs": 132203.8,
+        "gen0": 19,
+        "gen1": 3,
+        "gen2": 3,
+        "pauseUs": 47178
+      },
+      "allocatedBytesSaved": 1740912,
+      "medianTimeReductionPercent": -26.9
+    },
+    {
+      "fixture": "seed14.terminal.ddsave",
+      "operation": "EncodeCanonical",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 3377704,
+        "medianUs": 7299.8,
+        "maxUs": 28119.7,
+        "gen0": 12,
+        "gen1": 6,
+        "gen2": 5,
+        "pauseUs": 12049
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 1637776,
+        "medianUs": 5698.8,
+        "maxUs": 15689.8,
+        "gen0": 5,
+        "gen1": 4,
+        "gen2": 3,
+        "pauseUs": 4213
+      },
+      "allocatedBytesSaved": 1739928,
+      "medianTimeReductionPercent": 21.9
+    },
+    {
+      "fixture": "seed14.terminal.ddsave",
+      "operation": "Pack",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 1384904,
+        "medianUs": 2216.7,
+        "maxUs": 66945.6,
+        "gen0": 4,
+        "gen1": 2,
+        "gen2": 2,
+        "pauseUs": 1589
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 401184,
+        "medianUs": 1807.2,
+        "maxUs": 4613.3,
+        "gen0": 2,
+        "gen1": 2,
+        "gen2": 2,
+        "pauseUs": 1862
+      },
+      "allocatedBytesSaved": 983720,
+      "medianTimeReductionPercent": 18.5
+    },
+    {
+      "fixture": "proof9.ddsave",
+      "operation": "Encode",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 6216560,
+        "medianUs": 28904.2,
+        "maxUs": 89465.4,
+        "gen0": 27,
+        "gen1": 12,
+        "gen2": 8,
+        "pauseUs": 35763
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 4476056,
+        "medianUs": 37476.9,
+        "maxUs": 219094.7,
+        "gen0": 17,
+        "gen1": 4,
+        "gen2": 4,
+        "pauseUs": 44878
+      },
+      "allocatedBytesSaved": 1740504,
+      "medianTimeReductionPercent": -29.7
+    },
+    {
+      "fixture": "proof9.ddsave",
+      "operation": "EncodeCanonical",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 3382632,
+        "medianUs": 5335.9,
+        "maxUs": 19994.8,
+        "gen0": 12,
+        "gen1": 7,
+        "gen2": 6,
+        "pauseUs": 7787
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 1643888,
+        "medianUs": 5109.0,
+        "maxUs": 15883,
+        "gen0": 5,
+        "gen1": 3,
+        "gen2": 3,
+        "pauseUs": 4514
+      },
+      "allocatedBytesSaved": 1738744,
+      "medianTimeReductionPercent": 4.3
+    },
+    {
+      "fixture": "proof9.ddsave",
+      "operation": "Pack",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 1387928,
+        "medianUs": 1928.0,
+        "maxUs": 4388.2,
+        "gen0": 4,
+        "gen1": 3,
+        "gen2": 3,
+        "pauseUs": 1573
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 404208,
+        "medianUs": 2857.2,
+        "maxUs": 12801.9,
+        "gen0": 1,
+        "gen1": 1,
+        "gen2": 1,
+        "pauseUs": 253
+      },
+      "allocatedBytesSaved": 983720,
+      "medianTimeReductionPercent": -48.2
+    },
+    {
+      "fixture": "historical9.ddsave",
+      "operation": "Encode",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 4945524,
+        "medianUs": 62107.6,
+        "maxUs": 363103.6,
+        "gen0": 22,
+        "gen1": 7,
+        "gen2": 6,
+        "pauseUs": 75743
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 4945560,
+        "medianUs": 24745.1,
+        "maxUs": 73100.2,
+        "gen0": 23,
+        "gen1": 9,
+        "gen2": 4,
+        "pauseUs": 45256
+      },
+      "allocatedBytesSaved": -36,
+      "medianTimeReductionPercent": 60.2
+    },
+    {
+      "fixture": "historical9.ddsave",
+      "operation": "EncodeCanonical",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 2278904,
+        "medianUs": 9781.0,
+        "maxUs": 102924.7,
+        "gen0": 10,
+        "gen1": 4,
+        "gen2": 4,
+        "pauseUs": 14478
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 2278904,
+        "medianUs": 5000.8,
+        "maxUs": 20877.3,
+        "gen0": 8,
+        "gen1": 5,
+        "gen2": 3,
+        "pauseUs": 7399
+      },
+      "allocatedBytesSaved": 0,
+      "medianTimeReductionPercent": 48.9
+    },
+    {
+      "fixture": "long.ddsave",
+      "operation": "Encode",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 6227368,
+        "medianUs": 33399.9,
+        "maxUs": 144925.2,
+        "gen0": 27,
+        "gen1": 10,
+        "gen2": 8,
+        "pauseUs": 51828
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 4544384,
+        "medianUs": 16743.6,
+        "maxUs": 36179.9,
+        "gen0": 18,
+        "gen1": 4,
+        "gen2": 4,
+        "pauseUs": 24856
+      },
+      "allocatedBytesSaved": 1682984,
+      "medianTimeReductionPercent": 49.9
+    },
+    {
+      "fixture": "long.ddsave",
+      "operation": "EncodeCanonical",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 3210904,
+        "medianUs": 6731.4,
+        "maxUs": 51236.4,
+        "gen0": 7,
+        "gen1": 3,
+        "gen2": 2,
+        "pauseUs": 5819
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 1527920,
+        "medianUs": 2952.1,
+        "maxUs": 9454.6,
+        "gen0": 3,
+        "gen1": 2,
+        "gen2": 2,
+        "pauseUs": 3392
+      },
+      "allocatedBytesSaved": 1682984,
+      "medianTimeReductionPercent": 56.1
+    },
+    {
+      "fixture": "long.ddsave",
+      "operation": "Pack",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 1339712,
+        "medianUs": 2997.1,
+        "maxUs": 44672.1,
+        "gen0": 4,
+        "gen1": 2,
+        "gen2": 2,
+        "pauseUs": 9862
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 355992,
+        "medianUs": 1535.8,
+        "maxUs": 8097.2,
+        "gen0": 1,
+        "gen1": 1,
+        "gen2": 1,
+        "pauseUs": 588
+      },
+      "allocatedBytesSaved": 983720,
+      "medianTimeReductionPercent": 48.8
+    },
+    {
+      "fixture": "next.ddsave",
+      "operation": "Encode",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 6229624,
+        "medianUs": 25980.0,
+        "maxUs": 51385.1,
+        "gen0": 25,
+        "gen1": 11,
+        "gen2": 7,
+        "pauseUs": 36880
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 4546088,
+        "medianUs": 15047.3,
+        "maxUs": 34717.7,
+        "gen0": 18,
+        "gen1": 5,
+        "gen2": 4,
+        "pauseUs": 24665
+      },
+      "allocatedBytesSaved": 1683536,
+      "medianTimeReductionPercent": 42.1
+    },
+    {
+      "fixture": "next.ddsave",
+      "operation": "EncodeCanonical",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 3211328,
+        "medianUs": 4684.5,
+        "maxUs": 39363.6,
+        "gen0": 11,
+        "gen1": 7,
+        "gen2": 5,
+        "pauseUs": 18025
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 1528056,
+        "medianUs": 3154.7,
+        "maxUs": 9829.7,
+        "gen0": 4,
+        "gen1": 3,
+        "gen2": 3,
+        "pauseUs": 2617
+      },
+      "allocatedBytesSaved": 1683272,
+      "medianTimeReductionPercent": 32.7
+    },
+    {
+      "fixture": "next.ddsave",
+      "operation": "Pack",
+      "baseline": {
+        "n": 24,
+        "medianAllocatedBytes": 1339832,
+        "medianUs": 1764.6,
+        "maxUs": 5607.2,
+        "gen0": 3,
+        "gen1": 1,
+        "gen2": 1,
+        "pauseUs": 3455
+      },
+      "optimized": {
+        "n": 24,
+        "medianAllocatedBytes": 356112,
+        "medianUs": 1458.1,
+        "maxUs": 3013.1,
+        "gen0": 2,
+        "gen1": 2,
+        "gen2": 1,
+        "pauseUs": 505
+      },
+      "allocatedBytesSaved": 983720,
+      "medianTimeReductionPercent": 17.4
+    }
+  ]
+}

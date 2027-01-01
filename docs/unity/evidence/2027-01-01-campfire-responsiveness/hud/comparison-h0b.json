@@ -1,0 +1,215 @@
+{
+  "provenance": {
+    "h0": {
+      "arm": "r3",
+      "stack": [
+        "r0",
+        "r3"
+      ],
+      "count": 927,
+      "sourceInventorySha256": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+      "composedDigest": "45a5b26b30dfc9280ff6b2f5dba0d13b3e719b37b98e35e91e6342b8e44db04c",
+      "driver": "d4153148c943834ca8f9ff90ae9ab5768eebb0df1791328d7ca7ace62e593ad5",
+      "expectedEnvironmentStackLine": 92,
+      "lineInLog": true
+    },
+    "h0b": {
+      "arm": "r3",
+      "stack": [
+        "r0",
+        "r3"
+      ],
+      "count": 927,
+      "sourceInventorySha256": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+      "composedDigest": "45a5b26b30dfc9280ff6b2f5dba0d13b3e719b37b98e35e91e6342b8e44db04c",
+      "driver": "1ba4a564e712563406f12434427429133c6f3b2ee0ba74713900c2209157cef7",
+      "expectedEnvironmentStackLine": 92,
+      "lineInLog": true
+    },
+    "h1": {
+      "arm": "q1",
+      "stack": [
+        "r0",
+        "r3",
+        "q1"
+      ],
+      "count": 927,
+      "sourceInventorySha256": "0f17f9d5bfec83586e46cd6e8e817abf1086d8ad883f2246dd4a74de6d563bb0",
+      "composedDigest": "f98bfe3745b179f09a2752ee5c124ea678958b099ca5dab9b8c21e6774040c19",
+      "driver": "1ba4a564e712563406f12434427429133c6f3b2ee0ba74713900c2209157cef7",
+      "expectedEnvironmentStackLine": 104,
+      "lineInLog": true
+    },
+    "h3": {
+      "arm": "q3",
+      "stack": [
+        "r0",
+        "r3",
+        "q3"
+      ],
+      "count": 927,
+      "sourceInventorySha256": "a2b0c5463159eded71f43384716862ebc4037417265fb8253bae9f1096dcf82d",
+      "composedDigest": "fa1ba451f87540f47b31941cea5f89bcca80881d947e8362e45f4bd11531c786",
+      "driver": "1ba4a564e712563406f12434427429133c6f3b2ee0ba74713900c2209157cef7",
+      "expectedEnvironmentStackLine": 104,
+      "lineInLog": true
+    }
+  },
+  "controlCheck": {
+    "commit": "9d237f55d011a938716ca56db15e9f66d121bee4",
+    "gitCSharp": 927,
+    "frozenCSharp": 927,
+    "exactBlobSha256": 373,
+    "lineEndingOnly": 554,
+    "missing": [],
+    "extra": [],
+    "different": [],
+    "composedDigest": "45a5b26b30dfc9280ff6b2f5dba0d13b3e719b37b98e35e91e6342b8e44db04c"
+  },
+  "notes": [
+    "The uncorrected h0 harness required Backstab aiming before any dwarf was visible and compared initiative HP with post-impact values immediately on publication. The related failed assertions and eight mismatch observations are retained.",
+    "Corrected trials use conditional aiming at r6, positive legal targeting at r122, and verify the held HP display during playback followed by the actual values at contact. The initiative strip and party portraits have different impact display contracts.",
+    "Each corrected probe starts fresh on seed 1. It checks four party selections and expanded/quick bars, legal Backstab cancellation and 44 consecutive matching command publications. It opens All Actions during mandatory responses. These are automated UI Toolkit submissions, not physical mouse tests."
+  ],
+  "arms": {
+    "h0": {
+      "hashes": {
+        "play.txt": "590e2cc8c5ea2f32e1ad66b92efb35d9b38b3cf38e0e7955844e41dabca28c5a",
+        "issues.txt": "d0c4815408857bf994bb61de3ed22ffb0b81369976899ae9e4cec7b268b5f9fa",
+        "views.tsv": "37bc5e648d236c987306b37f73fab4f30515bc748988dbceff9d30502244fa8e",
+        "HudProbe.cs.txt": "d4153148c943834ca8f9ff90ae9ab5768eebb0df1791328d7ca7ace62e593ad5"
+      },
+      "completed": false,
+      "assertions": 14,
+      "issues": [
+        "FAIL Backstab aim and Cancel",
+        "FAIL No HUD projection mismatches, reported 8",
+        "ERROR System.InvalidOperationException: One or more probe assertions failed: 2"
+      ],
+      "findings": [
+        "r132 camp.party.soldier published timeline name/HP camp.deep-dwarf.03",
+        "r133 camp.party.soldier published timeline name/HP camp.deep-dwarf.03",
+        "r134 camp.party.soldier published timeline name/HP camp.deep-dwarf.03",
+        "r143 camp.party.paladin published timeline name/HP camp.deep-dwarf.01",
+        "r143 camp.party.paladin all timeline name/HP camp.deep-dwarf.01",
+        "r143 camp.party.paladin after-cancel timeline name/HP camp.deep-dwarf.01",
+        "r158 camp.party.thief published timeline name/HP camp.deep-dwarf.03",
+        "r159 camp.party.thief published timeline name/HP camp.deep-dwarf.03"
+      ],
+      "views": 80,
+      "published": 45,
+      "impact": [],
+      "aim": [
+        "FAIL Backstab aim and Cancel"
+      ],
+      "summary": [
+        "FAIL No HUD projection mismatches, reported 8",
+        "PASS All actions menus 5 including pending 2, combat bar swaps 4, focus 9",
+        "PASS 44 matching published GUI actions from r124",
+        "ERROR System.InvalidOperationException: One or more probe assertions failed: 2",
+        "  at RelayProbe.Update () [0x0002d] in <instrumented>\\RelayProbe.cs:56 "
+      ]
+    },
+    "h0b": {
+      "hashes": {
+        "play.txt": "8f40de292c5aaf109fb572bee9a667fc0a9a1319ba826c7b49d76fd73bd62296",
+        "issues.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "views.tsv": "3515d50dbf52a6d475dc3ee5334a729d655d2185941ef09c9b37240690a57fcc",
+        "HudProbe.cs.txt": "1ba4a564e712563406f12434427429133c6f3b2ee0ba74713900c2209157cef7"
+      },
+      "completed": true,
+      "assertions": 18,
+      "issues": [],
+      "findings": [],
+      "views": 85,
+      "published": 45,
+      "impact": [
+        "Impact r126 camp.deep-dwarf.03 displayed 68 until contact then 68",
+        "Impact r132 camp.deep-dwarf.03 displayed 68 until contact then 54",
+        "Impact r143 camp.deep-dwarf.01 displayed 68 until contact then 47",
+        "Impact r158 camp.deep-dwarf.03 displayed 54 until contact then 36"
+      ],
+      "aim": [
+        "Conditional Backstab r6 legal=0 visible=0 targetMode=False hint= feedback=",
+        "PASS Conditional Backstab cancels without edits",
+        "Legal Backstab r122 legal=12 targetMode=True targetValid=True",
+        "PASS r122 valid dwarf Backstab aim and cancel preserves state"
+      ],
+      "summary": [
+        "PASS Before and after impact transitions 4",
+        "PASS No HUD projection mismatches, reported 0",
+        "PASS All actions menus 5 including pending 2, combat bar swaps 4, focus 9",
+        "PASS 44 matching published GUI actions from r124",
+        "END OF PROBE"
+      ]
+    },
+    "h1": {
+      "hashes": {
+        "play.txt": "b00cf0e2572bee1e2de4fe059043a865220cbedfb94078769f2dfade24732857",
+        "issues.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "views.tsv": "3515d50dbf52a6d475dc3ee5334a729d655d2185941ef09c9b37240690a57fcc",
+        "HudProbe.cs.txt": "1ba4a564e712563406f12434427429133c6f3b2ee0ba74713900c2209157cef7"
+      },
+      "completed": true,
+      "assertions": 18,
+      "issues": [],
+      "findings": [],
+      "views": 85,
+      "published": 45,
+      "impact": [
+        "Impact r126 camp.deep-dwarf.03 displayed 68 until contact then 68",
+        "Impact r132 camp.deep-dwarf.03 displayed 68 until contact then 54",
+        "Impact r143 camp.deep-dwarf.01 displayed 68 until contact then 47",
+        "Impact r158 camp.deep-dwarf.03 displayed 54 until contact then 36"
+      ],
+      "aim": [
+        "Conditional Backstab r6 legal=0 visible=0 targetMode=False hint= feedback=",
+        "PASS Conditional Backstab cancels without edits",
+        "Legal Backstab r122 legal=12 targetMode=True targetValid=True",
+        "PASS r122 valid dwarf Backstab aim and cancel preserves state"
+      ],
+      "summary": [
+        "PASS Before and after impact transitions 4",
+        "PASS No HUD projection mismatches, reported 0",
+        "PASS All actions menus 5 including pending 2, combat bar swaps 4, focus 9",
+        "PASS 44 matching published GUI actions from r124",
+        "END OF PROBE"
+      ]
+    },
+    "h3": {
+      "hashes": {
+        "play.txt": "77a57f1274b49f4095ccc11c4648a93ce8f8aeb3affd0a6f8ee6682f7cd878c7",
+        "issues.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "views.tsv": "3515d50dbf52a6d475dc3ee5334a729d655d2185941ef09c9b37240690a57fcc",
+        "HudProbe.cs.txt": "1ba4a564e712563406f12434427429133c6f3b2ee0ba74713900c2209157cef7"
+      },
+      "completed": true,
+      "assertions": 18,
+      "issues": [],
+      "findings": [],
+      "views": 85,
+      "published": 45,
+      "impact": [
+        "Impact r126 camp.deep-dwarf.03 displayed 68 until contact then 68",
+        "Impact r132 camp.deep-dwarf.03 displayed 68 until contact then 54",
+        "Impact r143 camp.deep-dwarf.01 displayed 68 until contact then 47",
+        "Impact r158 camp.deep-dwarf.03 displayed 54 until contact then 36"
+      ],
+      "aim": [
+        "Conditional Backstab r6 legal=0 visible=0 targetMode=False hint= feedback=",
+        "PASS Conditional Backstab cancels without edits",
+        "Legal Backstab r122 legal=12 targetMode=True targetValid=True",
+        "PASS r122 valid dwarf Backstab aim and cancel preserves state"
+      ],
+      "summary": [
+        "PASS Before and after impact transitions 4",
+        "PASS No HUD projection mismatches, reported 0",
+        "PASS All actions menus 5 including pending 2, combat bar swaps 4, focus 9",
+        "PASS 44 matching published GUI actions from r124",
+        "END OF PROBE"
+      ]
+    }
+  },
+  "correctedViewTraceEqual": true,
+  "sameCorrectedProbe": true
+}
