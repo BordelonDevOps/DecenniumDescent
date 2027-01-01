@@ -1,0 +1,216 @@
+{
+  "purpose": "Build10 K2 r3 vs native two-file candidate, headless fresh start and matched combat histories. Stopwatch elapsed us, per-thread allocation bytes. No Unity timing claim.",
+  "trials": {
+    "early": {
+      "matchedSamples": 30,
+      "first": "1",
+      "last": "10",
+      "orderedOptionsCardsSavesSHA256": "f822596b4c1a8e2ab6cc07e7b8b7e538695d61fc05d17a1601054c00db26d597",
+      "prefixSHA256": "b04b414ead15d74e079eaba6287ec4759d430a87ebcb41d01493d23ab5c9c33c",
+      "combined": {
+        "finalA": {
+          "submitUs": {
+            "total": 987194,
+            "median": 29433.0
+          },
+          "submitBytes": {
+            "total": 139934104,
+            "median": 3859128.0
+          },
+          "optionsUs": {
+            "total": 567552,
+            "median": 18343.0
+          },
+          "optionsBytes": {
+            "total": 68128416,
+            "median": 2913724.0
+          }
+        },
+        "finalB": {
+          "submitUs": {
+            "total": 880622,
+            "median": 25858.5
+          },
+          "submitBytes": {
+            "total": 139774568,
+            "median": 3851084.0
+          },
+          "optionsUs": {
+            "total": 450711,
+            "median": 13883.0
+          },
+          "optionsBytes": {
+            "total": 67715376,
+            "median": 2897280.0
+          }
+        },
+        "reductionPercent": {
+          "submitUs": 10.8,
+          "submitBytes": 0.11,
+          "optionsUs": 20.59,
+          "optionsBytes": 0.61
+        }
+      },
+      "combinedElapsedReductionPercent": 14.37
+    },
+    "mid": {
+      "matchedSamples": 18,
+      "first": "513",
+      "last": "518",
+      "orderedOptionsCardsSavesSHA256": "fb6b31818ed8204c64ed561d0c16d9900118d3d8a2cdf220f1c52c62583c09fb",
+      "prefixSHA256": "f324a2411c4873668d9e07d2c87fb55866012684c38f6bb6506817ab8262ca28",
+      "combined": {
+        "finalA": {
+          "submitUs": {
+            "total": 876800,
+            "median": 47108.5
+          },
+          "submitBytes": {
+            "total": 243443504,
+            "median": 13576716.0
+          },
+          "optionsUs": {
+            "total": 252193,
+            "median": 14443.0
+          },
+          "optionsBytes": {
+            "total": 58087416,
+            "median": 3563564.0
+          }
+        },
+        "finalB": {
+          "submitUs": {
+            "total": 845095,
+            "median": 43110.5
+          },
+          "submitBytes": {
+            "total": 231270792,
+            "median": 12902772.0
+          },
+          "optionsUs": {
+            "total": 238477,
+            "median": 13737.5
+          },
+          "optionsBytes": {
+            "total": 57963392,
+            "median": 3555396.0
+          }
+        },
+        "reductionPercent": {
+          "submitUs": 3.62,
+          "submitBytes": 5.0,
+          "optionsUs": 5.44,
+          "optionsBytes": 0.21
+        }
+      },
+      "combinedElapsedReductionPercent": 4.02
+    },
+    "late": {
+      "matchedSamples": 39,
+      "first": "610",
+      "last": "622",
+      "orderedOptionsCardsSavesSHA256": "26deec7a64d74e9e829eebb977b616ab382b13392b7d310e4ba319877e7bb961",
+      "prefixSHA256": "2b733d81349ecc151595a51968e0369ed3f9b216106b2bb2bdd55100cd697aba",
+      "combined": {
+        "finalA": {
+          "submitUs": {
+            "total": 2367615,
+            "median": 50450
+          },
+          "submitBytes": {
+            "total": 603835064,
+            "median": 15629272
+          },
+          "optionsUs": {
+            "total": 491540,
+            "median": 12473
+          },
+          "optionsBytes": {
+            "total": 110526904,
+            "median": 2778928
+          }
+        },
+        "finalB": {
+          "submitUs": {
+            "total": 1983040,
+            "median": 48653
+          },
+          "submitBytes": {
+            "total": 571943584,
+            "median": 14816280
+          },
+          "optionsUs": {
+            "total": 604920,
+            "median": 13778
+          },
+          "optionsBytes": {
+            "total": 110324704,
+            "median": 2770656
+          }
+        },
+        "reductionPercent": {
+          "submitUs": 16.24,
+          "submitBytes": 5.28,
+          "optionsUs": -23.07,
+          "optionsBytes": 0.18
+        }
+      },
+      "combinedElapsedReductionPercent": 9.49
+    }
+  },
+  "lookup": {
+    "control": {
+      "N": 75000,
+      "rows": 609,
+      "last3MedianElapsedUsPer15000": 160003,
+      "bytesPerCall": 160
+    },
+    "candidate": {
+      "N": 75000,
+      "rows": 609,
+      "last3MedianElapsedUsPer15000": 146247,
+      "bytesPerCall": 88
+    }
+  },
+  "inputs": {
+    "opening.ddsave": "fda358bf4ade92b7cdabf65f5ed9a14c0ffba47f5703de7835ed1f583df1cedb",
+    "terminal.ddsave": "2560e5763f6af994246e77d792bad7a6c22fa253f01bf9d3d9646ce759c34896"
+  },
+  "control": {
+    "Decennium.Foundation.Core.dll": "57a2a3a273c1ca14eb5c9a22891f9ef25f8b289a77251d89aeaa540245e2ee26",
+    "Decennium.Foundation.LabModel.dll": "3ade3d5c2b5e532a812faf3192965594b98166bf8838152c7c7c5993937b2d6d",
+    "Decennium.Foundation.Persistence.dll": "193551a2282b4d927c20fcfc36f06c8e9f7cc925351561484273b18eb25be670"
+  },
+  "candidate": {
+    "Decennium.Foundation.Core.dll": "2b8817bc02d15850d1c611affdf1b0f1eed2138c28deabb3caee6ad493c566e7",
+    "Decennium.Foundation.LabModel.dll": "975a31b4ddb7d027643d20f081b6a0b990d760251f5e382f10761e5e2842fba4",
+    "Decennium.Foundation.Persistence.dll": "03055dbf225cb0e13b786d3f59ba48fa07ada037a46b09aa067dd5a328772e19"
+  },
+  "source": {
+    "com.decennium.foundation\\Runtime\\Core\\Simulation.cs": "72c291287784d3a50490daad0c456cd07e57eafb690167f6fbfa4a0f5b870561",
+    "com.decennium.foundation\\Laboratory\\Model\\CampfireSourceScenario.cs": "19673d3385d296e4f345f6b5a34e617a2724f9e224b5f6136051cab018a9d605"
+  },
+  "evidenceSHA256": {
+    "compare.py": "24783d57bf3b2c28f0381c0c58298a22106f86baf659811148d399e3ad64218c",
+    "finalB-early.json": "14e192bbf486751b0cd2cfeaea37bf863fa1a13596267b0fd978250f37e35ce3",
+    "finalB-late.json": "52a221e6fd1bd84851e771b3112d1639ee077bb85d6c0348b4e4ce71e14341a1",
+    "finalB-mid.json": "ad5834ffa9da237938d0f83fdacf8ccdc40f9dd61d36009c6b22b8b7dc7246b5",
+    "lookup-candidate.json": "0c306c5d83f9e7b93b98117469aeac686877095ff2f62972e9b506ea06ba4818",
+    "lookup-control.json": "f71c769f16960b6b14a0da5657e25784c713604a54c7d376de9285750453986b",
+    "lookup.ps1": "f52cc9a78a3a718d0082d58defbdb6a60e8051068e93312602078022b5434cef",
+    "METHOD.md": "85c68b7fed9dc840ba0800bd3ec81f62f51a967d49bacb7ea87522f1a7ab44f2",
+    "prefix.ps1": "d64d87277cc75f0f39e0fd96265be73b1717c293ff774f155a7c241c490bc913",
+    "probe.cs.txt": "abd45be50170238853c81f4702bb256457f7bdc9ae486d4e5a9e46d3e630ca0b",
+    "run-all.ps1": "621e8f9a6b9a59d8cd60e06835d3b763f9107fb48596b532927f999779acb8d2",
+    "run.ps1": "7fe5a46230d643c55dc93a6e9a875f40627cf68cdffa8a6a1a349fe1ae527553",
+    "verify-candidate.json": "f246145c0c008c654c8b50d729e1f3251d30f06c1b15ec1476cb48ac7b9cf803",
+    "verify-control.json": "f246145c0c008c654c8b50d729e1f3251d30f06c1b15ec1476cb48ac7b9cf803",
+    "verify.ps1": "0968d1871a4dcfcfe0a4fa22c21e6a4889a3738413427737fb19b249d92f9a4f",
+    "finalA-early/times.tsv": "f871d991cb68fac6f41d8a5f64e54ae8871153f042482029084ce155eb7a7c72",
+    "finalA-late/times.tsv": "e09b87142e4e22d0947262da4fa39db4065546d7167f4961e520453eb923c192",
+    "finalA-mid/times.tsv": "e5548168ba875a87a8b99c4c537043a5b2c5ddc68f67fb3dc210c684c17a02a3",
+    "finalB-early/times.tsv": "c169ab5c0e9546bdb1b59ff3393aef454817a2e6168173ffd95860dc5771f2fc",
+    "finalB-late/times.tsv": "f857859e65a614adac69595929e4dc390280584ddb7b4bbffb1a0c43f4805079",
+    "finalB-mid/times.tsv": "5891cd9186f9539504f5358537dae277a9a5173f9b906c6ab0fd809ae9b111f5"
+  }
+}

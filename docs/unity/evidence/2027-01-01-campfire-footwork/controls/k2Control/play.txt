@@ -1,0 +1,36 @@
+2027-01-01T19:03:58.1346381Z Unity 6000.3.28f1 isolated fresh project, empty save + cache, RelayHUD94df1a57
+2027-01-01T19:04:05.0639723Z PASS Initial three doses and no Backstab SET
+2027-01-01T19:04:05.3771321Z Fresh Hide setup r4 elapsed=7.800s
+2027-01-01T19:04:14.6664210Z Badge slot retention present=False initialTileRetained=False initialDoseRetained=False
+2027-01-01T19:04:14.7364622Z PASS Same-state refresh reuses button and supported badge slots
+2027-01-01T19:04:14.7374694Z PASS Thief quick tile refresh shows two doses and a prepared Backstab
+2027-01-01T19:04:14.8759272Z PASS Fresh Thief removes spent SET and restores three doses
+2027-01-01T19:04:15.0596400Z PASS Soldier shows one planned Overwatch SET
+2027-01-01T19:04:15.1773028Z PASS Fresh Soldier no longer shows Overwatch SET or previous badge
+2027-01-01T19:04:15.3121694Z Infiltration exposure pre=False post=True thief=True surprised=6 r121->122
+2027-01-01T19:04:20.5229456Z Forced stale sync r141 for r142 n=1 paidBeforeHud=True dispatch=1 steps=1 endFrames=25 length=6.45000 expected=2.15000 
+2027-01-01T19:04:20.5229456Z PASS One stale synchronization, one HUD publication and exact endpoint
+2027-01-01T19:04:20.5239421Z FAIL Controlled stale sync advances exactly one paid edge
+2027-01-01T19:04:20.8359984Z Fresh Hide setup r4 elapsed=7.800s
+2027-01-01T19:04:21.0079369Z PASS Initial six observer and rig visibility flags agree 000000
+2027-01-01T19:04:26.5491563Z Visibility r20 000000->010000 rigs=010000
+2027-01-01T19:04:27.2563863Z Visibility r22 010000->110011 rigs=110011
+2027-01-01T19:04:29.7656055Z PASS Leg 1 visibility from 000000 to 110011 rigs 110011 changed 2 stale frames 0
+2027-01-01T19:04:30.0120695Z Visibility r24 110011->010000 rigs=010000
+2027-01-01T19:04:30.3806063Z Visibility r26 010000->000000 rigs=000000
+2027-01-01T19:04:32.9074856Z PASS Leg 2 visibility from 110011 to 000000 rigs 000000 changed 2 stale frames 0
+2027-01-01T19:04:33.1890707Z PASS Visibility route strict replay
+2027-01-01T19:04:39.4438792Z PASS Opportunity keeps Thief at origin, unspent move and one reactor. Drift 0
+2027-01-01T19:04:40.5863160Z PASS D01 opportunity committed, no damage payment or early Thief motion under Interpose, drift 0
+2027-01-01T19:04:41.2625629Z PASS Strict revalidated pending fork exactly matches accepted attack
+2027-01-01T19:04:41.4336094Z PASS Pending Interpose resists cancellation, actor change and route
+2027-01-01T19:04:43.8588240Z PASS Interpose accept True resolved once with transfer 3, Paladin 37 Thief 33
+2027-01-01T19:04:44.9542756Z PASS Deferred step exactly once, settled and strict replay, accept True
+2027-01-01T19:04:46.9230613Z PASS Opportunity keeps Thief at origin, unspent move and one reactor. Drift 0
+2027-01-01T19:04:48.0374133Z PASS D01 opportunity committed, no damage payment or early Thief motion under Interpose, drift 0
+2027-01-01T19:04:48.7283151Z PASS Strict revalidated pending fork exactly matches accepted attack
+2027-01-01T19:04:48.8922624Z PASS Pending Interpose resists cancellation, actor change and route
+2027-01-01T19:04:51.2718548Z PASS Interpose accept False resolved once with transfer 0, Paladin 40 Thief 30
+2027-01-01T19:04:51.8762777Z PASS Deferred step exactly once, settled and strict replay, accept False
+2027-01-01T19:04:51.9442934Z ERROR System.InvalidOperationException: One or more probe assertions failed: 1
+  at RelayProbe.Update () [0x0002d] in <engine>\artifacts\strideTests\com.decennium.foundation\Laboratory\Unity\RelayProbe.cs:56 

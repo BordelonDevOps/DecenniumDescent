@@ -1,0 +1,36 @@
+--- AssaultProbe.cs.txt
++++ ClashProbe.cs.txt
+@@ -338,7 +338,7 @@
+         frames.Flush();pub.Flush();
+         Require(v.BattleFinished&&!v.InputBusy,"did not reach terminal");
+         var snapshot=game.Capture();
+-        Check(struck,"Opening Backstab with Bloodleech attempt");
++        Check(!struck,"Seed 1 did not resolve a successful first-round Backstab with Bloodleech");
+         Check(commits==snapshot.Revision-openingRevision&&eventRev==snapshot.Revision&&manual<=4&&resumes>=1&&resumes<=3,$"All commits observed, terminal r{snapshot.Revision} {game.BattleOutcome} in {(Now-started)/1000:F2}s manual={manual} resumes={resumes} commits={commits}");
+         Write("Lives "+string.Join(" ",snapshot.Lives.Select(l=>$"{l.ActorId}:{l.Hp}:{l.Dead}")));
+         var bytes=game.Save();Write("Final "+Hash(bytes));
+@@ -349,7 +349,24 @@
+         var repeat=new CampfireSourceSession(seed:1,infiltration:true);
+         foreach(var receipt in snapshot.Receipts){
+             var c=CommandHistory.Read(receipt);
++            // Only validate this outcome in the untimed independent replay.
++            var pre=receipt.Revision==124?repeat.Capture():null;
++            if(pre!=null){
++                Check(c.Actor==R.Thief&&c.Kind==CommandKind.AttackMeleeWeapon&&c.Target==CampfireSourceScenario.Enemies[2]
++                    &&pre.RandomState==2657092299u&&CampfireCoordination.IsPlannedStrike(pre,c),
++                    "Seed 1 r124 Thief attack matches prepared Backstab including weapon, target and starting RNG");
++            }
+             Submit(repeat,receipt.Principal=="camp.enemies"?null:c);
++            if(pre!=null){
++                var after=repeat.Capture();
++                var hit=after.MeleeAttacks.Single(x=>x.Revision==124&&x.AttackerId==R.Thief&&x.TargetId==c.Target);
++                var used=after.SourcePoison.AttackAttempts.Single(x=>x.AttackId==hit.Id);
++                bool sneak=hit.Damage?.Provenance?.AppliedFeatureIds.Contains("thief.engine.sneak-attack")==true;
++                Check(!hit.Attack.Hit&&!sneak&&!SourceMeleeClassRules.ResolvedBackstab(pre,after)&&after.RandomState==3031976842u
++                    &&used.AttemptsBefore==2&&!used.Hit&&used.Status==SourcePoisonAttemptStatus.Missed
++                    &&after.SourcePoison.Doses.Single(x=>x.Id==used.DoseId).RecipeId=="poison.bloodleech",
++                    "Seed 1 r124 D03 missed, no Sneak Attack damage, Bloodleech attempt consumed and expected final RNG");
++            }
+             if(receipt.Revision==openingRevision)Check(repeat.Save().SequenceEqual(opening),"Independent replay reaches exact opening");
+         }
+         var replay=repeat.Save();

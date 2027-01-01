@@ -1,0 +1,44 @@
+{
+  "rows": 609,
+  "calls": 75000,
+  "checks": {
+    "first exact": "exact",
+    "first conflict": "CommandIdConflict",
+    "wrong principal skipped": "exact",
+    "prior null": "NullReferenceException",
+    "later null ignored": "exact",
+    "empty": "StaleRevision",
+    "absent": "StaleRevision",
+    "null array": "ArgumentNullException"
+  },
+  "costs": [
+    {
+      "iterations": 15000,
+      "allocated": 1320000,
+      "microseconds": 159503
+    },
+    {
+      "iterations": 15000,
+      "allocated": 1320000,
+      "microseconds": 151781
+    },
+    {
+      "iterations": 15000,
+      "allocated": 1320000,
+      "microseconds": 147808
+    },
+    {
+      "iterations": 15000,
+      "allocated": 1320000,
+      "microseconds": 146247
+    },
+    {
+      "iterations": 15000,
+      "allocated": 1320000,
+      "microseconds": 144016
+    }
+  ],
+  "immutable": true,
+  "liveRetry": true,
+  "authorityControls": true
+}
