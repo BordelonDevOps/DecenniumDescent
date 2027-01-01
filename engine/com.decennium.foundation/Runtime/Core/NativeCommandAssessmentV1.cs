@@ -139,7 +139,7 @@ namespace Decennium.Foundation
         // Core-only result is internal: Available means proceed to native eligibility,
         // never that the gameplay command is eligible or feasible.
         private NativeCommandAssessmentV1 AssessCorePreflightV1(Authority authority, Command command,
-            long expectedObservationRevision, NativeReadInspectionV1 inspection)
+            long expectedObservationRevision, NativeReadInspectionV1 inspection, Snapshot claimsView = null)
         {
             long revision = state.Revision;
             NativeCommandAssessmentV1 Result(NativeAssessmentStatusV1 status,
@@ -148,7 +148,7 @@ namespace Decennium.Foundation
                     revision, inspection.HasViolation ? null : constraint, inspection.HasViolation ? null : receipt,
                     attempts: inspection.Attempts());
             if (command == null) return Result(NativeAssessmentStatusV1.Unsupported);
-            var authorityFailure = AssessCommandAndAuthorityV1(authority, command);
+            var authorityFailure = AssessCommandAndAuthorityV1(authority, command, claimsView);
             if (authorityFailure != null) return Result(NativeAssessmentStatusV1.Rejected, authorityFailure);
             if (expectedObservationRevision != revision) return Result(NativeAssessmentStatusV1.StaleObservation);
             var failure = AssessCommandAfterAuthorityV1(authority, command, out var previous);
@@ -159,7 +159,7 @@ namespace Decennium.Foundation
 
         private NativeCommandAssessmentV1 AssessCurrentCommandFactsV1(Authority authority, Command command,
             long expectedObservationRevision, Snapshot captured, NativeReadContextV1 context,
-            NativeReadInspectionV1 inspection)
+            NativeReadInspectionV1 inspection, Snapshot claimsView = null)
         {
             long revision = state.Revision;
                 NativeCommandAssessmentV1 Result(NativeAssessmentStatusV1 status,
@@ -168,7 +168,7 @@ namespace Decennium.Foundation
                         revision, inspection.HasViolation ? null : constraint, inspection.HasViolation ? null : receipt,
                         attempts: inspection.Attempts());
                 try {
-                    var preflight = AssessCorePreflightV1(authority, command, expectedObservationRevision, inspection);
+                    var preflight = AssessCorePreflightV1(authority, command, expectedObservationRevision, inspection, claimsView);
                     if (preflight.Status != NativeAssessmentStatusV1.Available) return preflight;
                     if (!(policy is ICommandAssessmentFactsPolicyV1 assessor)
                         || !assessor.SupportsAssessment(command.Kind)) return Result(NativeAssessmentStatusV1.Unsupported);

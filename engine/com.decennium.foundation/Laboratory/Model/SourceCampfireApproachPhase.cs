@@ -139,7 +139,7 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var tail in SourceApproachPcOrders(remaining.Where(x=>x!=first).ToArray()))
                     yield return new[]{first}.Concat(tail).ToArray();
         }
-        private IEnumerable<Command> DiscoverSourceApproach(Snapshot s,Authority authority,string actor)
+        private IEnumerable<Command> DiscoverSourceApproach(Snapshot s,Authority authority,string actor,bool clocksOnly)
         {
             if(!CampfireApproachProfile.IsLocal(s,actor))yield break;
             string prefix="approach."+s.Revision.ToString(CultureInfo.InvariantCulture)+"."+actor;
@@ -159,13 +159,17 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var c in DiscoverSourcePoison(s,authority,actor))yield return c;
                 yield return new Command(prefix+".begin",actor,s.Revision,CommandKind.BeginCampfireApproach,CampfireApproachProfile.SceneId);
             }
-            foreach(var c in DiscoverSourceApproachActivities(s,actor))yield return c;
+            // The separate clock grant requests only AdvanceClock. During ordinary
+            // approach the party pass already enumerates every non-clock activity.
+            // Leave active poison, secured preparation and initiative paths intact.
+            bool ordinaryClock=clocksOnly&&s.SourceApproach.Phase==CampfireApproachPhase.Approach;
+            if(!ordinaryClock)foreach(var c in DiscoverSourceApproachActivities(s,actor))yield return c;
             if(authority.CanAdvanceClock&&CampfireSourceScenario.Party.Contains(actor)) {
                 var remaining=CampGreens.Subtract(NextSourceApproachClockBoundary(s,actor),s.RuleClock);
                 if(remaining.Numerator>0&&remaining.Numerator<=int.MaxValue&&remaining.Denominator<=int.MaxValue)
                     yield return new Command(prefix+".clock",actor,s.Revision,CommandKind.AdvanceClock,x:(int)remaining.Numerator,y:(int)remaining.Denominator);
             }
-            if(s.SourceApproach.PendingActivity!=null)yield break;
+            if(ordinaryClock||s.SourceApproach.PendingActivity!=null)yield break;
             foreach(var plan in DiscoverCoordinatedPlans(s,actor,prefix))yield return plan;
             if(s.SourceApproach.Phase==CampfireApproachPhase.Approach)
                 foreach(var opening in DiscoverSourceApproachDeclarations(s,actor))yield return opening;

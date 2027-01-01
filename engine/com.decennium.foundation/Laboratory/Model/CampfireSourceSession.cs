@@ -222,7 +222,7 @@ namespace Decennium.Foundation.Laboratory
                 Authority grant=CampfireSourceScenario.Party.Contains(actor)?player:enemies;
                 if(!grant.Controls(actor))return Array.Empty<Command>();
                 if(cachedOptions.TryGetValue(actor,out var known))return known;
-                bool read=simulation.TryReadCurrentV1((Snapshot s,NativeReadContextV1 context,
+                bool read=simulation.TryReadCampfireOptionsV1((Snapshot s,NativeReadContextV1 context,
                     Func<Authority,Command,NativeCommandAssessmentV1> assess)=> {
                     using var scope=ConditionResolutionScope.EnterRead(context,s);
                     var available=new List<Command>();
@@ -232,14 +232,8 @@ namespace Decennium.Foundation.Laboratory
                     // preparation clock also requires the enemies to be away.
                     if(CampfireApproachProfile.IsSelected(s)&&player.Controls(actor)
                         && !(CampfireCompletionProfile.IsSelected(s)&&s.InventoryCombat&&s.SourcePoison.EnemiesLocal)){
-                        var clocks=policy.DiscoverCommands(s,CampfireSourceScenario.ApproachClockAuthority(),actor)
-                            .Where(c=>c.Kind==CommandKind.AdvanceClock);
-                        // Ordinary approach emits its only clock before the plans,
-                        // declarations and steps already enumerated under the player.
-                        // Keep the separate authority and assess the clock as usual.
-                        if(!s.InventoryCombat&&s.SourceApproach.Phase==CampfireApproachPhase.Approach&&s.SourcePoison.Active==null)
-                            clocks=clocks.Take(1);
-                        candidates=candidates.Concat(clocks);
+                        var clock=CampfireSourceScenario.ApproachClockAuthority();
+                        candidates=candidates.Concat(policy.DiscoverApproachClocks(s,clock,actor));
                     }
                     foreach(var command in candidates) {
                         var authority=command.Kind==CommandKind.AdvanceClock&&CampfireApproachProfile.IsSelected(s)?CampfireSourceScenario.ApproachClockAuthority():grant;

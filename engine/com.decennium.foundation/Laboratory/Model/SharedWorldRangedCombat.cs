@@ -154,9 +154,15 @@ namespace Decennium.Foundation.Laboratory
             ||kind==CommandKind.PauseCacheExcavation||kind==CommandKind.ResumeCacheExcavation;
 
         public IEnumerable<Command> DiscoverCommands(Snapshot s,Authority authority,string actor)
+            => DiscoverForActor(s,authority,actor,false);
+
+        internal IEnumerable<Command> DiscoverApproachClocks(Snapshot s,Authority clock,string actor)
+            => DiscoverForActor(s,clock,actor,true).Where(c=>c.Kind==CommandKind.AdvanceClock);
+
+        private IEnumerable<Command> DiscoverForActor(Snapshot s,Authority authority,string actor,bool clocksOnly)
         {
             if(s==null||authority==null||!authority.Controls(actor)||!Validation.ValidId(actor))return Array.Empty<Command>();
-            if(sourceCampfire)return DiscoverSourceCampfire(s,authority,actor);
+            if(sourceCampfire)return DiscoverSourceCampfire(s,authority,actor,clocksOnly);
             if(s.FerryWraith!=null&&actor==FerryWraithProfile.Actor)return DiscoverFerryCommands(s,authority);
             if(PendingSanctuary(s)!=null)return DiscoverCastingCommands(s,authority,actor);
             if(HasPendingRecoveryOffer(s))return DiscoverStrainRecoveryChoices(s,actor);

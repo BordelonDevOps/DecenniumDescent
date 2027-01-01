@@ -1475,7 +1475,7 @@ namespace Decennium.Foundation
         private string ValidateCommandAndAuthority(Authority authority, Command command)
             => AssessCommandAndAuthorityV1(authority, command)?.NativeCode;
 
-        private NativeCommandConstraintV1 AssessCommandAndAuthorityV1(Authority authority, Command command)
+        private NativeCommandConstraintV1 AssessCommandAndAuthorityV1(Authority authority, Command command, Snapshot claimsView = null)
         {
             if (authority == null || command == null || !Validation.ValidId(command.Id)
                 || !Validation.ValidId(command.Actor) || command.Target == null || command.Target.Length > 96
@@ -1718,7 +1718,7 @@ namespace Decennium.Foundation
                 return new NativeCommandConstraintV1("RecipientNotWilling", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1446);
             if (policy is ICommandInventoryClaims claims) {
                 try {
-                    if (claims.RequiredInventoryOwners(state.Copy(), command).Any(owner => !Validation.ValidId(owner) || !authority.MayUseInventory(owner))) return new NativeCommandConstraintV1("InventoryNotAuthorized", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1449);
+                    if (claims.RequiredInventoryOwners(claimsView ?? state.Copy(), command).Any(owner => !Validation.ValidId(owner) || !authority.MayUseInventory(owner))) return new NativeCommandConstraintV1("InventoryNotAuthorized", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1449);
                 } catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is OverflowException) { return new NativeCommandConstraintV1("InvalidInventoryClaims", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1450); }
             }
             if (command.Kind == CommandKind.PortionInventory || command.Kind == CommandKind.HandleInventory || command.Kind == CommandKind.StartIntake) {

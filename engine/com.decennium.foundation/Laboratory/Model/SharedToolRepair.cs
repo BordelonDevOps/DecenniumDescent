@@ -34,9 +34,11 @@ namespace Decennium.Foundation.Laboratory
             + Trained + "|" + UsableToolkit + "|" + RecoverableBody + "|" + IntactImplements + "|" + Accessible
             + (SiteX==3&&SiteY==3?"":"|site="+SiteX.ToString(CultureInfo.InvariantCulture)+","+SiteY.ToString(CultureInfo.InvariantCulture));
     }
-    public sealed partial class TestOnlySharedWorldPolicy
+    public sealed partial class TestOnlySharedWorldPolicy : IReadOnlyCampfireClaimsV1
     {
         private readonly SharedRepairFixture repair;
+        // Keep this traversal and its helpers read-only. The Campfire options
+        // batch uses one detached input for all its per-command ownership checks.
         public IEnumerable<string> RequiredInventoryOwners(Snapshot s, Command c)
         {
             if(CampfireTechniquesProfile.IsSelected(s)&&CampfireTechniquesProfile.IsCommand(c.Kind)

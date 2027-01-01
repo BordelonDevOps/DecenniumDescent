@@ -337,7 +337,7 @@ namespace Decennium.Foundation.Laboratory
                 "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",100):null;
         }
 
-        private IEnumerable<Command> DiscoverSourceCampfire(Snapshot s,Authority authority,string actor)
+        private IEnumerable<Command> DiscoverSourceCampfire(Snapshot s,Authority authority,string actor,bool clocksOnly=false)
         {
             if(!CampfireGenesisProfile.IsSelected(s)||!s.Actors.Any(x=>x.Id==actor))yield break;
             if(wardCampfire&&s.InventoryCombat){
@@ -350,7 +350,7 @@ namespace Decennium.Foundation.Laboratory
             }
             if(sourceCampfireApproach&&!s.InventoryCombat) {
                 if(sourceCampfireCompletion&&s.SourceApproach.Entry!=null)yield break;
-                foreach(var command in DiscoverSourceApproach(s,authority,actor))yield return command;
+                foreach(var command in DiscoverSourceApproach(s,authority,actor,clocksOnly))yield return command;
                 yield break;
             }
             if(coordinatedCampfire&&actor==CampfireSourceRosterContent.Thief&&s.Encounter?.CurrentActor==actor

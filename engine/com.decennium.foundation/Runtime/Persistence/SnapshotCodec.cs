@@ -24,7 +24,7 @@ namespace Decennium.Foundation
         // The private owning checkpoint is the only non-test caller in the gated friend assembly.
         // This compares existing validated state; it does not authenticate arbitrary input.
         internal bool MatchesValidatedPredecessor(Snapshot current, byte[] expectedCanonical)
-            => current != null && expectedCanonical != null && EncodeCanonical(current).SequenceEqual(expectedCanonical);
+            => current != null && expectedCanonical != null && EncodeWithCapacityHint(current,expectedCanonical.Length).SequenceEqual(expectedCanonical);
 #endif
 
         // Scratch belongs to one continuation encode. WriteText still writes
@@ -36,11 +36,24 @@ namespace Decennium.Foundation
             internal JournalWriter(Stream stream):base(stream,Utf8,true){}
         }
 
-        private byte[] EncodeCanonical(Snapshot state)
+        private sealed class JournalReader : BinaryReader
+        {
+            internal readonly byte[] TextBytes=new byte[512];
+            internal JournalReader(Stream stream):base(stream,Utf8,true){}
+        }
+
+        private byte[] EncodeCanonical(Snapshot state) => EncodeWithCapacityHint(state,0);
+
+        private byte[] EncodeWithCapacityHint(Snapshot state,long sizeHint)
         {
             byte[] payload;
             bool continuationJournal=CampfireContinuationProfile.IsSelected(state);
-            using (var stream = new MemoryStream(continuationJournal?CombatJournalStream.SegmentBytes:0))
+            // The comparison size is only a bounded initial capacity. A mismatch
+            // must still be fully encoded and compared, including a larger result.
+            int capacity=continuationJournal
+                ? (int)Math.Max(CombatJournalStream.SegmentBytes,Math.Min(sizeHint,8L*CombatJournalStream.SegmentBytes))
+                : 0;
+            using (var stream = new MemoryStream(capacity))
             using (var writer = continuationJournal ? new JournalWriter(stream) : new BinaryWriter(stream, Utf8, true))
             {
                 writer.Write(Magic); writer.Write(state.WireSchemaVersion);
@@ -320,11 +333,14 @@ namespace Decennium.Foundation
         internal Snapshot DecodeContinuation(Stream source)
         {
             Snapshot state;
-            using (var pages = new CombatJournalStream(source))
+            long decodedLength;
+            using (var pages = new CombatJournalStream(source)) {
                 state = DecodePayload(pages, true);
+                decodedLength = pages.Length;
+            }
             // Readers may normalize rationals and collections. Even a correctly
             // framed journal must have exactly the bytes the writer would emit.
-            var canonical = EncodeCanonical(state);
+            var canonical = EncodeWithCapacityHint(state,decodedLength);
             if (source.Length != canonical.Length)
                 throw new InvalidDataException("Noncanonical continuation length.");
             source.Position = 0;
@@ -345,7 +361,7 @@ namespace Decennium.Foundation
             long length = stream.Length;
             try
             {
-                using (var reader = new BinaryReader(stream, Utf8, true))
+                using (var reader = journal ? new JournalReader(stream) : new BinaryReader(stream, Utf8, true))
                 {
                     if (reader.ReadInt32() != Magic) throw new InvalidDataException("Unsupported save format.");
                     int wireSchema = reader.ReadInt32();
@@ -776,7 +792,19 @@ namespace Decennium.Foundation
         }
         internal static string ReadText(BinaryReader reader)
         {
-            int n = ReadCount(reader, 512); byte[] bytes = reader.ReadBytes(n);
+            int n = ReadCount(reader, 512);
+            if(reader is JournalReader journal){
+                // Match ReadBytes across short reads. Never decode the unused tail
+                // left by a longer value in this same reader.
+                int filled=0;
+                while(filled<n){
+                    int count=reader.Read(journal.TextBytes,filled,n-filled);
+                    if(count==0)throw new EndOfStreamException();
+                    filled+=count;
+                }
+                return Utf8.GetString(journal.TextBytes,0,n);
+            }
+            byte[] bytes = reader.ReadBytes(n);
             if (bytes.Length != n) throw new EndOfStreamException(); return Utf8.GetString(bytes);
         }
     }
