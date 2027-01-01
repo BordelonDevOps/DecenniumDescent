@@ -1,0 +1,67 @@
+{
+  "complete": true,
+  "tests": 18,
+  "issues": [],
+  "events": [
+    {
+      "case": "TacticalSightFlank",
+      "actor": "camp.party.thief",
+      "from": "3,5",
+      "to": "4,5",
+      "native": "37",
+      "paid": "True",
+      "acceptedMs": "311.116",
+      "firstPaidMs": "340.523",
+      "firstShiftMs": "340.525",
+      "publishMs": "1992.879",
+      "hudMs": "2024.109",
+      "holdMs": "1559.664",
+      "sight0": "010000",
+      "sight1": "110011",
+      "hp0": "35",
+      "hp1": "35",
+      "temp0": "0",
+      "temp1": "0",
+      "pending": "False",
+      "steps": "1",
+      "digest": "AEA1DA9AE27D4D859934D0F1C6A0454D8E15DC9220C1FEB3DC67E6CDB0E4A175"
+    },
+    {
+      "case": "Fire",
+      "actor": "camp.party.paladin",
+      "from": "7,7",
+      "to": "8,8",
+      "native": "144",
+      "paid": "False",
+      "acceptedMs": "303.247",
+      "firstPaidMs": "-1.000",
+      "firstShiftMs": "1977.967",
+      "publishMs": "1933.188",
+      "hudMs": "1967.523",
+      "holdMs": "1554.127",
+      "sight0": "111111",
+      "sight1": "111111",
+      "hp0": "40",
+      "hp1": "39",
+      "temp0": "0",
+      "temp1": "0",
+      "pending": "False",
+      "steps": "1",
+      "digest": "A62F9E919B7C57B3F84A427E1DA0D07B864F86584691C952AFCD158E19D457F7"
+    }
+  ],
+  "sha256": {
+    "SightProbe.cs.txt": "a576e0b1775739a411a71a1ff80d8b799660c79bbfd7fc4e84df620374f7bb77",
+    "sight.tsv": "2253ccebe3615669a97b042ffe9e5961dbcf64e588dff5b7e59ca8fb508fffb7",
+    "sight.patch.txt": "cf01fd599c3f697e0fdebd1146de61da3537fce56c3fbce9af606d707586bb81",
+    "play.txt": "949cacae90ea9268bceee5dea120da9ae7b7dc2d68865ff999c0e120f41ab9f4",
+    "editor.log": "91dd40461ecf12d95d470aa78ac0c39aab0ee3e8251585e97f00ce7658ce2cb9",
+    "source.json": "f86c21ad0c25fe94dc6068c13a2e24239a0dfe9758e9d8d35c2380796bdbbe43"
+  },
+  "notes": [
+    "TEST_ONLY fresh seed 1 Play Mode. Gates are identical to q3Edge, including a pre-resolution gate and a post-commit pre-warming gate held for >=1550 milliseconds. Event times are observations under artificial holds and cannot be used for performance estimates.",
+    "The sight search on copies uses prospective actor coordinates only to locate a candidate command. All scene actions come from normal legal options and the committed snapshot. Observed rig visibility excludes briefed markers, matching party-wide visibility.",
+    "Detached predicate checks explicitly marked SYNTHETIC are not additional gameplay actions. HP-only and temporary-HP-only losses are tested independently. Negative timing fields indicate no observed event.",
+    "The fresh fire test discards the pending opening and uses a legal Disengage before attempting fire. The tactical sight case uses the same legal sparse formation approach. Any true fire resolution must be confirmed by endpoint, HP and pending columns."
+  ]
+}

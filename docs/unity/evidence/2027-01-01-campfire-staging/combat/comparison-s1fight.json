@@ -1,0 +1,1236 @@
+{
+  "same": {
+    "fightProbe": true,
+    "opening": true,
+    "terminal": true,
+    "replay": true,
+    "commands": true,
+    "changedCellSequence": true
+  },
+  "differentRevisions": [],
+  "terminalSha256": {
+    "q3fight": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3",
+    "s1fight": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3"
+  },
+  "notes": [
+    "TEST_ONLY seed 1, first 124 receipts produced by the same staging script in both runs. Auto Party via HUD and a manually selected admitted opening. No saves loaded to start either game. FullReplay reload and independent new playthrough from player receipts with fresh StepEnemy decisions.",
+    "Same commands means every observed revision, round, actor, kind, target, pending flag, RNG state, each party cell + HP and command ID agree. Time and frame fields excluded. The separate canonical byte comparison includes the full simulation history.",
+    "Movement starts are frames where the root or ankle crosses .01 world units following the commit notification. The request timestamp uses frame start. The active stride can carry through a new commit. See moves.tsv and summary.json for first endpoint versus retained-bend checks.",
+    "Contact entries are the displayed Paladin shield contacts. Vectors sample the left hand in a yaw-aligned frame, not collision tests. Pending windows include other characters.",
+    "Both runs use a fresh process. No concurrent Unity builds during the timed fight. Runtimes use separate Unity Editor launches with current machine load and instrumentation. The frame immediately following each reported publication contains the UI rebuild and rendered frame. Real-time figures are descriptive, single-run, editor hardware/load dependent."
+  ],
+  "runs": {
+    "q3fight": {
+      "commands": 508,
+      "rounds": 16,
+      "tests": 6,
+      "lastRevision": "632",
+      "elapsedToLastCommitMs": 370995.5581,
+      "frames": {
+        "n": 30243,
+        "median": 11.448,
+        "p95": 18.487,
+        "max": 249.485,
+        "total": 372179.701
+      },
+      "framesMatchedLate": {
+        "n": 11037,
+        "median": 11.335,
+        "p95": 17.426,
+        "max": 123.269,
+        "total": 130873.154
+      },
+      "over50ms": 107,
+      "over100ms": 10,
+      "over250ms": 0,
+      "transitions": {
+        "pending+": 46,
+        "pending-": 46,
+        "guard+": 14,
+        "incoming": 33,
+        "guard-": 13,
+        "contact": 3,
+        "protect+": 1,
+        "protect-": 1
+      },
+      "actualMoves": {
+        "counts": {
+          "thief": 31,
+          "cleric": 1,
+          "soldier": 4,
+          "paladin": 5
+        },
+        "notSampledBeforeNextStep": [
+          156,
+          254,
+          335,
+          429,
+          486,
+          593,
+          612,
+          614,
+          623
+        ],
+        "notSampledWithin2600ms": [
+          254,
+          335,
+          429,
+          486
+        ],
+        "missedIncludingInterpolatedSegments": [],
+        "rootFromNotificationMs": {
+          "n": 41,
+          "median": 33.913,
+          "p95": 286.811,
+          "max": 293.857,
+          "total": 2999.079
+        },
+        "footFromNotificationMs": {
+          "n": 41,
+          "median": 31.231,
+          "p95": 50.289,
+          "max": 73.534,
+          "total": 1330.868
+        },
+        "arrivalFromNotificationMs": {
+          "n": 32,
+          "median": 600.101,
+          "p95": 869.968,
+          "max": 899.588,
+          "total": 19820.125
+        },
+        "requestFrameToRootMs": {
+          "n": 41,
+          "median": 379.373,
+          "p95": 629.214,
+          "max": 697.539,
+          "total": 16442.019
+        },
+        "requestFrameToFootMs": {
+          "n": 41,
+          "median": 331.387,
+          "p95": 504.834,
+          "max": 690.32,
+          "total": 14773.809
+        }
+      },
+      "timing": {
+        "all": {
+          "totalMs": {
+            "n": 508,
+            "median": 236.55,
+            "p95": 424.5,
+            "max": 873.4,
+            "total": 127434.7
+          },
+          "optionsMs": {
+            "n": 508,
+            "median": 12.4,
+            "p95": 186.7,
+            "max": 439.2,
+            "total": 26842.2
+          },
+          "commandMs": {
+            "n": 508,
+            "median": 168.6,
+            "p95": 273.3,
+            "max": 630.6,
+            "total": 89917.4
+          },
+          "uiMs": {
+            "n": 508,
+            "median": 11.95,
+            "p95": 24.9,
+            "max": 81.1,
+            "total": 6863.7
+          }
+        },
+        "steps": {
+          "totalMs": {
+            "n": 39,
+            "median": 303.1,
+            "p95": 583.1,
+            "max": 666.3,
+            "total": 12679.3
+          },
+          "optionsMs": {
+            "n": 39,
+            "median": 108.9,
+            "p95": 240.5,
+            "max": 247.2,
+            "total": 4501.2
+          },
+          "commandMs": {
+            "n": 39,
+            "median": 177.2,
+            "p95": 358.2,
+            "max": 559.9,
+            "total": 7274.3
+          },
+          "uiMs": {
+            "n": 39,
+            "median": 15.4,
+            "p95": 36.5,
+            "max": 48.9,
+            "total": 618.4
+          }
+        },
+        "matchedLate": {
+          "totalMs": {
+            "n": 180,
+            "median": 270.5,
+            "p95": 431.3,
+            "max": 873.4,
+            "total": 52147.0
+          },
+          "optionsMs": {
+            "n": 180,
+            "median": 56.5,
+            "p95": 182.3,
+            "max": 279.3,
+            "total": 10390.6
+          },
+          "commandMs": {
+            "n": 180,
+            "median": 187.3,
+            "p95": 300.2,
+            "max": 630.6,
+            "total": 37579.6
+          },
+          "uiMs": {
+            "n": 180,
+            "median": 13.65,
+            "p95": 25.6,
+            "max": 81.1,
+            "total": 2878.0
+          }
+        }
+      },
+      "contacts": [
+        {
+          "revision": "290",
+          "actor": "camp.deep-dwarf.02",
+          "target": "camp.party.paladin",
+          "guard": "1",
+          "protect": "0",
+          "pending": "0",
+          "guardArmStart": "-0.1630,1.1615,0.6123",
+          "arm100ms": "-0.1457,1.1605,0.2944",
+          "arm220ms": "-0.2094,1.1282,0.4125",
+          "arm400ms": "-0.1947,1.0968,0.5309",
+          "arm550ms": "-0.1838,1.0978,0.5287"
+        },
+        {
+          "revision": "363",
+          "actor": "camp.deep-dwarf.02",
+          "target": "camp.party.paladin",
+          "guard": "1",
+          "protect": "1",
+          "pending": "0",
+          "guardArmStart": "-0.1523,1.1573,0.6115",
+          "arm100ms": "-0.1363,1.1568,0.2932",
+          "arm220ms": "-0.1930,1.1368,0.4271",
+          "arm400ms": "-0.1644,1.1299,0.5859",
+          "arm550ms": "-0.1549,1.1358,0.5884"
+        },
+        {
+          "revision": "507",
+          "actor": "camp.deep-dwarf.01",
+          "target": "camp.party.paladin",
+          "guard": "1",
+          "protect": "0",
+          "pending": "1",
+          "guardArmStart": "-0.1576,1.1586,0.6113",
+          "arm100ms": "-0.1427,1.1603,0.2946",
+          "arm220ms": "-0.2142,1.1285,0.4242",
+          "arm400ms": "-0.1955,1.1184,0.5350",
+          "arm550ms": "-0.1908,1.1278,0.5353"
+        }
+      ],
+      "movementTimingByRole": {
+        "paladin": {
+          "footFromNotificationMs": {
+            "n": 5,
+            "median": 30.2192,
+            "p95": 32.2876,
+            "max": 32.2876
+          },
+          "rootFromNotificationMs": {
+            "n": 5,
+            "median": 32.1023,
+            "p95": 53.4817,
+            "max": 53.4817
+          },
+          "requestFrameToRootMs": {
+            "n": 5,
+            "median": 341.4887,
+            "p95": 459.7957,
+            "max": 459.7957
+          },
+          "requestFrameToFootMs": {
+            "n": 5,
+            "median": 318.2262,
+            "p95": 459.7957,
+            "max": 459.7957
+          }
+        },
+        "cleric": {
+          "footFromNotificationMs": {
+            "n": 1,
+            "median": 44.2248,
+            "p95": 44.2248,
+            "max": 44.2248
+          },
+          "rootFromNotificationMs": {
+            "n": 1,
+            "median": 63.1917,
+            "p95": 63.1917,
+            "max": 63.1917
+          },
+          "requestFrameToRootMs": {
+            "n": 1,
+            "median": 219.8878,
+            "p95": 219.8878,
+            "max": 219.8878
+          },
+          "requestFrameToFootMs": {
+            "n": 1,
+            "median": 200.9209,
+            "p95": 200.9209,
+            "max": 200.9209
+          }
+        },
+        "soldier": {
+          "footFromNotificationMs": {
+            "n": 4,
+            "median": 35.3959,
+            "p95": 36.382,
+            "max": 36.382
+          },
+          "rootFromNotificationMs": {
+            "n": 4,
+            "median": 44.474,
+            "p95": 191.8533,
+            "max": 191.8533
+          },
+          "requestFrameToRootMs": {
+            "n": 4,
+            "median": 404.676,
+            "p95": 459.8646,
+            "max": 459.8646
+          },
+          "requestFrameToFootMs": {
+            "n": 4,
+            "median": 392.099,
+            "p95": 459.8646,
+            "max": 459.8646
+          }
+        },
+        "thief": {
+          "footFromNotificationMs": {
+            "n": 31,
+            "median": 30.9136,
+            "p95": 53.9528,
+            "max": 73.5342
+          },
+          "rootFromNotificationMs": {
+            "n": 31,
+            "median": 33.9125,
+            "p95": 291.5398,
+            "max": 293.8574
+          },
+          "requestFrameToRootMs": {
+            "n": 31,
+            "median": 379.3731,
+            "p95": 668.233,
+            "max": 697.539
+          },
+          "requestFrameToFootMs": {
+            "n": 31,
+            "median": 331.3873,
+            "p95": 607.7468,
+            "max": 690.32
+          }
+        }
+      },
+      "frameAtPresentation": {
+        "all": {
+          "dt": {
+            "n": 508,
+            "median": 33.1074,
+            "p95": 61.3281,
+            "max": 123.2685
+          },
+          "over33": 257,
+          "over50": 45,
+          "over100": 3,
+          "totalProcess": {
+            "n": 508,
+            "median": 236.55,
+            "p95": 424.5,
+            "max": 873.4
+          },
+          "native": {
+            "n": 508,
+            "median": 168.6,
+            "p95": 273.3,
+            "max": 630.6
+          },
+          "ui": {
+            "n": 508,
+            "median": 11.95,
+            "p95": 24.9,
+            "max": 81.1
+          },
+          "options": {
+            "n": 508,
+            "median": 12.4,
+            "p95": 186.7,
+            "max": 439.2
+          }
+        },
+        "dwarf": {
+          "dt": {
+            "n": 211,
+            "median": 32.9482,
+            "p95": 61.3281,
+            "max": 123.2685
+          },
+          "over33": 105,
+          "over50": 20,
+          "over100": 2,
+          "totalProcess": {
+            "n": 211,
+            "median": 205.3,
+            "p95": 373.4,
+            "max": 604.9
+          },
+          "native": {
+            "n": 211,
+            "median": 175.3,
+            "p95": 274.3,
+            "max": 435.1
+          },
+          "ui": {
+            "n": 211,
+            "median": 12.4,
+            "p95": 24.8,
+            "max": 38.4
+          },
+          "options": {
+            "n": 211,
+            "median": 1.8,
+            "p95": 107.7,
+            "max": 439.2
+          }
+        },
+        "party": {
+          "dt": {
+            "n": 297,
+            "median": 33.1197,
+            "p95": 61.56,
+            "max": 109.1711
+          },
+          "over33": 152,
+          "over50": 25,
+          "over100": 1,
+          "totalProcess": {
+            "n": 297,
+            "median": 261.2,
+            "p95": 445.6,
+            "max": 873.4
+          },
+          "native": {
+            "n": 297,
+            "median": 163.6,
+            "p95": 271.6,
+            "max": 630.6
+          },
+          "ui": {
+            "n": 297,
+            "median": 11.5,
+            "p95": 26.5,
+            "max": 81.1
+          },
+          "options": {
+            "n": 297,
+            "median": 70.6,
+            "p95": 214.4,
+            "max": 299.3
+          }
+        },
+        "response": {
+          "dt": {
+            "n": 53,
+            "median": 41.0456,
+            "p95": 79.676,
+            "max": 123.2685
+          },
+          "over33": 42,
+          "over50": 10,
+          "over100": 1,
+          "totalProcess": {
+            "n": 53,
+            "median": 194.3,
+            "p95": 342.3,
+            "max": 360.6
+          },
+          "native": {
+            "n": 53,
+            "median": 164.0,
+            "p95": 300.2,
+            "max": 323.2
+          },
+          "ui": {
+            "n": 53,
+            "median": 14.1,
+            "p95": 27.8,
+            "max": 38.4
+          },
+          "options": {
+            "n": 53,
+            "median": 8.2,
+            "p95": 18.2,
+            "max": 25.7
+          }
+        },
+        "selectedSpikes": {
+          "dt": {
+            "n": 3,
+            "median": 36.7296,
+            "p95": 59.2671,
+            "max": 59.2671
+          },
+          "over33": 3,
+          "over50": 1,
+          "over100": 0,
+          "totalProcess": {
+            "n": 3,
+            "median": 279.0,
+            "p95": 284.2,
+            "max": 284.2
+          },
+          "native": {
+            "n": 3,
+            "median": 103.0,
+            "p95": 238.9,
+            "max": 238.9
+          },
+          "ui": {
+            "n": 3,
+            "median": 13.4,
+            "p95": 27.8,
+            "max": 27.8
+          },
+          "options": {
+            "n": 3,
+            "median": 7.1,
+            "p95": 151.3,
+            "max": 151.3
+          }
+        },
+        "peaks": [
+          [
+            "469",
+            "camp.deep-dwarf.04",
+            "EndRegularTurn",
+            123.2685
+          ],
+          [
+            "598",
+            "camp.party.thief",
+            "EndRegularTurn",
+            109.1711
+          ],
+          [
+            "148",
+            "camp.deep-dwarf.01",
+            "EndRegularTurn",
+            100.6692
+          ],
+          [
+            "322",
+            "camp.deep-dwarf.01",
+            "AttackCreatureFeature",
+            98.4063
+          ],
+          [
+            "233",
+            "camp.party.cleric",
+            "DeclineShield",
+            91.0169
+          ],
+          [
+            "401",
+            "camp.party.thief",
+            "EndRegularTurn",
+            87.9737
+          ],
+          [
+            "460",
+            "camp.party.thief",
+            "EndRegularTurn",
+            85.6552
+          ],
+          [
+            "291",
+            "camp.deep-dwarf.02",
+            "EndRegularTurn",
+            80.1399
+          ],
+          [
+            "139",
+            "camp.deep-dwarf.04",
+            "EndRegularTurn",
+            79.676
+          ],
+          [
+            "145",
+            "camp.party.paladin",
+            "UseBolsteringPresence",
+            79.5802
+          ],
+          [
+            "535",
+            "camp.party.paladin",
+            "EndRegularTurn",
+            75.6951
+          ],
+          [
+            "125",
+            "camp.party.thief",
+            "SelectCombatStance",
+            75.1926
+          ]
+        ],
+        "priorSpikes": [
+          [
+            "135",
+            "camp.deep-dwarf.05",
+            "EndRegularTurn",
+            36.7296
+          ],
+          [
+            "157",
+            "camp.party.thief",
+            "TacticalStep",
+            34.8895
+          ],
+          [
+            "176",
+            "camp.deep-dwarf.03",
+            "AttackCreatureFeature",
+            59.2671
+          ]
+        ]
+      }
+    },
+    "s1fight": {
+      "commands": 508,
+      "rounds": 16,
+      "tests": 6,
+      "lastRevision": "632",
+      "elapsedToLastCommitMs": 373149.2664,
+      "frames": {
+        "n": 31468,
+        "median": 11.307,
+        "p95": 17.83,
+        "max": 149.722,
+        "total": 374342.912
+      },
+      "framesMatchedLate": {
+        "n": 11408,
+        "median": 11.163,
+        "p95": 18.035,
+        "max": 91.492,
+        "total": 135150.084
+      },
+      "over50ms": 91,
+      "over100ms": 2,
+      "over250ms": 0,
+      "transitions": {
+        "pending+": 46,
+        "pending-": 46,
+        "guard+": 14,
+        "incoming": 33,
+        "guard-": 13,
+        "contact": 3,
+        "protect+": 1,
+        "protect-": 1
+      },
+      "actualMoves": {
+        "counts": {
+          "thief": 31,
+          "cleric": 1,
+          "soldier": 4,
+          "paladin": 5
+        },
+        "notSampledBeforeNextStep": [
+          156,
+          254,
+          335,
+          429,
+          430,
+          593,
+          612,
+          614,
+          622,
+          623
+        ],
+        "notSampledWithin2600ms": [
+          254,
+          335,
+          429,
+          430,
+          622
+        ],
+        "missedIncludingInterpolatedSegments": [],
+        "rootFromNotificationMs": {
+          "n": 41,
+          "median": 37.256,
+          "p95": 285.399,
+          "max": 314.791,
+          "total": 3065.278
+        },
+        "footFromNotificationMs": {
+          "n": 41,
+          "median": 34.457,
+          "p95": 45.403,
+          "max": 47.06,
+          "total": 1381.341
+        },
+        "arrivalFromNotificationMs": {
+          "n": 31,
+          "median": 593.75,
+          "p95": 819.162,
+          "max": 894.086,
+          "total": 18815.909
+        },
+        "requestFrameToRootMs": {
+          "n": 41,
+          "median": 343.794,
+          "p95": 595.567,
+          "max": 624.499,
+          "total": 15336.908
+        },
+        "requestFrameToFootMs": {
+          "n": 41,
+          "median": 334.13,
+          "p95": 470.146,
+          "max": 542.234,
+          "total": 13652.971
+        }
+      },
+      "timing": {
+        "all": {
+          "totalMs": {
+            "n": 508,
+            "median": 245.9,
+            "p95": 405.1,
+            "max": 809.2,
+            "total": 129660.8
+          },
+          "optionsMs": {
+            "n": 508,
+            "median": 12.95,
+            "p95": 147.5,
+            "max": 441.2,
+            "total": 21802.6
+          },
+          "commandMs": {
+            "n": 508,
+            "median": 185.9,
+            "p95": 317.9,
+            "max": 684.5,
+            "total": 96489.1
+          },
+          "uiMs": {
+            "n": 508,
+            "median": 13.2,
+            "p95": 26.9,
+            "max": 64.1,
+            "total": 7600.4
+          }
+        },
+        "steps": {
+          "totalMs": {
+            "n": 39,
+            "median": 308.5,
+            "p95": 435.3,
+            "max": 512.3,
+            "total": 11438.3
+          },
+          "optionsMs": {
+            "n": 39,
+            "median": 75.1,
+            "p95": 159.5,
+            "max": 205.9,
+            "total": 3070.0
+          },
+          "commandMs": {
+            "n": 39,
+            "median": 202.5,
+            "p95": 254.3,
+            "max": 281.8,
+            "total": 7392.4
+          },
+          "uiMs": {
+            "n": 39,
+            "median": 16.5,
+            "p95": 38.1,
+            "max": 39.5,
+            "total": 679.8
+          }
+        },
+        "matchedLate": {
+          "totalMs": {
+            "n": 180,
+            "median": 295.45,
+            "p95": 418.9,
+            "max": 809.2,
+            "total": 56161.0
+          },
+          "optionsMs": {
+            "n": 180,
+            "median": 42.65,
+            "p95": 145.6,
+            "max": 216.8,
+            "total": 8835.1
+          },
+          "commandMs": {
+            "n": 180,
+            "median": 218.1,
+            "p95": 347.6,
+            "max": 684.5,
+            "total": 42704.5
+          },
+          "uiMs": {
+            "n": 180,
+            "median": 16.25,
+            "p95": 27.8,
+            "max": 64.1,
+            "total": 3347.2
+          }
+        }
+      },
+      "contacts": [
+        {
+          "revision": "290",
+          "actor": "camp.deep-dwarf.02",
+          "target": "camp.party.paladin",
+          "guard": "1",
+          "protect": "0",
+          "pending": "0",
+          "guardArmStart": "-0.1774,1.1657,0.6122",
+          "arm100ms": "-0.1598,1.1671,0.2976",
+          "arm220ms": "-0.2285,1.1408,0.4247",
+          "arm400ms": "-0.2105,1.1319,0.5380",
+          "arm550ms": "-0.2011,1.1390,0.5373"
+        },
+        {
+          "revision": "363",
+          "actor": "camp.deep-dwarf.02",
+          "target": "camp.party.paladin",
+          "guard": "1",
+          "protect": "1",
+          "pending": "0",
+          "guardArmStart": "-0.1646,1.1700,0.6170",
+          "arm100ms": "-0.1473,1.1702,0.3006",
+          "arm220ms": "-0.2074,1.1557,0.4394",
+          "arm400ms": "-0.1717,1.1622,0.5924",
+          "arm550ms": "-0.1636,1.1619,0.5931"
+        },
+        {
+          "revision": "507",
+          "actor": "camp.deep-dwarf.01",
+          "target": "camp.party.paladin",
+          "guard": "1",
+          "protect": "0",
+          "pending": "1",
+          "guardArmStart": "-0.1777,1.1557,0.6059",
+          "arm100ms": "-0.1591,1.1549,0.2895",
+          "arm220ms": "-0.2257,1.1192,0.4051",
+          "arm400ms": "-0.2072,1.0953,0.5284",
+          "arm550ms": "-0.1978,1.1020,0.5283"
+        }
+      ],
+      "movementTimingByRole": {
+        "paladin": {
+          "footFromNotificationMs": {
+            "n": 5,
+            "median": 28.779,
+            "p95": 39.7805,
+            "max": 39.7805
+          },
+          "rootFromNotificationMs": {
+            "n": 5,
+            "median": 36.2177,
+            "p95": 59.975,
+            "max": 59.975
+          },
+          "requestFrameToRootMs": {
+            "n": 5,
+            "median": 335.9681,
+            "p95": 355.8479,
+            "max": 355.8479
+          },
+          "requestFrameToFootMs": {
+            "n": 5,
+            "median": 335.9681,
+            "p95": 346.3667,
+            "max": 346.3667
+          }
+        },
+        "cleric": {
+          "footFromNotificationMs": {
+            "n": 1,
+            "median": 35.3746,
+            "p95": 35.3746,
+            "max": 35.3746
+          },
+          "rootFromNotificationMs": {
+            "n": 1,
+            "median": 60.4997,
+            "p95": 60.4997,
+            "max": 60.4997
+          },
+          "requestFrameToRootMs": {
+            "n": 1,
+            "median": 206.9417,
+            "p95": 206.9417,
+            "max": 206.9417
+          },
+          "requestFrameToFootMs": {
+            "n": 1,
+            "median": 181.8166,
+            "p95": 181.8166,
+            "max": 181.8166
+          }
+        },
+        "soldier": {
+          "footFromNotificationMs": {
+            "n": 4,
+            "median": 34.669,
+            "p95": 47.0598,
+            "max": 47.0598
+          },
+          "rootFromNotificationMs": {
+            "n": 4,
+            "median": 48.1906,
+            "p95": 181.8534,
+            "max": 181.8534
+          },
+          "requestFrameToRootMs": {
+            "n": 4,
+            "median": 357.3301,
+            "p95": 432.5904,
+            "max": 432.5904
+          },
+          "requestFrameToFootMs": {
+            "n": 4,
+            "median": 307.9629,
+            "p95": 432.5904,
+            "max": 432.5904
+          }
+        },
+        "thief": {
+          "footFromNotificationMs": {
+            "n": 31,
+            "median": 34.6605,
+            "p95": 45.4033,
+            "max": 46.2075
+          },
+          "rootFromNotificationMs": {
+            "n": 31,
+            "median": 36.4115,
+            "p95": 294.9577,
+            "max": 314.791
+          },
+          "requestFrameToRootMs": {
+            "n": 31,
+            "median": 345.9193,
+            "p95": 597.8089,
+            "max": 624.4989
+          },
+          "requestFrameToFootMs": {
+            "n": 31,
+            "median": 339.3734,
+            "p95": 472.3357,
+            "max": 542.2336
+          }
+        }
+      },
+      "frameAtPresentation": {
+        "all": {
+          "dt": {
+            "n": 508,
+            "median": 37.2996,
+            "p95": 57.4615,
+            "max": 90.054
+          },
+          "over33": 339,
+          "over50": 66,
+          "over100": 0,
+          "totalProcess": {
+            "n": 508,
+            "median": 245.9,
+            "p95": 405.1,
+            "max": 809.2
+          },
+          "native": {
+            "n": 508,
+            "median": 185.9,
+            "p95": 317.9,
+            "max": 684.5
+          },
+          "ui": {
+            "n": 508,
+            "median": 13.2,
+            "p95": 26.9,
+            "max": 64.1
+          },
+          "options": {
+            "n": 508,
+            "median": 12.95,
+            "p95": 147.5,
+            "max": 441.2
+          }
+        },
+        "dwarf": {
+          "dt": {
+            "n": 211,
+            "median": 37.0661,
+            "p95": 57.0412,
+            "max": 90.054
+          },
+          "over33": 133,
+          "over50": 32,
+          "over100": 0,
+          "totalProcess": {
+            "n": 211,
+            "median": 229.9,
+            "p95": 392.6,
+            "max": 809.2
+          },
+          "native": {
+            "n": 211,
+            "median": 192.6,
+            "p95": 338.2,
+            "max": 517.6
+          },
+          "ui": {
+            "n": 211,
+            "median": 13.4,
+            "p95": 27.3,
+            "max": 62.3
+          },
+          "options": {
+            "n": 211,
+            "median": 2.3,
+            "p95": 90.6,
+            "max": 441.2
+          }
+        },
+        "party": {
+          "dt": {
+            "n": 297,
+            "median": 37.4908,
+            "p95": 58.5334,
+            "max": 89.5397
+          },
+          "over33": 206,
+          "over50": 34,
+          "over100": 0,
+          "totalProcess": {
+            "n": 297,
+            "median": 260.8,
+            "p95": 411.0,
+            "max": 745.2
+          },
+          "native": {
+            "n": 297,
+            "median": 177.8,
+            "p95": 296.1,
+            "max": 684.5
+          },
+          "ui": {
+            "n": 297,
+            "median": 13.1,
+            "p95": 26.8,
+            "max": 64.1
+          },
+          "options": {
+            "n": 297,
+            "median": 52.1,
+            "p95": 156.1,
+            "max": 317.3
+          }
+        },
+        "response": {
+          "dt": {
+            "n": 53,
+            "median": 43.1175,
+            "p95": 59.5568,
+            "max": 63.0756
+          },
+          "over33": 49,
+          "over50": 19,
+          "over100": 0,
+          "totalProcess": {
+            "n": 53,
+            "median": 216.6,
+            "p95": 404.2,
+            "max": 436.4
+          },
+          "native": {
+            "n": 53,
+            "median": 188.0,
+            "p95": 354.8,
+            "max": 388.7
+          },
+          "ui": {
+            "n": 53,
+            "median": 16.1,
+            "p95": 29.7,
+            "max": 31.3
+          },
+          "options": {
+            "n": 53,
+            "median": 6.7,
+            "p95": 20.1,
+            "max": 23.0
+          }
+        },
+        "selectedSpikes": {
+          "dt": {
+            "n": 3,
+            "median": 31.892,
+            "p95": 37.0661,
+            "max": 37.0661
+          },
+          "over33": 1,
+          "over50": 0,
+          "over100": 0,
+          "totalProcess": {
+            "n": 3,
+            "median": 145.2,
+            "p95": 276.3,
+            "max": 276.3
+          },
+          "native": {
+            "n": 3,
+            "median": 123.0,
+            "p95": 167.6,
+            "max": 167.6
+          },
+          "ui": {
+            "n": 3,
+            "median": 11.0,
+            "p95": 12.2,
+            "max": 12.2
+          },
+          "options": {
+            "n": 3,
+            "median": 2.2,
+            "p95": 87.5,
+            "max": 87.5
+          }
+        },
+        "peaks": [
+          [
+            "442",
+            "camp.deep-dwarf.03",
+            "EndRegularTurn",
+            90.054
+          ],
+          [
+            "494",
+            "camp.deep-dwarf.06",
+            "EndRegularTurn",
+            89.9384
+          ],
+          [
+            "126",
+            "camp.party.thief",
+            "AttackMeleeWeapon",
+            89.5397
+          ],
+          [
+            "526",
+            "camp.party.soldier",
+            "CoveringFire",
+            87.4365
+          ],
+          [
+            "125",
+            "camp.party.thief",
+            "SelectCombatStance",
+            86.7249
+          ],
+          [
+            "128",
+            "camp.party.thief",
+            "EndRegularTurn",
+            82.358
+          ],
+          [
+            "498",
+            "camp.party.soldier",
+            "EndRegularTurn",
+            78.6263
+          ],
+          [
+            "332",
+            "camp.party.cleric",
+            "UseHealingRite",
+            77.6857
+          ],
+          [
+            "430",
+            "camp.party.thief",
+            "TacticalStep",
+            71.1063
+          ],
+          [
+            "558",
+            "camp.party.paladin",
+            "SelectMercyBeneficiaries",
+            67.0992
+          ],
+          [
+            "211",
+            "camp.party.thief",
+            "EndRegularTurn",
+            66.2019
+          ],
+          [
+            "403",
+            "camp.deep-dwarf.06",
+            "EndRegularTurn",
+            65.6614
+          ]
+        ],
+        "priorSpikes": [
+          [
+            "135",
+            "camp.deep-dwarf.05",
+            "EndRegularTurn",
+            37.0661
+          ],
+          [
+            "157",
+            "camp.party.thief",
+            "TacticalStep",
+            31.892
+          ],
+          [
+            "176",
+            "camp.deep-dwarf.03",
+            "AttackCreatureFeature",
+            27.8711
+          ]
+        ]
+      }
+    }
+  }
+}

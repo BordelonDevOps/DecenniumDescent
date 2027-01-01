@@ -1,0 +1,986 @@
+{
+  "status": "PASS",
+  "owners": [
+    "camp.party.cleric",
+    "camp.party.paladin"
+  ],
+  "marker": "Decennium.Foundation.IReadOnlyCampfireClaimsV1",
+  "profile": "TEST_ONLY.campfire-finish-v1-c2-1b88f8b3907c59a300fbc67e97e047e366377af95e4ccafad64f9a5f4e853a3e",
+  "leakedDelegateRefused": true,
+  "detachedProviderViews": 34,
+  "proof": [
+    {
+      "name": "fresh-grant-switch",
+      "expected": true,
+      "unchangedSha256": "3F5767F3D11F6032A00434FBA5E424CD86EE2BEB227FC42B8B4BAB6B7ABC1113",
+      "report": [
+        {
+          "label": "valid",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Available",
+            "code": null,
+            "ObservedRevision": 0,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": true,
+            "CommitFeasibility": null,
+            "stage": null,
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "revoked",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "NotAuthorized",
+            "ObservedRevision": 0,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "wrong-principal",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "NotAuthorized",
+            "ObservedRevision": 0,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "restored",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Available",
+            "code": null,
+            "ObservedRevision": 0,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": true,
+            "CommitFeasibility": null,
+            "stage": null,
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "receipt-order",
+      "expected": true,
+      "unchangedSha256": "B63DD14FCB2577DFBA03DCB860C3860C7B86E0613536DB447643CC0A6A71F7AB",
+      "report": [
+        {
+          "label": "duplicate",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "AlreadyCommitted",
+            "code": null,
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": 1,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": null,
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "revoked-duplicate",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "NotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "wrong-duplicate",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "NotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "stale",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "StaleRevision",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "revoked-stale",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "NotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "conflict",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "CommandIdConflict",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "revoked-conflict",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "NotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "duplicate-again",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "AlreadyCommitted",
+            "code": null,
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": 1,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": null,
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "real-multi-owner-and-item",
+      "expected": true,
+      "unchangedSha256": "B63DD14FCB2577DFBA03DCB860C3860C7B86E0613536DB447643CC0A6A71F7AB",
+      "report": [
+        {
+          "label": "missing-second",
+          "kind": "DeclareCampfireOpening",
+          "result": {
+            "status": "Rejected",
+            "code": "InventoryNotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "missing-first",
+          "kind": "DeclareCampfireOpening",
+          "result": {
+            "status": "Rejected",
+            "code": "InventoryNotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "both-claims-reach-rules",
+          "kind": "DeclareCampfireOpening",
+          "result": {
+            "status": "Unavailable",
+            "code": "OpeningOwnedChoiceUnavailable",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": false,
+            "CommitFeasibility": null,
+            "stage": "NativeEligibility",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "item-absent",
+          "kind": "ReleaseMeleeGrip",
+          "result": {
+            "status": "Rejected",
+            "code": "InventoryNotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "actual-owner",
+          "kind": "ReleaseMeleeGrip",
+          "result": {
+            "status": "Unavailable",
+            "code": "ApproachCapabilityUnavailable",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": false,
+            "CommitFeasibility": null,
+            "stage": "NativeEligibility",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "different-owner",
+          "kind": "ReleaseMeleeGrip",
+          "result": {
+            "status": "Rejected",
+            "code": "InventoryNotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "actual-owner-again",
+          "kind": "ReleaseMeleeGrip",
+          "result": {
+            "status": "Unavailable",
+            "code": "ApproachCapabilityUnavailable",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": false,
+            "CommitFeasibility": null,
+            "stage": "NativeEligibility",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "hostile-capture-separate-from-claims",
+      "expected": true,
+      "unchangedSha256": "B63DD14FCB2577DFBA03DCB860C3860C7B86E0613536DB447643CC0A6A71F7AB",
+      "report": [
+        {
+          "label": "owner-still-checked",
+          "kind": "ReleaseMeleeGrip",
+          "result": {
+            "status": "Rejected",
+            "code": "InventoryNotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "throwing-projector",
+      "expected": false,
+      "unchangedSha256": "B63DD14FCB2577DFBA03DCB860C3860C7B86E0613536DB447643CC0A6A71F7AB",
+      "report": null
+    },
+    {
+      "name": "caught-reentry",
+      "expected": false,
+      "unchangedSha256": "B63DD14FCB2577DFBA03DCB860C3860C7B86E0613536DB447643CC0A6A71F7AB",
+      "report": null
+    },
+    {
+      "name": "fresh-scope-after-failures",
+      "expected": true,
+      "unchangedSha256": "B63DD14FCB2577DFBA03DCB860C3860C7B86E0613536DB447643CC0A6A71F7AB",
+      "report": [
+        {
+          "label": "original",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "AlreadyCommitted",
+            "code": null,
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": 1,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": null,
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "multi-owner-revocation-before-retry",
+      "expected": true,
+      "unchangedSha256": "B63DD14FCB2577DFBA03DCB860C3860C7B86E0613536DB447643CC0A6A71F7AB",
+      "report": [
+        {
+          "label": "duplicate-with-both",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "AlreadyCommitted",
+            "code": null,
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": 1,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": null,
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "missing-cleric-on-duplicate",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "InventoryNotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "missing-paladin-on-duplicate",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "InventoryNotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "missing-cleric-on-conflict",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "InventoryNotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "missing-cleric-on-stale",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "InventoryNotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "conflict-with-both",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "CommandIdConflict",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "stale-with-both",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "StaleRevision",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "duplicate-with-both-again",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "AlreadyCommitted",
+            "code": null,
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": 1,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": null,
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "mutable-provider-with-throwing-iterator",
+      "expected": true,
+      "unchangedSha256": "B63DD14FCB2577DFBA03DCB860C3860C7B86E0613536DB447643CC0A6A71F7AB",
+      "report": [
+        {
+          "label": "before",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Available",
+            "code": null,
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": true,
+            "CommitFeasibility": true,
+            "stage": null,
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "one",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "InventoryNotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "other",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "InventoryNotAuthorized",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "argument",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "InvalidInventoryClaims",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "invalid",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "InvalidInventoryClaims",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "range",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "InvalidInventoryClaims",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "deferred",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Rejected",
+            "code": "InvalidInventoryClaims",
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": "CorePreflight",
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "unexpected",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "ProjectionUnavailable",
+            "code": null,
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": null,
+            "CommitFeasibility": null,
+            "stage": null,
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "label": "after",
+          "kind": "BeginCampfireApproach",
+          "result": {
+            "status": "Available",
+            "code": null,
+            "ObservedRevision": 1,
+            "MatchingReceiptRevision": null,
+            "InitialEligibility": true,
+            "CommitFeasibility": true,
+            "stage": null,
+            "ProhibitedCallAttempts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

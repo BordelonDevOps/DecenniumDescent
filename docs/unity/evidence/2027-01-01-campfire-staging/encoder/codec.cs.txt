@@ -1,0 +1,247 @@
+using System;
+using System.Buffers.Binary;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Decennium.Foundation;
+public static class CheckCodec
+{
+    const int Page=65536;
+    static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
+    const BindingFlags Static=BindingFlags.NonPublic|BindingFlags.Static;
+    static readonly Type Codec=typeof(SnapshotCodec);
+    static readonly Type StreamType=Codec.Assembly.GetType("Decennium.Foundation.CombatJournalStream",true);
+    static readonly MethodInfo WriteText=Codec.GetMethod("WriteText",Static);
+    static readonly MethodInfo Pack=StreamType.GetMethod("Pack",Static);
+    static readonly Type Writer=Codec.GetNestedType("JournalWriter",BindingFlags.NonPublic);
+    static readonly List<object> Proof=new();
+    static readonly List<object> Stats=new();
+    static void Require(bool ok,string message) { if(!ok) throw new InvalidOperationException(message); }
+    static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
+    static object Call(MethodInfo m,params object[] args) { try{return m.Invoke(null,args);} catch(TargetInvocationException e){throw e.InnerException;} }
+    static string Reject(Action action) {
+        try {action();} catch(Exception e) when(e is InvalidDataException || e is EndOfStreamException || e is ArgumentException) {return e.GetType().Name;}
+        throw new InvalidOperationException("Malformed input accepted.");
+    }
+    static void Text()
+    {
+        using var body=new MemoryStream();
+        using var expected=new MemoryStream();
+        using var w=Writer==null?new BinaryWriter(body,Utf8,true):(BinaryWriter)Activator.CreateInstance(Writer,BindingFlags.Instance|BindingFlags.NonPublic,null,new object[]{body},null);
+        using var oracle=new BinaryWriter(expected,Utf8,true);
+        string[] valid={"","a","Ωλ 😃 漢字","δοκιμή\0A\u0301","\0","\uFEFF","𐍈",new string('x',511),new string('x',512),new string('x',513),new string('☀',512),new string('☀',513),new string('x',510)+"🛡",new string('x',511)+"🛡",new string('ö',2048),""};
+        foreach(string text in valid) {
+            var bytes=Utf8.GetBytes(text);
+            oracle.Write(bytes.Length);oracle.Write(bytes);
+            Call(WriteText,w,text);
+            Require(expected.ToArray().SequenceEqual(body.ToArray()),"Incorrect UTF-8 length or output.");
+        }
+        var errors=new List<string>();
+        foreach(string invalid in new[]{"\uD800","\uDFFF","x\uD800y",new string('x',511)+"\uD800",new string('x',512)+"\uD800",null}) {
+            long pos=body.Position;
+            var type=Reject(()=>Call(WriteText,w,invalid));
+            Require(type==(invalid==null?"ArgumentNullException":"EncoderFallbackException")&&body.Position==pos,"Invalid text changed output.");
+            errors.Add(type);
+        }
+        Call(WriteText,w,"after");oracle.Write(5);oracle.Write(Utf8.GetBytes("after"));
+        Require(expected.ToArray().SequenceEqual(body.ToArray()),"Stale bytes after rejection.");
+        Proof.Add(new{test="text",valid=valid.Length,errors,sha256=Hash(body.ToArray())});
+    }
+    // Independent byte oracle with explicit fields and an unshared SHA-256 implementation call.
+    static byte[] Framed(byte[] body)
+    {
+        var output=new List<byte>(body.Length+64);
+        output.AddRange("DDJ1"u8.ToArray());
+        output.AddRange(BitConverter.GetBytes((long)body.Length));
+        byte[] tag=new byte[32];
+        for(int pos=0,i=0;pos<body.Length;pos+=Page,i++){
+            int n=Math.Min(Page,body.Length-pos);
+            var frame=BitConverter.GetBytes(i).Concat(BitConverter.GetBytes(n)).Concat(body.AsSpan(pos,n).ToArray()).ToArray();
+            tag=SHA256.HashData(tag.Concat(BitConverter.GetBytes((long)body.Length)).Concat(frame).ToArray());
+            output.AddRange(frame);output.AddRange(tag);
+        }
+        return output.ToArray();
+    }
+    static byte[] Payload(byte[] ddj)
+    {
+        var result=new List<byte>();
+        for(int p=12;p<ddj.Length;){
+            int n=BitConverter.ToInt32(ddj,p+4);
+            result.AddRange(ddj.AsSpan(p+8,n).ToArray());p+=40+n;
+        }
+        return result.ToArray();
+    }
+    static byte[] Packed(byte[] buffer,int used)=>Pack.GetParameters().Length==1
+        ?(byte[])Call(Pack,buffer.AsSpan(0,used).ToArray()):(byte[])Call(Pack,buffer,used);
+    sealed class ShortRead : MemoryStream
+    {
+        internal ShortRead(byte[] b):base(b,false){}
+        public override int Read(byte[] b,int i,int n)=>base.Read(b,i,Math.Min(n,3));
+        public override int Read(Span<byte> b)=>base.Read(b[..Math.Min(b.Length,3)]);
+    }
+    static void ReaderText()
+    {
+        var readerType=Codec.GetNestedType("JournalReader",BindingFlags.NonPublic);
+        var read=Codec.GetMethod("ReadText",Static);
+        BinaryReader Reader(byte[] bytes) {
+            var source=new ShortRead(bytes);
+            return readerType==null?new BinaryReader(source,Utf8,true):(BinaryReader)Activator.CreateInstance(readerType,BindingFlags.Instance|BindingFlags.NonPublic,null,new object[]{source},null);
+        }
+        using var body=new MemoryStream();
+        using var writer=new BinaryWriter(body,Utf8,true);
+        string[] good={"",new string('x',512),"","テスト","Ω",new string('é',256),"🛡",new string('x',511),"\0","end"};
+        foreach(var text in good){var b=Utf8.GetBytes(text);writer.Write(b.Length);writer.Write(b);}
+        using(var r=Reader(body.ToArray())) {
+            foreach(var text in good)Require((string)Call(read,r)==text,"Short read or stale bytes affected UTF8.");
+            Require(r.BaseStream.Position==body.Length,"Short read consumed trailing bytes.");
+        }
+        var errors=new List<string>();
+        void RejectRead(int n,byte[] data,string expected){
+            using var r=Reader(BitConverter.GetBytes(n).Concat(data).ToArray());
+            string failure=Reject(()=>Call(read,r));
+            Require(failure==expected,"Unexpected reader failure "+failure);
+            errors.Add(failure);
+        }
+        RejectRead(-1,Array.Empty<byte>(),"InvalidDataException");
+        RejectRead(513,new byte[513],"InvalidDataException");
+        RejectRead(2,new byte[]{192,128},"DecoderFallbackException");
+        RejectRead(3,new byte[]{237,160,128},"DecoderFallbackException");
+        RejectRead(1,new byte[]{240},"DecoderFallbackException");
+        RejectRead(512,new byte[511],"EndOfStreamException");
+        RejectRead(4,new byte[]{240},"EndOfStreamException");
+        foreach(int offset in new[]{Page-2,Page-5,Page-6,Page-7,Page-8}) {
+            using var packet=new MemoryStream();
+            packet.Write(new byte[offset]);
+            using var sink=new BinaryWriter(packet,Utf8,true);
+            var text="🛡"+new string('界',169);
+            var octets=Utf8.GetBytes(text);
+            sink.Write(octets.Length);sink.Write(octets);sink.Write(0);sink.Write(1);sink.Write((byte)'Q');
+            using var network=new MemoryStream(Framed(packet.ToArray()),false);
+            using var pages=(Stream)Activator.CreateInstance(StreamType,BindingFlags.Instance|BindingFlags.NonPublic,null,new object[]{network},null);
+            using var reader=readerType==null?new BinaryReader(pages,Utf8,true):(BinaryReader)Activator.CreateInstance(readerType,BindingFlags.Instance|BindingFlags.NonPublic,null,new object[]{pages},null);
+            Require(reader.ReadBytes(offset).Length==offset&& (string)Call(read,reader)==text &&
+                    (string)Call(read,reader)=="" && (string)Call(read,reader)=="Q"&&pages.Position==pages.Length,"Text split across frames changed");
+        }
+        Proof.Add(new{test="ReadText",shortReads=true,good=good.Length,pageCrossings=5,errors});
+    }
+    static void Frames()
+    {
+        foreach(int length in new[]{0,1,39,40,Page-1,Page,Page+1,Page*2-1,Page*2,Page*2+1,Page*4+33,Page*16+3,Page*96+1}){
+            byte[] bytes=new byte[length];
+            for(int i=0;i<bytes.Length;i++)bytes[i]=(byte)((i*29+i/7)%251);
+            var expected=Framed(bytes);
+            foreach(int spare in new[]{0,1,Page+17}){
+                var buffer=new byte[length+spare];Array.Copy(bytes,buffer,length);
+                Array.Fill<byte>(buffer,0xA7,length,spare);
+                string before=Hash(buffer);
+                var packed=Packed(buffer,length);
+                Require(packed.SequenceEqual(expected)&&Hash(buffer)==before,"DDJ1 frame mismatch or source buffer modified at "+length);
+                if(length>=40) {
+                    using var input=new MemoryStream(packed,false);
+                    using var reader=(Stream)Activator.CreateInstance(StreamType,BindingFlags.Instance|BindingFlags.NonPublic,null,new object[]{input},null);
+                    using var decoded=new MemoryStream();
+                    reader.CopyTo(decoded,729);
+                    Require(decoded.ToArray().SequenceEqual(bytes),"Frame roundtrip mismatch");
+                }
+            }
+            Proof.Add(new{test="framing",length,sha256=Hash(expected)});
+        }
+        if(Pack.GetParameters().Length==2)foreach(var n in new[]{-1,10,int.MaxValue})
+            Require(Reject(()=>Packed(new byte[9],n))=="ArgumentOutOfRangeException","Bad prefix count accepted");
+    }
+    static void Negative(SnapshotCodec codec,byte[] original)
+    {
+        const int header=12,frame=Page+40;
+        Require(original.Length>header+2*frame,"Need 3+ pages.");
+        byte[] Flip(int k){var b=original.ToArray();b[k]^=1;return b;}
+        byte[] prefix=original[..header],a=original[header..(header+frame)],b=original[(header+frame)..(header+2*frame)],tail=original[(header+2*frame)..];
+        var rejects=new Dictionary<string,byte[]> {
+            {"marker",Flip(0)},{"length",Flip(4)},{"index",Flip(header)},{"size",Flip(header+4)},
+            {"payload",Flip(header+100)},{"digest",Flip(header+frame-1)},{"lastByte",Flip(original.Length-1)},
+            {"dropped",prefix.Concat(a).Concat(tail).ToArray()},{"dup",prefix.Concat(a).Concat(a).Concat(tail).ToArray()},
+            {"swapped",prefix.Concat(b).Concat(a).Concat(tail).ToArray()},{"extra",original.Append((byte)0).ToArray()}
+        };
+        foreach(var size in new[]{0,1,4,11,12,13,header+frame-1,header+frame,header+frame+1,original.Length-1})
+            rejects.Add("truncate"+size,original[..size]);
+        var raw=Payload(original);
+        Require(Framed(raw).SequenceEqual(original),"Fixture frame mismatch.");
+        foreach(int i in new[]{0,4,8,11,12}){
+            var changed=raw.ToArray();changed[i]=255;
+            rejects.Add("reframed-"+i,Framed(changed));
+        }
+        rejects.Add("inner-truncate",Framed(raw[..^1]));
+        rejects.Add("inner-trailing",Framed(raw.Append((byte)255).ToArray()));
+        foreach(var kv in rejects) {
+            var before=Hash(kv.Value);
+            string failure=Reject(()=>codec.Decode(kv.Value));
+            Require(Hash(kv.Value)==before,"Reader mutated malformed input.");
+            Proof.Add(new{test="reject",name=kv.Key,failure});
+        }
+    }
+    static void Measure<T>(string fixture,string operation,int repeats,Func<T> action,Func<T,bool> same)
+    {
+        for(int i=0;i<2;i++)Require(same(action()),"Warm-up divergence");
+        var samples=new List<object>();
+        for(int i=0;i<repeats;i++){
+            var c0=GC.CollectionCount(0);var c1=GC.CollectionCount(1);var c2=GC.CollectionCount(2);
+            var pause=GC.GetTotalPauseDuration();
+            long bytes=GC.GetAllocatedBytesForCurrentThread();
+            long start=Stopwatch.GetTimestamp();
+            var actual=action();
+            long elapsed=Stopwatch.GetTimestamp()-start;
+            long allocated=GC.GetAllocatedBytesForCurrentThread()-bytes;
+            double pauseUs=(GC.GetTotalPauseDuration()-pause).TotalMicroseconds;
+            int gen0=GC.CollectionCount(0)-c0,gen1=GC.CollectionCount(1)-c1,gen2=GC.CollectionCount(2)-c2;
+            Require(same(actual),"Non-identical measured output");
+            samples.Add(new{us=Math.Round(elapsed*1e6/Stopwatch.Frequency,2),allocated,pauseUs,gen0,gen1,gen2});
+        }
+        Stats.Add(new{fixture,operation,samples});
+    }
+    public static void Run(string dest,string[] saves,int count)
+    {
+        Console.WriteLine("Runtime "+Environment.Version+" journal writer "+(Writer!=null));
+        Text();ReaderText();Frames();
+        var codec=new SnapshotCodec();
+        var canonical=Codec.GetMethod("EncodeCanonical", BindingFlags.Instance|BindingFlags.NonPublic).CreateDelegate<Func<Snapshot,byte[]>>(codec);
+        bool tested=false,proofHints=false;
+        foreach(var path in saves) {
+            var original=File.ReadAllBytes(path);
+            var name=Path.GetFileName(path);
+            var state=codec.Decode(original);
+            var bytes=codec.Encode(state);
+            Require(original.SequenceEqual(bytes),"Input changed or was non-canonical "+name);
+            bool framed=CampfireContinuationProfile.IsSelected(state);
+            if(framed&&!tested&&original.Length>2*(Page+40)+12){Negative(codec,bytes);tested=true;}
+            var turns=state.Encounter?.StartRevisions.Count??0;
+            Proof.Add(new{test="save",name,revision=state.Revision,receipts=state.Receipts.Length,turns,size=bytes.Length,framed,sha256=Hash(bytes)});
+            Console.WriteLine($"{name} r{state.Revision} starts={turns} bytes={bytes.Length} framed={framed}");
+            bool Identical(byte[] data)=>data.AsSpan().SequenceEqual(bytes);
+            Measure(name,"Encode",count,()=>codec.Encode(state),Identical);
+            Measure(name,"Decode",count,()=>codec.Decode(bytes),decoded=>Identical(canonical(decoded)));
+            if(framed){
+                var matches=Codec.GetMethod("MatchesValidatedPredecessor",BindingFlags.Instance|BindingFlags.NonPublic).CreateDelegate<Func<Snapshot,byte[],bool>>(codec);
+                var bad=bytes.ToArray();bad[^1]^=1;
+                Require(!matches(state,bad)&&!matches(state,null)&&!matches(null,bytes)&&!matches(state,bytes[..^1])&&!matches(state,new byte[42])&&!matches(state,new byte[900000]),"Accepted incorrect canonical predecessor");
+                Measure(name,"MatchesValidatedPredecessor",count,()=>matches(state,bytes),ok=>ok);
+                var hints=Codec.GetMethod("EncodeWithCapacityHint",BindingFlags.Instance|BindingFlags.NonPublic);
+                if(hints!=null&&!proofHints){
+                    var encode=hints.CreateDelegate<Func<Snapshot,long,byte[]>>(codec);
+                    foreach(long hint in new long[]{long.MinValue,0,42,65536,bytes.Length,900000,long.MaxValue})
+                        Require(Identical(encode(state,hint)),"Size hint changed canonical bytes.");
+                    proofHints=true;
+                }
+            }
+            Require(File.ReadAllBytes(path).SequenceEqual(original),"Input buffer changed.");
+        }
+        Require(tested,"Negative cases not executed.");
+        var opts=new JsonSerializerOptions{WriteIndented=true};
+        File.WriteAllText(Path.Combine(dest,"cases.json"),JsonSerializer.Serialize(Proof,opts));
+        File.WriteAllText(Path.Combine(dest,"metrics.json"),JsonSerializer.Serialize(Stats,opts));
+    }
+}
+

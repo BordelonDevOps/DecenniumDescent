@@ -1,0 +1,95 @@
+{
+  "type": "Scratch .NET attribution only, timed with instrumentation. No optimized assemblies or Unity runs.",
+  "revisions": [
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241
+  ],
+  "baselineSubmitUs": 411284,
+  "baselineSteps": {
+    "core validation": {
+      "count": 12,
+      "us": 63013,
+      "bytes": 14561392,
+      "percentOfSubmitted": 15.32
+    },
+    "validate policy & match predecessor": {
+      "count": 12,
+      "us": 41174,
+      "bytes": 28458032,
+      "percentOfSubmitted": 10.01
+    },
+    "decode": {
+      "count": 12,
+      "us": 142411,
+      "bytes": 49714112,
+      "percentOfSubmitted": 34.63
+    },
+    "encode": {
+      "count": 12,
+      "us": 84105,
+      "bytes": 35405304,
+      "percentOfSubmitted": 20.45
+    },
+    "match successor": {
+      "count": 12,
+      "us": 25528,
+      "bytes": 21535536,
+      "percentOfSubmitted": 6.21
+    },
+    "enemy choose": {
+      "count": 7,
+      "us": 2839,
+      "bytes": 546296,
+      "percentOfSubmitted": 0.69
+    }
+  },
+  "details": "Second profile, two repetitions, excluding first two first-pass revisions. A1723 includes RequiredInventoryOwners(state.Copy(),command). W body includes validation of policy before predecessor matching. V values exclude remaining tail after the last named validator. Timings from separate runs must not be added.",
+  "preflight": {
+    "count": 14872,
+    "us": 126528,
+    "bytes": 27053960
+  },
+  "inventoryClaims": {
+    "count": 1144,
+    "us": 93636,
+    "bytes": 25466376
+  },
+  "validationWindows": {
+    "count": 6072,
+    "us": 493769,
+    "bytes": 76263024
+  },
+  "firstProfileParsingFullReceipts": {
+    "count": 66,
+    "us": 99148,
+    "bytes": 24884856
+  },
+  "approach": {
+    "count": 66,
+    "us": 57278,
+    "bytes": 6613992
+  },
+  "serializationWindows": {
+    "count": 88,
+    "us": 243459,
+    "bytes": 108128760
+  },
+  "framing": {
+    "count": 88,
+    "us": 125715,
+    "bytes": 62537952
+  },
+  "receiptsAndCardsTraceSha256": "6a2336a22672f9be12fbccab1b771ded7999e332463af45100ebe6638e9f5f27",
+  "baselineStartSha256": "5c3b7582a291a623a3c96020bcd666ab57226991fb4ba28507a95ce9afee156b",
+  "baselineEndSha256": "A5241BD37EB61012295D5C71DA4E29EDA351F197B5630B26643177AA9C5D5B8B"
+}

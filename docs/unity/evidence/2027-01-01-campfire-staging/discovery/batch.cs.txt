@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Security.Cryptography;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using Assess=System.Func<Decennium.Foundation.Authority,Decennium.Foundation.Command,Decennium.Foundation.NativeCommandAssessmentV1>;
+
+public static class BatchProof {
+    const BindingFlags Hidden = BindingFlags.NonPublic|BindingFlags.Instance;
+    static readonly MethodInfo Enter=typeof(CampfireSourceSession).Assembly.GetType(
+        "Decennium.Foundation.Laboratory.ConditionResolutionScope",true).GetMethod("EnterRead",BindingFlags.NonPublic|BindingFlags.Static);
+    static string Hash(byte[] b)=>Convert.ToHexString(SHA256.HashData(b));
+    static void Require(bool yes){if(!yes)throw new InvalidOperationException("Batch comparison failed.");}
+    public static void Run(string folder,string source) {
+        var codec=new SnapshotCodec();
+        using var log=new StreamWriter(Path.Combine(folder,"batch.tsv"));
+        log.WriteLine("fixture\tpass\tbatch\tcandidates\tus\tbytes\tavailable\tresultHash\tbefore\tafter");
+        foreach(string name in new[]{"cleric","soldier","thief","paladin","opening","terminal"}){
+            var game=new CampfireSourceSession(seed:1,saved:File.ReadAllBytes(Path.Combine(source,
+                name=="opening"||name=="terminal"?"q3fight":"q3",name+".ddsave")));
+            var sim=(Simulation)typeof(CampfireSourceSession).GetField("simulation",Hidden).GetValue(game);
+            var policy=(TestOnlySharedWorldPolicy)typeof(CampfireSourceSession).GetField("policy",Hidden).GetValue(game);
+            var grant=CampfireSourceScenario.PlayerAuthority();
+            var view=game.Capture();
+            var before=Hash(game.Save());
+            var requests=new List<Command>();
+            Func<Snapshot,NativeReadContextV1,Assess,int> list=(s,context,assess)=>{
+                using var scope=(IDisposable)Enter.Invoke(null,new object[]{context,s});
+                foreach(var actor in CampfireSourceScenario.Party)
+                    requests.AddRange(policy.DiscoverCommands(s,grant,actor));
+                return requests.Count;
+            };
+            var gather=typeof(Simulation).GetMethod("TryReadCurrentV1",Hidden).MakeGenericMethod(typeof(int));
+            Require((bool)gather.Invoke(sim,new object[]{list,null}));
+            foreach(var c in requests) _=policy.RequiredInventoryOwners(view,c).ToArray();
+            Require(Hash(codec.Encode(view))==before);
+            if(requests.Count==0)continue;
+            string reference=null;
+            var results=new NativeCommandAssessmentV1[requests.Count];
+            Func<Snapshot,NativeReadContextV1,Assess,int> check=(s,context,assess)=>{
+                using var scope=(IDisposable)Enter.Invoke(null,new object[]{context,s});
+                for(int k=0;k<requests.Count;k++)results[k]=assess(grant,requests[k]);
+                return requests.Count;
+            };
+            int pass=0;
+            foreach(bool batch in new[]{false,true,false,true,true,false,false,true,true,false}){
+                var entry=typeof(Simulation).GetMethod(batch?"TryReadCampfireOptionsV1":"TryReadCurrentV1",Hidden).MakeGenericMethod(typeof(int));
+                object[] args={check,null};
+                long alloc=GC.GetAllocatedBytesForCurrentThread();
+                var clock=Stopwatch.StartNew();
+                bool ok=(bool)entry.Invoke(sim,args);
+                clock.Stop();
+                long bytes=GC.GetAllocatedBytesForCurrentThread()-alloc;
+                Require(ok && (int)args[1]==requests.Count);
+                Require(results.All(r=>r.Status!=NativeAssessmentStatusV1.ProjectionUnavailable && r.Status!=NativeAssessmentStatusV1.VerificationUnavailable));
+                string trace=Hash(JsonSerializer.SerializeToUtf8Bytes(results.Select(r=>new {r.Status,code=r.Constraint?.NativeCode,r.ObservedRevision,
+                    r.MatchingReceiptRevision,r.InitialEligibility,r.CommitFeasibility,r.NativeEnforcementStage,r.ProhibitedCallAttempts})));
+                if(reference==null)reference=trace;
+                string after=Hash(game.Save());
+                Require(trace==reference && after==before);
+                int available=results.Count(x=>x.Status==NativeAssessmentStatusV1.Available);
+                log.WriteLine($"{name}\t{pass++}\t{batch}\t{requests.Count}\t{clock.Elapsed.Ticks/10}\t{bytes}\t{available}\t{trace}\t{before}\t{after}");
+            }
+        }
+    }
+}
