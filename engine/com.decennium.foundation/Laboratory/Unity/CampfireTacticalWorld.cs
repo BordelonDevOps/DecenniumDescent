@@ -26,7 +26,8 @@ namespace Decennium.Foundation.Laboratory
             public Vector3[] CunningPoints; public float CunningDistance;
             // On the scouted map, carry speed between published edges. A bend
             // is an already paid vertex, never a predicted world position.
-            public bool Striding;
+            public bool Striding, AlignAtStart, OpenLeft;
+            public long PaidThrough=-1;
             // Manual routes allow one bend. A rapid sequence of external
             // displacements can publish more than one before a slow frame.
             public readonly List<Vector3> Bends=new List<Vector3>(2);
@@ -437,6 +438,7 @@ namespace Decennium.Foundation.Laboratory
         private void SetStride(Body body,Snapshot s,string id,Vector3 presentedPosition,bool reset)
         {
             bool smooth=CampfireScoutedProfile.IsSelected(s);
+            body.AlignAtStart=false;
             var arrival=presentedPosition-body.Destination;
             var prior=body.Destination-(body.ToBend?body.Bends[body.Bends.Count-1]:body.Root.position);
             bool carry=smooth&&!reset&&body.Striding&&body.WalkDuration>0;
@@ -480,7 +482,7 @@ namespace Decennium.Foundation.Laboratory
             var paid=view.TakeCommittedStep(id);
             if(paid==null||paid.Revision<=lastPaidRevision||!TryPresentedPosition(paid,id,out var end)
                 ||end==body.Destination)return;
-            lastPaidRevision=paid.Revision;
+            lastPaidRevision=body.PaidThrough=paid.Revision;
             SetStride(body,paid,id,end,false);
         }
 
@@ -533,25 +535,34 @@ namespace Decennium.Foundation.Laboratory
                 // Downed, living characters remain pickable. The simulation owns occupancy.
                 body.PickCollider.enabled=!life.Dead;
                 bool reset=replacement||!wasVisible||created;
+                // A hit can finish while this actor is already walking its
+                // committed step, before the panel publishes that revision.
+                // Refresh impact feedback without queueing the old cell as
+                // another bend. A replacement owns a new revision sequence.
+                if(reset||s.Revision>=body.PaidThrough)body.PaidThrough=-1;
+                bool ownsDestination=body.PaidThrough<0;
                 // Pending reactions stop the preview, never the paid segment.
                 // Retain the rendered yaw and let the mover settle into stance.
                 if(reaction&&body.ExitDirection!=Vector3.zero){
                     body.ExitDirection=Vector3.zero;
                     body.Bearing=body.Root.rotation;
                 }
+                body.AlignAtStart=false;
                 // Between BeginWorldStep and the first clock result, only
                 // orient toward the newly committed traversal. The root stays
                 // planted until the snapshot contains actual displacement.
-                if(!reset&&!reaction&&s.Encounter==null&&body.WalkDuration<=0
+                if(ownsDestination&&!reset&&!reaction&&s.Encounter==null&&body.WalkDuration<=0
                     &&CampfireScoutedProfile.IsSelected(s)&&navigation.Active&&navigation.MovingActor==id){
                     var start=s.WorldTraversals.FirstOrDefault(x=>x.ActorId==id&&x.StartedRevision==s.Revision
                         &&x.Status==WorldTraversalStatus.Moving);
                     if(start!=null){
                         var direction=Position(start.ToX,start.ToY)-Position(start.FromX,start.FromY);
+                        body.AlignAtStart=true;
+                        body.OpenLeft=Vector3.SignedAngle(body.Root.forward,direction,Vector3.up)<-114;
                         body.Bearing=Quaternion.RotateTowards(body.Root.rotation,Quaternion.LookRotation(direction),46);
                     }
                 }
-                if(reset||body.Destination!=presentedPosition)
+                if(ownsDestination&&(reset||body.Destination!=presentedPosition))
                     SetStride(body,s,id,presentedPosition,reset);
                 if(reset)
                 {
@@ -859,7 +870,10 @@ namespace Decennium.Foundation.Laboratory
                 speed=Mathf.Lerp(Mathf.Min(.82f,speed*.21f),speed,push);
                 if(left<4)body.PivotAngle=body.Pivot=0;
             }
-            float next=Mathf.MoveTowards(body.Speed,speed,body.Cruise*dt/.16f);
+            // Begin the paid push on the ball of the foot. Keep the
+            // braking envelope and never integrate uncommitted distance.
+            float launch=body.Speed==0?Mathf.Min(speed,body.Cruise*.14f):body.Speed;
+            float next=Mathf.MoveTowards(launch,speed,body.Cruise*dt/.15f);
             float advance=Mathf.Min(limit,next)*dt;
             body.Speed=Mathf.Min(limit,next);
             if(length>advance+.0005f){
@@ -986,6 +1000,7 @@ namespace Decennium.Foundation.Laboratory
             {
                 if(!body.Root.gameObject.activeInHierarchy)continue;
                 float visualNow=Time.realtimeSinceStartup;
+                if(body.AlignAtStart&&!view.InputBusy&&(!navigation.Active||navigation.MovingActor!=body.Id))body.AlignAtStart=false;
                 bool traversing=body.WalkDuration>0;
                 bool moving=Travel(body,visualNow);
                 FaceStride(body,traversing);

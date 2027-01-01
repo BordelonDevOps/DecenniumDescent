@@ -87,8 +87,9 @@ namespace Decennium.Foundation.Laboratory
             private Vector3 stepDirection=Vector3.forward;
             private BootContact leftBoot,rightBoot;
             private Vector3 lastLeft,lastRight;
-            private bool canLand,landing,leftFirst;
-            private float landingTime;
+            private bool canLand,landing,leftFirst,aligning;
+            private float landingTime,heelLift;
+            private bool liftLeft;
             private const float RecoveryStep=.145f;
             private bool down;
             private float fall,cycle,stride,guardBlend,drive,alert,runBlend,impulse;
@@ -169,7 +170,7 @@ namespace Decennium.Foundation.Laboratory
                 if(!replacement)return;
                 previous=body.Root.position;
                 previousYaw=body.Root.eulerAngles.y;
-                canLand=landing=false;
+                canLand=landing=aligning=false;heelLift=0;
                 leftBoot=rightBoot=default;
                 fall=down?1:0;cycle=stride=drive=shouldered=runBlend=impulse=0;
                 alert=PreContact?0:1;
@@ -248,36 +249,32 @@ namespace Decennium.Foundation.Laboratory
             }
             private struct BootContact
             {
-                public bool grounded;
+                public bool grounded,anchored;
                 public float toeOff;
-                public Vector3 point,offset,applied;
+                public Vector3 point,applied;
             }
 
-            // The nominal stance slope cancels forward travel only at full
-            // stride. Preserve the planted ankle through turns and braking,
-            // then shed its last correction while the shin folds for recovery.
+            // Acquire the contact as the heel descends. Hold its horizontal
+            // position through the weight transfer, including the first part
+            // of toe-off. A frozen local offset would still travel with the hip.
             private Vector3 SupportFoot(ref BootContact boot,Vector3 foot,float side,float swing)
             {
-                if(swing==0){
-                    if(!boot.grounded){
-                        boot.grounded=true;
-                        boot.point=frame.TransformPoint(foot*unit);
-                    }
-                    var anchor=frame.InverseTransformPoint(boot.point)/unit;
-                    // Yield on a tight pivot rather than crossing the legs or
-                    // asking the pelvis to drop to reach a trailing heel.
-                    anchor.x=side*Mathf.Clamp(side*anchor.x,.03f,.222f);
-                    anchor.y=foot.y;
-                    anchor.z=Mathf.Clamp(anchor.z,-.24f,.24f);
-                    boot.offset=Vector3.ClampMagnitude(anchor-foot,.178f);
-                }else{
-                    boot.grounded=false;
-                    if(swing>=.32f)boot.offset=Vector3.zero;
+                bool support=swing==0||swing>=Mathf.Lerp(.90f,.86f,sneak);
+                if(support&&!boot.grounded){
+                    boot.point=frame.TransformPoint(foot*unit);
+                    boot.anchored=true;
                 }
-                // Drive blends the nominal stride, not a weight-bearing ankle.
-                // During acceleration and braking keep the world anchor until
-                // toe-off. The swing arc releases it gradually.
-                boot.applied=boot.offset*(1-Ease(swing,0,.32f));
+                boot.grounded=support;
+                if(!support&&swing>=.39f)boot.anchored=false;
+                if(!boot.anchored){boot.applied=Vector3.zero;return foot;}
+                var anchor=frame.InverseTransformPoint(boot.point)/unit;
+                // Keep each knee on its side of the hips and stay within
+                // comfortable reach even if the next frame arrives late.
+                anchor.x=side*Mathf.Clamp(side*anchor.x,.026f,.222f);
+                anchor.y=foot.y;
+                anchor.z=Mathf.Clamp(anchor.z,-.25f,.254f);
+                float weight=support?1:1-Ease(swing,.072f,.39f);
+                boot.applied=Vector3.ClampMagnitude(anchor-foot,.212f)*weight;
                 return foot+boot.applied;
             }
 
@@ -285,14 +282,15 @@ namespace Decennium.Foundation.Laboratory
             {
                 float contact=Mathf.Lerp(Mathf.Lerp(.49f,.436f,runBlend),.48f,sneak)/Period;
                 float swing=Mathf.InverseLerp(contact,1,step);
-                // A turn carries the supporting heel across the Cleric’s
+                // A turn can carry the supporting heel across the body’s
                 // centre line before nominal toe-off. Fold that leg earlier
                 // instead of dragging a clamped ankle round the corner. Keep
                 // the cycle distance and the next touchdown unchanged.
-                if(cleric&&walking&&!landing){
+                if(walking&&!landing){
                     if(boot.grounded&&step<contact&&step>.075f&&boot.toeOff==0){
                         var anchor=frame.InverseTransformPoint(boot.point)/unit;
-                        if(anchor.z<-.164f||anchor.z<-.047f&&side*anchor.x<.066f)
+                        if(anchor.z<(cleric?-.164f:-.18f)
+                            ||anchor.z<-.047f&&side*anchor.x<.066f)
                             boot.toeOff=step;
                     }
                     if(boot.toeOff>0){
@@ -325,6 +323,12 @@ namespace Decennium.Foundation.Laboratory
                 // knee on its own side while the supporting ankle stays planted.
                 run.x+=Mathf.Clamp(run.z*stepDirection.x,-.05f,.05f);
                 run.z*=stepDirection.z;
+                // Place the inside foot wider and closer to the hips on the
+                // approach to a turn. Use the rendered turn, never a hidden
+                // destination. Blend in during swing, before heel strike.
+                float inside=Ease(side*body.Turn,.08f,.80f)*Ease(swing,.28f,.76f);
+                run.x+=side*.075f*inside;
+                run.z*=1-.22f*inside;
                 var foot=Vector3.Lerp(idle,run,stride);
                 if(landing){
                     // Finish the current swing, then transfer weight and bring
@@ -343,10 +347,11 @@ namespace Decennium.Foundation.Laboratory
                     // A response can interrupt the second footfall.
                     boot.applied=foot-idle;
                 }
+                else if(aligning)foot=SupportFoot(ref boot,idle,side,0);
                 else if(walking)foot=SupportFoot(ref boot,foot,side,swing);
                 else if(releaseStep>0&&boot.applied.sqrMagnitude>0){
                     boot.grounded=false;
-                    boot.offset=Vector3.zero;
+                    boot.anchored=false;
                     // Recover a trailing boot with a small lift instead of
                     // dragging it along the ground into the idle stance.
                     float before=boot.applied.magnitude;
@@ -398,9 +403,9 @@ namespace Decennium.Foundation.Laboratory
                 // through stance so the first push does not drag a rear toe
                 // a full contact length. Never rephase a moving character.
                 if(drive==0&&pace>0&&stride==0){
-                    cycle=Mathf.Abs(body.PivotAngle)>100?(body.PivotAngle>0?.09f:.59f)
+                    cycle=body.PivotAngle!=0?(body.PivotAngle>0?.09f:.59f)
                         :thief?.34f:dwarf?.20f:soldier?.16f:.19f;
-                    leftBoot=rightBoot=default;
+                    if(!aligning)leftBoot=rightBoot=default;
                 }
                 runBlend=Mathf.MoveTowards(runBlend,down?0:Ease(speed,.72f,1.8f),tick*5);
                 // A sharp turn travels little distance at the hips. Include
@@ -530,9 +535,26 @@ namespace Decennium.Foundation.Laboratory
                 float restLean=dwarf?Mathf.Sin(phase)*restWeight:0;
                 bool grounded=ScoutedRig&&travel<.48f&&!down&&fall==0;
                 bool walking=grounded&&stride>0&&cue==null&&lunge==0&&hurt==0;
+                // Between the accepted traversal and its clock result the
+                // body can turn in place. Keep the boots where the player
+                // last saw them, then carry the support into the first step.
+                // Publication can land after World.Update and before this pose.
+                // Keep the contact for that frame until the root actually moves.
+                bool align=grounded&&stride==0&&cue==null&&lunge==0&&hurt==0
+                    &&(body.AlignAtStart||aligning&&body.WalkDuration>0&&travel==0);
+                if(align&&!aligning){
+                    liftLeft=body.OpenLeft;
+                    leftBoot=new BootContact{point=lastLeft,anchored=true,grounded=true};
+                    rightBoot=new BootContact{point=lastRight,anchored=true,grounded=true};
+                }
+                aligning=align;
+                // As weight shifts onto the lead leg, roll up the rear heel.
+                // Keep the ankle over its contact rather than twisting both
+                // boots with the body while the clock command is in flight.
+                heelLift=Mathf.MoveTowards(heelLift,align?1:0,tick*10);
                 // A short two-foot recovery is pose-only. No route, action or
                 // mandatory response waits for either ankle to settle.
-                bool arriving=grounded&&body.Striding&&!body.ToBend&&body.ExitDirection==Vector3.zero
+                bool arriving=grounded&&!aligning&&body.Striding&&!body.ToBend&&body.ExitDirection==Vector3.zero
                     &&(body.Destination-position).sqrMagnitude<.01f&&speed<1
                     &&cue==null&&lunge==0&&hurt==0&&pivot==0;
                 if(!arriving)landing=false;
@@ -546,12 +568,22 @@ namespace Decennium.Foundation.Laboratory
                 float releaseStep=grounded?tick*.92f:0;
                 Vector3 left=Step(ref leftBoot,-1,cycle,lunge,fallen,walking,releaseStep,out var ankleL);
                 Vector3 right=Step(ref rightBoot,1,Mathf.Repeat(cycle+.5f,1),lunge,fallen,walking,releaseStep,out var ankleR);
+                if(heelLift>0&&grounded&&cue==null){
+                    float lift=Ease(heelLift,0,1);
+                    if(liftLeft){
+                        left.y+=.016f*lift;
+                        ankleL*=Quaternion.Euler(9*lift,0,0);
+                    }else{
+                        right.y+=.016f*lift;
+                        ankleR*=Quaternion.Euler(9*lift,0,0);
+                    }
+                }
                 // Let the free boot open into the turn without displacing
                 // a supporting heel. Capture these actual targets for recovery.
-                if(pivot>0&&!rightBoot.grounded)right+=new Vector3(.022f,.034f,.036f)*pivot;
-                else if(pivot<0&&!leftBoot.grounded)left+=new Vector3(-.022f,.034f,.036f)*-pivot;
+                if(pivot>0&&!rightBoot.grounded)right+=new Vector3(.022f,.034f,.036f)*pivot*Ease(right.y,.06f,.092f);
+                else if(pivot<0&&!leftBoot.grounded)left+=new Vector3(-.022f,.034f,.036f)*-pivot*Ease(left.y,.06f,.092f);
                 canLand=walking&&!landing;
-                if(canLand){
+                if(!landing&&!aligning){
                     lastLeft=frame.TransformPoint(left*unit);
                     lastRight=frame.TransformPoint(right*unit);
                 }

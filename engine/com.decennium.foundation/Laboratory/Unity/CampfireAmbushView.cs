@@ -654,6 +654,22 @@ namespace Decennium.Foundation.Laboratory
         }
         // Only the visual structure survives publication. The shell never holds
         // a command, a projected card or a previous snapshot.
+        // A retained quick tile belongs to the same actor and ability.
+        // Recompute every badge from current state. Only keep a label if its
+        // slot and role still match, so transient styles cannot leak across roles.
+        private static Label BadgeAt(Button button,ref int slot,string text,string css,string role=null)
+        {
+            int index=slot++;
+            string key=role??css;
+            if(index<button.childCount&&button[index] is Label label&&label.userData as string==key){
+                if(label.text!=text)label.text=text;
+                return label;
+            }
+            while(button.childCount>index)button.RemoveAt(button.childCount-1);
+            var created=Text(button,text,css);
+            created.userData=key;
+            return created;
+        }
         private sealed class ActionTile
         {
             internal int Count;
@@ -712,9 +728,6 @@ namespace Decennium.Foundation.Laboratory
                     if(reuse){
                         tile=actionTiles[kind];
                         button=abilityButtons[kind];
-                        // Keep the icon and caption. Rebuild conditional badges
-                        // from this revision, including zero charges and cooldowns.
-                        while(button.childCount>2)button.RemoveAt(button.childCount-1);
                     }else{
                         tile=actionTiles[kind]=new ActionTile();
                         button=new Button(()=>OpenAbilityActions(kind,CommandSource.Hud)){name="ability-"+kind,userData=kind};
@@ -754,33 +767,35 @@ namespace Decennium.Foundation.Laboratory
                     bool cooling=!card.Available&&(recharge>0||card.NativeReason.EndsWith("Recharging",StringComparison.Ordinal));
                     button.EnableInClassList("ability-spent",spent);button.EnableInClassList("ability-cooling",cooling);
                     button.EnableInClassList("ability-selected",TargetingKind==kind);
+                    int nextBadge=2;
                     if(spent||cooling){
                         string badge=guardReady?"READY":protecting?"AC "+SourceProtectiveRules.ArmorClass(presentation)
                             :recharge>0?"WAIT "+recharge:spent?"USED":"WAIT";
-                        Text(button,badge,"ability-state").pickingMode=PickingMode.Ignore;
+                        BadgeAt(button,ref nextBadge,badge,"ability-state").pickingMode=PickingMode.Ignore;
                     }
                     if(kind==CommandKind.UseTraumaResponse){
-                        var kit=Text(button,CampfireMedicProfile.Remaining(presentation).ToString(),"ability-ammo");
+                        var kit=BadgeAt(button,ref nextBadge,CampfireMedicProfile.Remaining(presentation).ToString(),"ability-ammo");
                         kit.name="kit-charges";kit.pickingMode=PickingMode.Ignore;
                     }
                     if(kind==CommandKind.MaintainSacredChant&&presentation.SourceChant?.Active==true){
-                        var pulse=Text(button,presentation.SourceChant.Pulse+"/3","ability-ammo");
+                        var pulse=BadgeAt(button,ref nextBadge,presentation.SourceChant.Pulse+"/3","ability-ammo");
                         pulse.name="chant-pulse";pulse.pickingMode=PickingMode.Ignore;
                         pulse.style.top=1;pulse.style.bottom=StyleKeyword.Auto;
                         pulse.style.color=new Color(.65f,1f,.84f);
                     }
-                    if(kind==CommandKind.UseVanish&&SourceThiefRules.VanishAvailable(presentation))Text(button,"1","ability-ammo");
+                    if(kind==CommandKind.UseVanish&&SourceThiefRules.VanishAvailable(presentation))BadgeAt(button,ref nextBadge,"1","ability-ammo");
                     if(kind==CommandKind.PrepareBackstab&&CampfireCoordination.BackstabPlan(presentation)!=null)
-                        Text(button,"SET","ability-ammo").pickingMode=PickingMode.Ignore;
+                        BadgeAt(button,ref nextBadge,"SET","ability-ammo").pickingMode=PickingMode.Ignore;
                     if(kind==CommandKind.ApplyPreparedPoison&&CampfireCompletionProfile.IsSelected(presentation)){
-                        Text(button,DosesLeft.ToString(),"ability-ammo");
+                        BadgeAt(button,ref nextBadge,DosesLeft.ToString(),"ability-ammo");
                         button.EnableInClassList("ability-unavailable",!card.Available&&!watchOffered&&DosesLeft==0);
                     }
                     if(kind==CommandKind.PrepareOverwatch&&CampfireCoordination.OverwatchPlan(presentation)!=null){
-                        var set=Text(button,"SET","ability-state");set.pickingMode=PickingMode.Ignore;
+                        var set=BadgeAt(button,ref nextBadge,"SET","ability-state","overwatch-plan");set.pickingMode=PickingMode.Ignore;
                         set.style.color=new Color(1,.85f,.4f);
                     }
-                    if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null)Text(button,SoldierMagazine(SelectedCrossbow()),"ability-ammo");
+                    if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null)BadgeAt(button,ref nextBadge,SoldierMagazine(SelectedCrossbow()),"ability-ammo");
+                    while(button.childCount>nextBadge)button.RemoveAt(button.childCount-1);
                     button.EnableInClassList("reload-action",kind==CommandKind.ReloadRepeatingCrossbow);
                 }
                 if(quick&&!reuse)AddButton(row,"More",ToggleActionBar,"tray-toggle").name="expand-actions";

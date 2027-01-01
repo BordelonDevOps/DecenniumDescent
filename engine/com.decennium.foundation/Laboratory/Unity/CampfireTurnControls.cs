@@ -300,11 +300,15 @@ namespace Decennium.Foundation.Laboratory
             var life=presentation.Lives.Single(x=>x.ActorId==actor);
             if(command==null)return .9f;
             if(command.Kind==CommandKind.EndRegularTurn){
-                if(!CampfireTacticalWorld.CanDisplayActor(presentation,actor))return .34f;
+                // Handoffs and stance declarations carry no impact animation.
+                // Allow one short beat before dispatch, in addition to the
+                // next native submission. Never signal a hidden actor's HP.
+                if(!CampfireTacticalWorld.CanDisplayActor(presentation,actor))return .14f;
                 if(life.Dead||life.Hp==0)return CampfireSourceScenario.Party.Contains(actor)?.48f:.065f;
-                return .28f;
+                return .14f;
             }
-            if(command.Kind==CommandKind.BeginWorldStep||command.Kind==CommandKind.TacticalStep||command.Kind==CommandKind.SelectCombatStance)return .23f;
+            if(command.Kind==CommandKind.SelectCombatStance)return .11f;
+            if(command.Kind==CommandKind.BeginWorldStep||command.Kind==CommandKind.TacticalStep)return .23f;
             return .84f;
         }
     }

@@ -485,12 +485,15 @@ namespace Decennium.Foundation.Laboratory
                 ||s.ContentFingerprint!=ContentFingerprint||s.Receipts.Length!=s.Revision||s.Clubs.Length!=0
                 ||s.WorldSchedule==null||!sourceCampfireApproach&&!s.WorldSchedule.Order.SequenceEqual(CampfireSourceScenario.Order,StringComparer.Ordinal)
                 ||s.ConnectedClericRp||s.FerryWraith!=null)return "InvalidSourceCampfireState";
+            // These fixed historical grants are immutable and local to this one
+            // validation. Live commands always require their caller's current authority.
+            Authority players=null,enemies=null,preparationClock=null,approachClock=null;
             foreach(var receipt in s.Receipts) {
                 var c=CommandHistory.Read(receipt);
-                var grant=receipt.Principal=="camp.player"?CampfireSourceScenario.PlayerAuthority()
-                    :receipt.Principal=="camp.enemies"?CampfireSourceScenario.EnemyAuthority()
-                    :sourceCampfirePoison&&receipt.Principal=="camp.preparation-clock"&&c.Kind==CommandKind.AdvanceClock?CampfireSourceScenario.PreparationClockAuthority()
-                    :sourceCampfireApproach&&receipt.Principal=="camp.approach-clock"&&c.Kind==CommandKind.AdvanceClock?CampfireSourceScenario.ApproachClockAuthority():null;
+                var grant=receipt.Principal=="camp.player"?(players??=CampfireSourceScenario.PlayerAuthority())
+                    :receipt.Principal=="camp.enemies"?(enemies??=CampfireSourceScenario.EnemyAuthority())
+                    :sourceCampfirePoison&&receipt.Principal=="camp.preparation-clock"&&c.Kind==CommandKind.AdvanceClock?(preparationClock??=CampfireSourceScenario.PreparationClockAuthority())
+                    :sourceCampfireApproach&&receipt.Principal=="camp.approach-clock"&&c.Kind==CommandKind.AdvanceClock?(approachClock??=CampfireSourceScenario.ApproachClockAuthority()):null;
                 if(grant==null||!grant.Controls(c.Actor)||!SourceCampfireCommand(c.Kind))return "InvalidSourceCampfireAuthorityHistory";
             }
             return verifyHistory();

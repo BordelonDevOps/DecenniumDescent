@@ -1282,7 +1282,9 @@ namespace Decennium.Foundation
                 || string.IsNullOrEmpty(r.Fingerprint) || r.Fingerprint.Length > 512
                 || !PrintableFingerprint(r.Fingerprint) || r.Revision < 1 || r.Revision > s.Revision))
                 throw new ArgumentException("Invalid receipt.");
-            if (s.Receipts.Select(r => r.Principal + "|" + r.Id).Distinct(StringComparer.Ordinal).Count() != s.Receipts.Length)
+            // Both names passed ValidId above. Ordinal tuple equality preserves
+            // the prior composite key without building another string per receipt.
+            if (s.Receipts.Select(r => (r.Principal, r.Id)).Distinct().Count() != s.Receipts.Length)
                 throw new ArgumentException("Duplicate receipt.");
             ExpeditionAssignmentValidation.Validate(s);
             WorldActivityValidation.Validate(s);
@@ -1859,7 +1861,16 @@ namespace Decennium.Foundation
         private NativeCommandConstraintV1 AssessCommandAfterAuthorityV1(Authority authority, Command command, out CommandReceipt previous)
         {
             previous = null;
-            previous = state.Receipts.FirstOrDefault(r => r.Principal == authority.Principal && r.Id == command.Id);
+            // Keep the first exact match after the authority check. Menu
+            // discovery runs this scan for every candidate against the same array.
+            var rows = state.Receipts ?? throw new ArgumentNullException("source");
+            for (int i = 0; i < rows.Length; i++) {
+                var row = rows[i];
+                if (row.Principal == authority.Principal && row.Id == command.Id) {
+                    previous = row;
+                    break;
+                }
+            }
             if (previous != null) return previous.Fingerprint == command.Fingerprint ? null : new NativeCommandConstraintV1("CommandIdConflict", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1563);
             if (command.ExpectedRevision != state.Revision) return new NativeCommandConstraintV1("StaleRevision", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1564);
             if (!state.Actors.Any(a => a.Id == command.Actor)) return new NativeCommandConstraintV1("UnknownActor", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1565);
