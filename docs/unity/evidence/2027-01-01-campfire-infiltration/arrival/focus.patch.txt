@@ -1,0 +1,11 @@
+--- com.decennium.foundation/Laboratory/Unity/CampfirePreparationPlayback.cs
++++ com.decennium.foundation/Laboratory/Unity/CampfirePreparationPlayback.cs
+@@ -160,7 +160,7 @@
+             if(PreparationPlaybackActive&&(pending.Command.Id!=preparationId||pending.CommandFingerprint!=preparationFingerprint
+                 ||pending.Command.Actor!=preparationActor||selected!=preparationActor||s.Revision!=preparationRevision))ClearPreparationPlayback();
+             bool menu=panel.ClassListContains("menu-open");
+-            bool paused=preparationPaused||menu||!Application.isFocused;
++            bool paused=preparationPaused||menu||(!Application.isFocused&&!RelayFocus);
+             var remaining=PreparationRemaining(s,pending);
+             string seconds=((double)remaining.Numerator/remaining.Denominator).ToString("0.#",CultureInfo.InvariantCulture);
+             preparationPlaybackTitle.text=Name(pending.Command.Actor)+" · "+AbilityTitle(pending.Command.Kind)+" · "+seconds+" s world time";

@@ -1,0 +1,766 @@
+{
+  "baseline": {
+    "driverCompleted": true,
+    "issues": [],
+    "r0": 124,
+    "last": 632,
+    "summary": "a56a80c6cc6b34d52d7aea2b55d1ff254ed963e8f9a6f6543cf0d279217151f3",
+    "commands": "0714b496528b1dfa601bd88414c701eaa4ec734360dad5275a6c23775eddefe0",
+    "terminal": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3",
+    "replay": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3",
+    "opening": "6658b7552015324fc8a84fad4e932e66709d1cafd1ba6e8f4b310a59441f870c",
+    "time": 344781.4453,
+    "frames": {
+      "n": 29050,
+      "median": 11.398,
+      "p95": 17.316,
+      "max": 190.768,
+      "total": 345972.535
+    },
+    "transitionCounts": {
+      "pending+": 46,
+      "pending-": 46,
+      "guard+": 14,
+      "incoming": 33,
+      "guard-": 13,
+      "contact": 3,
+      "protect+": 1,
+      "protect-": 1
+    },
+    "partyMovement": {
+      "counts": {
+        "thief": 31,
+        "cleric": 1,
+        "soldier": 4,
+        "paladin": 5
+      },
+      "notSampledBeforeNextStep": [
+        156,
+        254,
+        335,
+        429,
+        430,
+        486,
+        593,
+        594,
+        612,
+        613,
+        614,
+        622,
+        623
+      ],
+      "notSampledWithin2600ms": [
+        254,
+        335,
+        429,
+        430,
+        486,
+        622
+      ],
+      "missedIncludingInterpolatedSegments": [],
+      "rootFromNotificationMs": {
+        "n": 41,
+        "median": 32.545,
+        "p95": 290.613,
+        "max": 301.404,
+        "total": 2921.998
+      },
+      "footFromNotificationMs": {
+        "n": 41,
+        "median": 27.888,
+        "p95": 39.664,
+        "max": 43.29,
+        "total": 1152.692
+      },
+      "arrivalFromNotificationMs": {
+        "n": 28,
+        "median": 632.225,
+        "p95": 871.339,
+        "max": 892.891,
+        "total": 17882.711
+      },
+      "requestFrameToRootMs": {
+        "n": 41,
+        "median": 282.909,
+        "p95": 522.704,
+        "max": 686.128,
+        "total": 12787.487
+      },
+      "requestFrameToFootMs": {
+        "n": 41,
+        "median": 259.458,
+        "p95": 409.569,
+        "max": 522.704,
+        "total": 11018.181
+      }
+    },
+    "roles": {
+      "all": {
+        "published": {
+          "n": 508,
+          "median": 25.9377,
+          "p95": 44.1797,
+          "peak": 101.9955,
+          "over50": 18,
+          "over100": 1
+        },
+        "commandMs": {
+          "n": 508,
+          "median": 143.0,
+          "p95": 266.6,
+          "peak": 500.8
+        },
+        "optionsMs": {
+          "n": 508,
+          "median": 9.85,
+          "p95": 128.0,
+          "peak": 311.2
+        },
+        "uiMs": {
+          "n": 508,
+          "median": 5.8,
+          "p95": 12.1,
+          "peak": 49.6
+        },
+        "totalMs": {
+          "n": 508,
+          "median": 185.45,
+          "p95": 361.1,
+          "peak": 569.0
+        }
+      },
+      "late": {
+        "published": {
+          "n": 180,
+          "median": 26.3072,
+          "p95": 36.968,
+          "peak": 73.9567,
+          "over50": 3,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 180,
+          "median": 162.7,
+          "p95": 260.4,
+          "peak": 422.7
+        },
+        "optionsMs": {
+          "n": 180,
+          "median": 33.1,
+          "p95": 118.1,
+          "peak": 214.9
+        },
+        "uiMs": {
+          "n": 180,
+          "median": 6.65,
+          "p95": 11.8,
+          "peak": 49.6
+        },
+        "totalMs": {
+          "n": 180,
+          "median": 213.05,
+          "p95": 338.2,
+          "peak": 493.0
+        }
+      },
+      "enemy": {
+        "published": {
+          "n": 211,
+          "median": 25.5201,
+          "p95": 43.7227,
+          "peak": 101.9955,
+          "over50": 7,
+          "over100": 1
+        },
+        "commandMs": {
+          "n": 211,
+          "median": 145.6,
+          "p95": 299.6,
+          "peak": 436.6
+        },
+        "optionsMs": {
+          "n": 211,
+          "median": 1.6,
+          "p95": 69.7,
+          "peak": 210.1
+        },
+        "uiMs": {
+          "n": 211,
+          "median": 5.5,
+          "p95": 11.8,
+          "peak": 24.6
+        },
+        "totalMs": {
+          "n": 211,
+          "median": 168.6,
+          "p95": 339.2,
+          "peak": 538.8
+        }
+      },
+      "party": {
+        "published": {
+          "n": 297,
+          "median": 26.0194,
+          "p95": 46.1024,
+          "peak": 90.3294,
+          "over50": 11,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 297,
+          "median": 140.9,
+          "p95": 256.7,
+          "peak": 500.8
+        },
+        "optionsMs": {
+          "n": 297,
+          "median": 39.6,
+          "p95": 149.7,
+          "peak": 311.2
+        },
+        "uiMs": {
+          "n": 297,
+          "median": 6.0,
+          "p95": 12.4,
+          "peak": 49.6
+        },
+        "totalMs": {
+          "n": 297,
+          "median": 192.5,
+          "p95": 370.6,
+          "peak": 569.0
+        }
+      }
+    }
+  },
+  "test": {
+    "driverCompleted": false,
+    "issues": [
+      "2027-01-01T17:30:36.9070738Z FAIL Opening Backstab with Bloodleech attempt",
+      "2027-01-01T17:31:44.5397563Z ERROR System.InvalidOperationException: One or more probe assertions failed: 1"
+    ],
+    "r0": 122,
+    "last": 630,
+    "summary": "2d9932227405b338db26da9a0d42f9f12d63c39640b7dde6432148a3149ed4f2",
+    "commands": "5bcd44e4f38dc032377b0f2960810077cbe6d6a58426788a6fb4b918d86238c2",
+    "terminal": "2560e5763f6af994246e77d792bad7a6c22fa253f01bf9d3d9646ce759c34896",
+    "replay": "2560e5763f6af994246e77d792bad7a6c22fa253f01bf9d3d9646ce759c34896",
+    "opening": "fda358bf4ade92b7cdabf65f5ed9a14c0ffba47f5703de7835ed1f583df1cedb",
+    "time": 342709.5545,
+    "frames": {
+      "n": 29576,
+      "median": 11.339,
+      "p95": 16.886,
+      "max": 98.161,
+      "total": 343896.257
+    },
+    "transitionCounts": {
+      "pending+": 46,
+      "pending-": 46,
+      "guard+": 14,
+      "incoming": 33,
+      "guard-": 13,
+      "contact": 3,
+      "protect+": 1,
+      "protect-": 1
+    },
+    "partyMovement": {
+      "counts": {
+        "thief": 31,
+        "cleric": 1,
+        "soldier": 4,
+        "paladin": 5
+      },
+      "notSampledBeforeNextStep": [
+        154,
+        252,
+        333,
+        427,
+        428,
+        484,
+        591,
+        610,
+        612,
+        620,
+        621
+      ],
+      "notSampledWithin2600ms": [
+        252,
+        333,
+        427,
+        428,
+        620
+      ],
+      "missedIncludingInterpolatedSegments": [],
+      "rootFromNotificationMs": {
+        "n": 41,
+        "median": 30.816,
+        "p95": 37.028,
+        "max": 76.185,
+        "total": 1282.82
+      },
+      "footFromNotificationMs": {
+        "n": 41,
+        "median": 30.153,
+        "p95": 37.028,
+        "max": 76.185,
+        "total": 1241.182
+      },
+      "arrivalFromNotificationMs": {
+        "n": 30,
+        "median": 596.977,
+        "p95": 795.408,
+        "max": 896.038,
+        "total": 17759.587
+      },
+      "requestFrameToRootMs": {
+        "n": 41,
+        "median": 268.043,
+        "p95": 403.666,
+        "max": 694.897,
+        "total": 12252.562
+      },
+      "requestFrameToFootMs": {
+        "n": 41,
+        "median": 268.043,
+        "p95": 403.666,
+        "max": 694.897,
+        "total": 12210.923
+      }
+    },
+    "roles": {
+      "all": {
+        "published": {
+          "n": 508,
+          "median": 26.6244,
+          "p95": 40.0801,
+          "peak": 76.8005,
+          "over50": 10,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 508,
+          "median": 140.55,
+          "p95": 238.1,
+          "peak": 567.2
+        },
+        "optionsMs": {
+          "n": 508,
+          "median": 10.6,
+          "p95": 140.5,
+          "peak": 280.4
+        },
+        "uiMs": {
+          "n": 508,
+          "median": 5.95,
+          "p95": 11.8,
+          "peak": 46.7
+        },
+        "totalMs": {
+          "n": 508,
+          "median": 182.1,
+          "p95": 334.9,
+          "peak": 659.9
+        }
+      },
+      "late": {
+        "published": {
+          "n": 180,
+          "median": 27.838,
+          "p95": 38.5968,
+          "peak": 76.4942,
+          "over50": 3,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 180,
+          "median": 162.95,
+          "p95": 259.7,
+          "peak": 394.4
+        },
+        "optionsMs": {
+          "n": 180,
+          "median": 35.85,
+          "p95": 154.0,
+          "peak": 244.1
+        },
+        "uiMs": {
+          "n": 180,
+          "median": 7.2,
+          "p95": 11.9,
+          "peak": 46.7
+        },
+        "totalMs": {
+          "n": 180,
+          "median": 217.05,
+          "p95": 356.8,
+          "peak": 659.9
+        }
+      },
+      "enemy": {
+        "published": {
+          "n": 211,
+          "median": 26.1071,
+          "p95": 40.0801,
+          "peak": 76.4942,
+          "over50": 3,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 211,
+          "median": 146.4,
+          "p95": 233.9,
+          "peak": 567.2
+        },
+        "optionsMs": {
+          "n": 211,
+          "median": 1.7,
+          "p95": 73.2,
+          "peak": 280.4
+        },
+        "uiMs": {
+          "n": 211,
+          "median": 5.8,
+          "p95": 11.9,
+          "peak": 46.7
+        },
+        "totalMs": {
+          "n": 211,
+          "median": 165.4,
+          "p95": 290.6,
+          "peak": 585.7
+        }
+      },
+      "party": {
+        "published": {
+          "n": 297,
+          "median": 26.7955,
+          "p95": 40.2837,
+          "peak": 76.8005,
+          "over50": 7,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 297,
+          "median": 132.2,
+          "p95": 247.4,
+          "peak": 435.3
+        },
+        "optionsMs": {
+          "n": 297,
+          "median": 41.8,
+          "p95": 173.7,
+          "peak": 244.1
+        },
+        "uiMs": {
+          "n": 297,
+          "median": 6.1,
+          "p95": 11.8,
+          "peak": 39.8
+        },
+        "totalMs": {
+          "n": 297,
+          "median": 203.2,
+          "p95": 351.7,
+          "peak": 659.9
+        }
+      }
+    }
+  },
+  "sameOpeningAsPaidTrial": true,
+  "notes": [
+    "Different content profiles and setup receipts. Compares chronological combat rows, exact fields except for elapsed time, frame, revision and command ID. Changed values are retained.",
+    "The seed-1 fight uses a fresh session followed by one native BeginCampfireApproach at zero, shortest legal wait, Hide, equal movement vectors, Bloodleech, Overwatch at (9,6), Backstab on dwarf 03, Paladin declaration on dwarf 01. FullReplay and a fresh independent player receipt/StepEnemy run are byte comparisons within the K2 runtime.",
+    "Sampled in an isolated Editor, all timing data descriptive. Late group uses combat commands 307-486 per run.",
+    "The full driver expected a hit in addition to a committed Backstab attempt. Seed 1 missed. The failed assertion and nonzero exit are retained. This diagnostic records separately verified complete fight, strict replay and independent replay bytes. The pointer trial adds scoped attack checks without altering the full driver."
+  ],
+  "sameCount": true,
+  "equal": {
+    "round": true,
+    "actor": true,
+    "kind": true,
+    "target": false,
+    "pending": true,
+    "rng": true,
+    "paladin": true,
+    "cleric": true,
+    "soldier": true,
+    "thief": true
+  },
+  "differences": {
+    "target": {
+      "count": 35,
+      "first": [
+        {
+          "index": 16,
+          "old": "mercy.start.139",
+          "new": "mercy.start.137"
+        },
+        {
+          "index": 19,
+          "old": "attack.142",
+          "new": "attack.140"
+        },
+        {
+          "index": 20,
+          "old": "attack.142",
+          "new": "attack.140"
+        },
+        {
+          "index": 45,
+          "old": "overwatch.36e23ecbf5fe0f1265a3c72bc32c0a38",
+          "new": "overwatch.2711b6b38d36e2944d8060d7da5db42f"
+        }
+      ]
+    }
+  },
+  "exactSelectedFieldsMatch": false,
+  "sameChronologicalCombatOutcomesExcludingTargetAndIds": true,
+  "rawTargetDifferences": [
+    {
+      "controlRevision": "140",
+      "candidateRevision": "138",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.139",
+      "candidate": "mercy.start.137"
+    },
+    {
+      "controlRevision": "143",
+      "candidateRevision": "141",
+      "kind": "ResolveMercifulSmite",
+      "control": "attack.142",
+      "candidate": "attack.140"
+    },
+    {
+      "controlRevision": "144",
+      "candidateRevision": "142",
+      "kind": "AllocateMercifulSmiteHealing",
+      "control": "attack.142",
+      "candidate": "attack.140"
+    },
+    {
+      "controlRevision": "169",
+      "candidateRevision": "167",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.36e23ecbf5fe0f1265a3c72bc32c0a38",
+      "candidate": "overwatch.2711b6b38d36e2944d8060d7da5db42f"
+    },
+    {
+      "controlRevision": "186",
+      "candidateRevision": "184",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.185",
+      "candidate": "mercy.start.183"
+    },
+    {
+      "controlRevision": "190",
+      "candidateRevision": "188",
+      "kind": "ResolveMercifulSmite",
+      "control": "attack.189",
+      "candidate": "attack.187"
+    },
+    {
+      "controlRevision": "191",
+      "candidateRevision": "189",
+      "kind": "AllocateMercifulSmiteHealing",
+      "control": "attack.189",
+      "candidate": "attack.187"
+    },
+    {
+      "controlRevision": "236",
+      "candidateRevision": "234",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.235",
+      "candidate": "mercy.start.233"
+    },
+    {
+      "controlRevision": "270",
+      "candidateRevision": "268",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.59c1a2dedceaf33337fb4fed9130f2a3",
+      "candidate": "overwatch.4521938dc9fac41b6e29fa9fa728dab5"
+    },
+    {
+      "controlRevision": "278",
+      "candidateRevision": "276",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.277",
+      "candidate": "mercy.start.275"
+    },
+    {
+      "controlRevision": "309",
+      "candidateRevision": "307",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.cc9bf04d5af4782abc24817eed3f889c",
+      "candidate": "overwatch.96be32df1115ba5e199c327bd444b022"
+    },
+    {
+      "controlRevision": "317",
+      "candidateRevision": "315",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.316",
+      "candidate": "mercy.start.314"
+    },
+    {
+      "controlRevision": "350",
+      "candidateRevision": "348",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.a70410e0c84ca389d8c836b5e1b5b0b0",
+      "candidate": "overwatch.82a9ffae04b19e2e0d90d18b42391f09"
+    },
+    {
+      "controlRevision": "351",
+      "candidateRevision": "349",
+      "kind": "ResolveOverwatchRider",
+      "control": "overwatch.66b21642b56ebb30a9ad7f79b49b1b51",
+      "candidate": "overwatch.e2153af6ceb19755fb7257203d0b91db"
+    },
+    {
+      "controlRevision": "353",
+      "candidateRevision": "351",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.352",
+      "candidate": "mercy.start.350"
+    },
+    {
+      "controlRevision": "383",
+      "candidateRevision": "381",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.e0489e175e517d44bab59536b22c3047",
+      "candidate": "overwatch.ae9c8f52c80ca2ffeabfa27a8d609964"
+    },
+    {
+      "controlRevision": "384",
+      "candidateRevision": "382",
+      "kind": "ResolveOverwatchRider",
+      "control": "overwatch.37b9528a67eb5176ee9134eaefec9bcc",
+      "candidate": "overwatch.b1592035916df4334d99736d69fba421"
+    },
+    {
+      "controlRevision": "386",
+      "candidateRevision": "384",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.385",
+      "candidate": "mercy.start.383"
+    },
+    {
+      "controlRevision": "412",
+      "candidateRevision": "410",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.514b7be99562cbec714709ddb302e665",
+      "candidate": "overwatch.08ea0ad1f0402573243ba05110f3457a"
+    },
+    {
+      "controlRevision": "413",
+      "candidateRevision": "411",
+      "kind": "ResolveOverwatchRider",
+      "control": "overwatch.86c678ad7743839aae9694ee5e04d352",
+      "candidate": "overwatch.d4d8e554ec0a5c8d46d3ebd8d2bb1213"
+    },
+    {
+      "controlRevision": "415",
+      "candidateRevision": "413",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.414",
+      "candidate": "mercy.start.412"
+    },
+    {
+      "controlRevision": "445",
+      "candidateRevision": "443",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.88c47290347fb667fa569dda072a72ed",
+      "candidate": "overwatch.d450a49eeb37e0ebee47908084439b09"
+    },
+    {
+      "controlRevision": "470",
+      "candidateRevision": "468",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.469",
+      "candidate": "mercy.start.467"
+    },
+    {
+      "controlRevision": "478",
+      "candidateRevision": "476",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.81c1e6cde00b07f2b13ea20ec7e3119f",
+      "candidate": "overwatch.744937dd8e852db9589cf2c0af3b18d3"
+    },
+    {
+      "controlRevision": "502",
+      "candidateRevision": "500",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.501",
+      "candidate": "mercy.start.499"
+    },
+    {
+      "controlRevision": "508",
+      "candidateRevision": "506",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.a0751ea8c2042bef920b1f49a033769d",
+      "candidate": "overwatch.5ecb5a3000ee282d7652d17487994949"
+    },
+    {
+      "controlRevision": "532",
+      "candidateRevision": "530",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.531",
+      "candidate": "mercy.start.529"
+    },
+    {
+      "controlRevision": "539",
+      "candidateRevision": "537",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.f4708c0a0c74c8dae1188f2ce0852cf3",
+      "candidate": "overwatch.b6562b0f69b242e4a3aa10b062b4b7d0"
+    },
+    {
+      "controlRevision": "540",
+      "candidateRevision": "538",
+      "kind": "ResolveOverwatchRider",
+      "control": "overwatch.5baab4821a9361576c65dcb576cf0335",
+      "candidate": "overwatch.1fe5434baa1176d33ee681c5ec3b0f98"
+    },
+    {
+      "controlRevision": "558",
+      "candidateRevision": "556",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.557",
+      "candidate": "mercy.start.555"
+    },
+    {
+      "controlRevision": "565",
+      "candidateRevision": "563",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.f1f9a4c50e87b5a369490f6823f0aa00",
+      "candidate": "overwatch.2c55f974be3324a74b01ba19bd2af1bd"
+    },
+    {
+      "controlRevision": "566",
+      "candidateRevision": "564",
+      "kind": "ResolveOverwatchRider",
+      "control": "overwatch.24ae72a715d88898300f357d6464c7fe",
+      "candidate": "overwatch.d74cabcd7e5c16fe01d835ff33d0d4d9"
+    },
+    {
+      "controlRevision": "583",
+      "candidateRevision": "581",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.582",
+      "candidate": "mercy.start.580"
+    },
+    {
+      "controlRevision": "609",
+      "candidateRevision": "607",
+      "kind": "SelectMercyBeneficiaries",
+      "control": "mercy.start.608",
+      "candidate": "mercy.start.606"
+    },
+    {
+      "controlRevision": "631",
+      "candidateRevision": "629",
+      "kind": "RespondOverwatch",
+      "control": "overwatch.92d41ac95f674e8a0a30b7dbb975852d",
+      "candidate": "overwatch.28aedc675fbb63d92d088c860df3a18b"
+    }
+  ]
+}

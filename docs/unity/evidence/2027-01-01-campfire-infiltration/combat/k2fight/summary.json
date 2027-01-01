@@ -1,0 +1,759 @@
+{
+  "complete": false,
+  "terminalObserved": true,
+  "strictReplay": true,
+  "receiptReplay": true,
+  "tests": 6,
+  "issues": [
+    "2027-01-01T17:30:36.9070738Z FAIL Opening Backstab with Bloodleech attempt",
+    "2027-01-01T17:31:44.5397563Z ERROR System.InvalidOperationException: One or more probe assertions failed: 1"
+  ],
+  "diagnostics": [
+    "Editor SearchDatabase startup exception"
+  ],
+  "terminalReplayEqual": true,
+  "commands": 508,
+  "observedDispatches": 508,
+  "timingRecords": 508,
+  "rounds": 16,
+  "lastRevision": "630",
+  "elapsedToLastCommitMs": 342709.5545,
+  "frames": {
+    "n": 29576,
+    "median": 11.339,
+    "p95": 16.886,
+    "max": 98.161,
+    "total": 343896.257
+  },
+  "framesAfterR275": {
+    "n": 20746,
+    "median": 11.311,
+    "p95": 16.771,
+    "max": 88.382,
+    "total": 240698.325
+  },
+  "framesAfterR430": {
+    "n": 11605,
+    "median": 11.262,
+    "p95": 16.667,
+    "max": 88.382,
+    "total": 134204.113
+  },
+  "framesMatchedLate": {
+    "n": 10509,
+    "median": 11.236,
+    "p95": 16.687,
+    "max": 88.382,
+    "total": 121273.364
+  },
+  "over50ms": 18,
+  "over100ms": 0,
+  "over250ms": 0,
+  "outliers": [
+    {
+      "ms": 20377.4779,
+      "dt": 98.161,
+      "frame": 1754,
+      "revision": 158
+    },
+    {
+      "ms": 266724.0079,
+      "dt": 88.382,
+      "frame": 22961,
+      "revision": 515
+    },
+    {
+      "ms": 1251.6911,
+      "dt": 76.8005,
+      "frame": 127,
+      "revision": 124
+    },
+    {
+      "ms": 293510.6904,
+      "dt": 76.4942,
+      "frame": 25303,
+      "revision": 555
+    },
+    {
+      "ms": 760.3828,
+      "dt": 72.0554,
+      "frame": 86,
+      "revision": 123
+    },
+    {
+      "ms": 98985.1186,
+      "dt": 72.0332,
+      "frame": 8488,
+      "revision": 269
+    },
+    {
+      "ms": 50139.3991,
+      "dt": 63.8871,
+      "frame": 4297,
+      "revision": 200
+    },
+    {
+      "ms": 148149.9871,
+      "dt": 62.1558,
+      "frame": 12693,
+      "revision": 338
+    }
+  ],
+  "durationsMs": {
+    "all": {
+      "queueMs": {
+        "n": 508,
+        "median": 0.7,
+        "p95": 1.3,
+        "max": 19.4,
+        "total": 424.8
+      },
+      "commandMs": {
+        "n": 508,
+        "median": 140.55,
+        "p95": 238.1,
+        "max": 567.2,
+        "total": 73494.6
+      },
+      "optionsMs": {
+        "n": 508,
+        "median": 10.6,
+        "p95": 140.5,
+        "max": 280.4,
+        "total": 18826.5
+      },
+      "uiMs": {
+        "n": 508,
+        "median": 5.95,
+        "p95": 11.8,
+        "max": 46.7,
+        "total": 3390.3
+      },
+      "totalMs": {
+        "n": 508,
+        "median": 182.1,
+        "p95": 334.9,
+        "max": 659.9,
+        "total": 99273.2
+      },
+      "worstRevisions": [
+        "515",
+        "398",
+        "615",
+        "594"
+      ]
+    },
+    "party": {
+      "queueMs": {
+        "n": 297,
+        "median": 0.7,
+        "p95": 1.3,
+        "max": 15.4,
+        "total": 243.0
+      },
+      "commandMs": {
+        "n": 297,
+        "median": 132.2,
+        "p95": 247.4,
+        "max": 435.3,
+        "total": 41985.7
+      },
+      "optionsMs": {
+        "n": 297,
+        "median": 41.8,
+        "p95": 173.7,
+        "max": 244.1,
+        "total": 15872.7
+      },
+      "uiMs": {
+        "n": 297,
+        "median": 6.1,
+        "p95": 11.8,
+        "max": 39.8,
+        "total": 2014.0
+      },
+      "totalMs": {
+        "n": 297,
+        "median": 203.2,
+        "p95": 351.7,
+        "max": 659.9,
+        "total": 61880.0
+      },
+      "worstRevisions": [
+        "515",
+        "398",
+        "594",
+        "599"
+      ]
+    },
+    "enemy": {
+      "queueMs": {
+        "n": 211,
+        "median": 0.6,
+        "p95": 1.3,
+        "max": 19.4,
+        "total": 181.8
+      },
+      "commandMs": {
+        "n": 211,
+        "median": 146.4,
+        "p95": 233.9,
+        "max": 567.2,
+        "total": 31508.9
+      },
+      "optionsMs": {
+        "n": 211,
+        "median": 1.7,
+        "p95": 73.2,
+        "max": 280.4,
+        "total": 2953.8
+      },
+      "uiMs": {
+        "n": 211,
+        "median": 5.8,
+        "p95": 11.9,
+        "max": 46.7,
+        "total": 1376.3
+      },
+      "totalMs": {
+        "n": 211,
+        "median": 165.4,
+        "p95": 290.6,
+        "max": 585.7,
+        "total": 37393.2
+      },
+      "worstRevisions": [
+        "615",
+        "202",
+        "510",
+        "586"
+      ]
+    },
+    "paladin": {
+      "queueMs": {
+        "n": 71,
+        "median": 0.7,
+        "p95": 0.8,
+        "max": 1.5,
+        "total": 49.7
+      },
+      "commandMs": {
+        "n": 71,
+        "median": 134.9,
+        "p95": 223.6,
+        "max": 345.5,
+        "total": 9934.9
+      },
+      "optionsMs": {
+        "n": 71,
+        "median": 40.5,
+        "p95": 72.9,
+        "max": 164.8,
+        "total": 2739.1
+      },
+      "uiMs": {
+        "n": 71,
+        "median": 5.8,
+        "p95": 10.0,
+        "max": 18.2,
+        "total": 445.3
+      },
+      "totalMs": {
+        "n": 71,
+        "median": 200.0,
+        "p95": 280.7,
+        "max": 370.2,
+        "total": 13604.2
+      },
+      "worstRevisions": [
+        "614",
+        "531",
+        "609",
+        "469"
+      ]
+    },
+    "cleric": {
+      "queueMs": {
+        "n": 62,
+        "median": 0.7,
+        "p95": 2.5,
+        "max": 4.1,
+        "total": 56.2
+      },
+      "commandMs": {
+        "n": 62,
+        "median": 117.2,
+        "p95": 217.2,
+        "max": 257.1,
+        "total": 7908.4
+      },
+      "optionsMs": {
+        "n": 62,
+        "median": 30.1,
+        "p95": 116.9,
+        "max": 240.0,
+        "total": 2546.0
+      },
+      "uiMs": {
+        "n": 62,
+        "median": 5.2,
+        "p95": 9.9,
+        "max": 13.5,
+        "total": 352.6
+      },
+      "totalMs": {
+        "n": 62,
+        "median": 178.05,
+        "p95": 293.1,
+        "max": 348.4,
+        "total": 11231.6
+      },
+      "worstRevisions": [
+        "452",
+        "203",
+        "363",
+        "541"
+      ]
+    },
+    "soldier": {
+      "queueMs": {
+        "n": 80,
+        "median": 0.7,
+        "p95": 1.1,
+        "max": 15.4,
+        "total": 75.0
+      },
+      "commandMs": {
+        "n": 80,
+        "median": 129.25,
+        "p95": 244.9,
+        "max": 294.4,
+        "total": 11226.2
+      },
+      "optionsMs": {
+        "n": 80,
+        "median": 36.75,
+        "p95": 133.6,
+        "max": 213.5,
+        "total": 3758.1
+      },
+      "uiMs": {
+        "n": 80,
+        "median": 6.5,
+        "p95": 12.8,
+        "max": 16.0,
+        "total": 571.8
+      },
+      "totalMs": {
+        "n": 80,
+        "median": 200.45,
+        "p95": 334.7,
+        "max": 427.0,
+        "total": 16109.4
+      },
+      "worstRevisions": [
+        "599",
+        "493",
+        "575",
+        "160"
+      ]
+    },
+    "thief": {
+      "queueMs": {
+        "n": 84,
+        "median": 0.7,
+        "p95": 1.3,
+        "max": 2.1,
+        "total": 62.1
+      },
+      "commandMs": {
+        "n": 84,
+        "median": 149.15,
+        "p95": 277.2,
+        "max": 435.3,
+        "total": 12916.2
+      },
+      "optionsMs": {
+        "n": 84,
+        "median": 62.0,
+        "p95": 209.8,
+        "max": 244.1,
+        "total": 6829.5
+      },
+      "uiMs": {
+        "n": 84,
+        "median": 6.7,
+        "p95": 12.6,
+        "max": 39.8,
+        "total": 644.3
+      },
+      "totalMs": {
+        "n": 84,
+        "median": 235.3,
+        "p95": 396.9,
+        "max": 659.9,
+        "total": 20934.8
+      },
+      "worstRevisions": [
+        "515",
+        "398",
+        "594",
+        "484"
+      ]
+    },
+    "late": {
+      "queueMs": {
+        "n": 131,
+        "median": 0.7,
+        "p95": 1.3,
+        "max": 19.4,
+        "total": 129.2
+      },
+      "commandMs": {
+        "n": 131,
+        "median": 170.4,
+        "p95": 281.6,
+        "max": 567.2,
+        "total": 24622.3
+      },
+      "optionsMs": {
+        "n": 131,
+        "median": 37.3,
+        "p95": 139.1,
+        "max": 244.1,
+        "total": 5408.3
+      },
+      "uiMs": {
+        "n": 131,
+        "median": 7.5,
+        "p95": 12.3,
+        "max": 46.7,
+        "total": 1075.4
+      },
+      "totalMs": {
+        "n": 131,
+        "median": 222.6,
+        "p95": 377.7,
+        "max": 659.9,
+        "total": 32040.7
+      },
+      "worstRevisions": [
+        "515",
+        "615",
+        "594",
+        "599"
+      ]
+    },
+    "pending": {
+      "queueMs": {
+        "n": 53,
+        "median": 0.6,
+        "p95": 1.1,
+        "max": 1.1,
+        "total": 37.0
+      },
+      "commandMs": {
+        "n": 53,
+        "median": 146.4,
+        "p95": 259.7,
+        "max": 299.7,
+        "total": 8106.7
+      },
+      "optionsMs": {
+        "n": 53,
+        "median": 6.2,
+        "p95": 25.7,
+        "max": 31.3,
+        "total": 422.5
+      },
+      "uiMs": {
+        "n": 53,
+        "median": 7.7,
+        "p95": 13.1,
+        "max": 46.7,
+        "total": 462.1
+      },
+      "totalMs": {
+        "n": 53,
+        "median": 164.1,
+        "p95": 290.6,
+        "max": 330.5,
+        "total": 9370.6
+      },
+      "worstRevisions": [
+        "505",
+        "499",
+        "536",
+        "562"
+      ]
+    },
+    "steps": {
+      "queueMs": {
+        "n": 39,
+        "median": 0.7,
+        "p95": 1.1,
+        "max": 1.3,
+        "total": 28.1
+      },
+      "commandMs": {
+        "n": 39,
+        "median": 154.2,
+        "p95": 266.1,
+        "max": 394.4,
+        "total": 6123.4
+      },
+      "optionsMs": {
+        "n": 39,
+        "median": 84.8,
+        "p95": 220.8,
+        "max": 244.1,
+        "total": 3380.7
+      },
+      "uiMs": {
+        "n": 39,
+        "median": 6.6,
+        "p95": 11.6,
+        "max": 17.8,
+        "total": 267.7
+      },
+      "totalMs": {
+        "n": 39,
+        "median": 238.0,
+        "p95": 421.9,
+        "max": 659.9,
+        "total": 10017.9
+      },
+      "worstRevisions": [
+        "515",
+        "484",
+        "592",
+        "591"
+      ]
+    },
+    "afterR275": {
+      "queueMs": {
+        "n": 355,
+        "median": 0.7,
+        "p95": 1.1,
+        "max": 19.4,
+        "total": 301.8
+      },
+      "commandMs": {
+        "n": 355,
+        "median": 152.3,
+        "p95": 258.0,
+        "max": 567.2,
+        "total": 57204.0
+      },
+      "optionsMs": {
+        "n": 355,
+        "median": 27.5,
+        "p95": 140.5,
+        "max": 244.1,
+        "total": 13964.7
+      },
+      "uiMs": {
+        "n": 355,
+        "median": 6.4,
+        "p95": 11.9,
+        "max": 46.7,
+        "total": 2518.2
+      },
+      "totalMs": {
+        "n": 355,
+        "median": 202.1,
+        "p95": 350.5,
+        "max": 659.9,
+        "total": 76184.1
+      },
+      "worstRevisions": [
+        "515",
+        "398",
+        "615",
+        "594"
+      ]
+    },
+    "afterR430": {
+      "queueMs": {
+        "n": 200,
+        "median": 0.7,
+        "p95": 1.3,
+        "max": 19.4,
+        "total": 189.4
+      },
+      "commandMs": {
+        "n": 200,
+        "median": 166.4,
+        "p95": 266.1,
+        "max": 567.2,
+        "total": 36008.7
+      },
+      "optionsMs": {
+        "n": 200,
+        "median": 36.25,
+        "p95": 140.5,
+        "max": 244.1,
+        "total": 8416.5
+      },
+      "uiMs": {
+        "n": 200,
+        "median": 7.3,
+        "p95": 12.3,
+        "max": 46.7,
+        "total": 1588.6
+      },
+      "totalMs": {
+        "n": 200,
+        "median": 220.15,
+        "p95": 360.8,
+        "max": 659.9,
+        "total": 47417.3
+      },
+      "worstRevisions": [
+        "515",
+        "615",
+        "594",
+        "599"
+      ]
+    },
+    "matchedLate": {
+      "queueMs": {
+        "n": 180,
+        "median": 0.7,
+        "p95": 1.1,
+        "max": 19.4,
+        "total": 172.0
+      },
+      "commandMs": {
+        "n": 180,
+        "median": 162.95,
+        "p95": 259.7,
+        "max": 394.4,
+        "total": 31541.7
+      },
+      "optionsMs": {
+        "n": 180,
+        "median": 35.85,
+        "p95": 154.0,
+        "max": 244.1,
+        "total": 7892.8
+      },
+      "uiMs": {
+        "n": 180,
+        "median": 7.2,
+        "p95": 11.9,
+        "max": 46.7,
+        "total": 1418.8
+      },
+      "totalMs": {
+        "n": 180,
+        "median": 217.05,
+        "p95": 356.8,
+        "max": 659.9,
+        "total": 42122.6
+      },
+      "worstRevisions": [
+        "515",
+        "594",
+        "599",
+        "484"
+      ]
+    }
+  },
+  "transitions": {
+    "pending+": 46,
+    "pending-": 46,
+    "guard+": 14,
+    "incoming": 33,
+    "guard-": 13,
+    "contact": 3,
+    "protect+": 1,
+    "protect-": 1
+  },
+  "actualMoves": {
+    "counts": {
+      "thief": 31,
+      "cleric": 1,
+      "soldier": 4,
+      "paladin": 5
+    },
+    "notSampledBeforeNextStep": [
+      154,
+      252,
+      333,
+      427,
+      428,
+      484,
+      591,
+      610,
+      612,
+      620,
+      621
+    ],
+    "notSampledWithin2600ms": [
+      252,
+      333,
+      427,
+      428,
+      620
+    ],
+    "missedIncludingInterpolatedSegments": [],
+    "rootFromNotificationMs": {
+      "n": 41,
+      "median": 30.816,
+      "p95": 37.028,
+      "max": 76.185,
+      "total": 1282.82
+    },
+    "footFromNotificationMs": {
+      "n": 41,
+      "median": 30.153,
+      "p95": 37.028,
+      "max": 76.185,
+      "total": 1241.182
+    },
+    "arrivalFromNotificationMs": {
+      "n": 30,
+      "median": 596.977,
+      "p95": 795.408,
+      "max": 896.038,
+      "total": 17759.587
+    },
+    "requestFrameToRootMs": {
+      "n": 41,
+      "median": 268.043,
+      "p95": 403.666,
+      "max": 694.897,
+      "total": 12252.562
+    },
+    "requestFrameToFootMs": {
+      "n": 41,
+      "median": 268.043,
+      "p95": 403.666,
+      "max": 694.897,
+      "total": 12210.923
+    }
+  },
+  "hashes": {
+    "AssaultProbe.cs.txt": "1b149a9e3f3b112d6aedfbf51fca615f9ce62ca54b20eb2c0e501b4fbacb23d6",
+    "commits.tsv": "5bcd44e4f38dc032377b0f2960810077cbe6d6a58426788a6fb4b918d86238c2",
+    "editor.log": "75bba92ec775d81e886eb6b64fc8d06658858c3d70908a54a614d008d57909ee",
+    "formation.tsv": "2b76aaf003f80465998ef3afc5a20cfabd55060393f49cec5eb83b68d8ed41ec",
+    "frames.tsv": "b1fdeff9473e8f952a2353c7129def10a204943774e83809a7ab25d5116f6130",
+    "intervals.tsv": "82eaa798bd7cf7049bdc03c849752286bf2b9427aba7c041728f202228a6312c",
+    "moves.tsv": "cb1b5970a295bf4c05d055e693a9d9fac448403892f46483787c4b1376a06bf5",
+    "opening.ddsave": "fda358bf4ade92b7cdabf65f5ed9a14c0ffba47f5703de7835ed1f583df1cedb",
+    "play.txt": "b8d3943a59110f05508da08d6d099764ad868c740f94208a372fea39aa675f0d",
+    "replay.ddsave": "2560e5763f6af994246e77d792bad7a6c22fa253f01bf9d3d9646ce759c34896",
+    "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "terminal.ddsave": "2560e5763f6af994246e77d792bad7a6c22fa253f01bf9d3d9646ce759c34896",
+    "terminal.jpg": "62f5397df929c8a8fb8d7f06f2dabb347f468cbe05b81c4f4c503cd16066934d",
+    "timeline.tsv": "c1acba6e6d6b7e63a982105005f2075d75ff549795c5e584ca3f8b052c869338",
+    "transitions.tsv": "b94b3045bde8e9f0eab3a5c8e63bdde66bd24b330b1f9bf51687547650d26fce"
+  },
+  "notes": [
+    "Fresh seed 1. Native infiltration setup r1, matched walk vectors, issued Bloodleech and coordinated opening. The new profile and receipts differ. Independent replay checks the exact new opening. Play Mode Auto Party via UI. Explicit visible options for the opening and explicit Resume. Normal timing with instrumentation, no pacing override. Separate late windows report both arms after r275 and after r430.",
+    "timeline.tsv joins command notifications and measured host timing. A request frame is sampled near the beginning of Update. Its timestamp can precede actual submission by a fraction of a frame. StateCommitted timestamps are notifications on the main thread. First motion in moves.tsv is a .01 displacement of root or either ankle after that notification; ongoing motion can contribute. Arrival is within .001 world of the new authoritative cell before another move or 2600ms. Extended checks continue through further updates to include retained bends and straight-line movement across a cell. Segment gaps interpolate consecutive root samples; they are not exact rendered positions.",
+    "transitions.tsv records Paladin motion Guarded and Protecting flags, tracked incoming attacks and block contacts, plus any pending response (not entirely Paladin). Left hand XYZ sampled relative to root yaw near indicated time offsets, in world units. Shield renderer may be skinned to an anchor. Prefer hand displacement. 550ms windows can overlap other actions. No hit claims derived from pose."
+  ]
+}

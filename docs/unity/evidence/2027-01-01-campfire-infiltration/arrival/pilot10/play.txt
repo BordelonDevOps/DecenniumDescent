@@ -1,0 +1,29 @@
+2027-01-01T17:11:22.1633595Z Unity 6000.3.28f1 isolated fresh project, empty save + cache, RelayHUDaa3ce13b
+2027-01-01T17:11:29.7582262Z Checkpoint fresh r1 clock=0.0000s
+2027-01-01T17:11:29.7592242Z PASS Thief selected with world control and no forced choices
+2027-01-01T17:11:29.7632219Z PASS No legacy gate or Watch labels presented
+2027-01-01T17:11:29.7652209Z PASS Hide tile, Wait + Hide shortcut and optional poisons active together
+2027-01-01T17:11:29.8616764Z PASS Strict fresh load without duplicate entry
+2027-01-01T17:11:30.3651326Z PASS Opening waits for deliberate input without clock or automatic rolls
+2027-01-01T17:11:30.4546835Z Pointer review starting kit r1 busy=False
+2027-01-01T17:11:30.6973452Z PASS Three visible doses without starting a Watch
+2027-01-01T17:11:30.9067008Z Pointer keep doses r1 busy=False
+2027-01-01T17:11:31.0128546Z PASS Keep doses neither spends nor blocks movement
+2027-01-01T17:11:31.0248487Z Pointer start Auto r1 busy=False
+2027-01-01T17:11:31.0548314Z PASS Auto Party can be requested without a poison decision
+2027-01-01T17:11:31.2902602Z PASS Immediate takeover returns quiet r1
+2027-01-01T17:11:32.0299356Z Pointer Wait + Hide then cancel r1 busy=True
+2027-01-01T17:11:32.0304446Z PASS Legal wait issued before Hide
+2027-01-01T17:11:33.4847592Z PASS Escape honours paid wait, drops queued Hide and offers legal Hide again
+2027-01-01T17:11:33.4977497Z Checkpoint cancel-wait r2 clock=1.8000s
+2027-01-01T17:11:33.9160271Z Pointer single Hide tile r1 busy=True
+2027-01-01T17:11:34.1788255Z PASS Explicit Cancel available for paid Hide
+2027-01-01T17:11:34.1859425Z Pointer interrupt Hide r3 busy=True
+2027-01-01T17:11:34.4427117Z PASS Cancelled Hide retains action cost and grants no hidden result
+2027-01-01T17:11:34.4547173Z Checkpoint cancel-hide r4 clock=1.8000s
+2027-01-01T17:11:34.8259490Z Pointer one-click ability-Hide r1 busy=True
+2027-01-01T17:11:59.8357715Z Timeout complete ability-Hide r3 auto=False busy=False selected=camp.party.thief buttons=[Gear|Cancel preparation|☰|More|LOG  +|Combat log   [L]|Focus|Camp|Auto Party · Off|Resume|Cancel] text=[CAMPFIRE AMBUSH|6 SCOUTED  ·  0 IN SIGHT|INFILTRATION|Thief · Working|Finish or cancel preparation before advancing.|FIELD JOURNAL|A new encounter begins.|Thief · Hide|Hide in progress. You can pause or cancel.|Thief · Hide · 6 s world time]
+2027-01-01T17:11:59.8392992Z ERROR System.InvalidOperationException: complete ability-Hide timed out
+  at RelayProbe+<>c__DisplayClass39_0+<<Exercise>g__Wait|3>d.MoveNext () [0x000f7] in <engine>\artifacts\strideTests\com.decennium.foundation\Laboratory\Unity\RelayProbe.cs:268 
+  at RelayProbe+<Exercise>d__39.MoveNext () [0x00be9] in <engine>\artifacts\strideTests\com.decennium.foundation\Laboratory\Unity\RelayProbe.cs:341 
+  at RelayProbe.Update () [0x0001e] in <engine>\artifacts\strideTests\com.decennium.foundation\Laboratory\Unity\RelayProbe.cs:55 

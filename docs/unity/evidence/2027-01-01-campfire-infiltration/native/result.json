@@ -1,0 +1,188 @@
+{
+  "test": "TEST_ONLY K2 opening, fresh native options",
+  "driverSHA256": "3789C631855E4453C7F60BF11D021DBFC30D346E3BE5D1740F64B19DD0BD2EAF",
+  "formationSHA256": "2B76AAF003F80465998EF3AFC5A20CFABD55060393F49CEC5EB83B68D8ED41EC",
+  "assemblies": {
+    "Core": "57A2A3A273C1CA14EB5C9A22891F9EF25F8B289A77251D89AEAA540245E2EE26",
+    "Persistence": "193551A2282B4D927C20FCFC36F06C8E9F7CC925351561484273B18EB25BE670",
+    "LabModel": "3ADE3D5C2B5E532A812FAF3192965594B98166BF8838152C7C7C5993937B2D6D"
+  },
+  "cases": [
+    {
+      "seed": 14,
+      "profile": "TEST_ONLY.campfire-finish-v1-d2-ebc3a6f3b4245ff8429a0dd3701578606efd075ee24bb4d4cd5f410f6e5965f0",
+      "openingSHA256": "66FA0960871C1927D6150C3C79A9E92D504BA29B70AD3B3F7CA8198C3E7C4B04",
+      "hidden": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "combatTrace": [
+        "123 camp.party.soldier SelectCombatStance",
+        "124 camp.party.soldier CoveringFire camp.deep-dwarf.01",
+        "125 camp.party.soldier EndRegularTurn camp.approach.encounter.turn.0",
+        "126 camp.party.thief SelectCombatStance",
+        "127 camp.party.thief AttackMeleeWeapon camp.deep-dwarf.03"
+      ],
+      "planned": true,
+      "resolvedBackstab": true,
+      "weapon": "camp.party.thief.shortsword.1",
+      "attack": {
+        "First": 1,
+        "Second": 15,
+        "Selected": 15,
+        "Modifier": 8,
+        "ArmorClass": 13,
+        "Hit": true,
+        "Critical": false,
+        "RandomBefore": 1450180098,
+        "RandomAfter": 2178080315,
+        "Words": 2
+      },
+      "dice": [
+        3,
+        3,
+        6
+      ],
+      "groups": [
+        {
+          "SourceId": "martial-melee-weapons.shortsword",
+          "DieSides": 6,
+          "BaseDiceCount": 1,
+          "RolledDice": [
+            3
+          ],
+          "CriticalEligible": true
+        },
+        {
+          "SourceId": "thief.engine.sneak-attack",
+          "DieSides": 6,
+          "BaseDiceCount": 2,
+          "RolledDice": [
+            3,
+            6
+          ],
+          "CriticalEligible": true
+        }
+      ],
+      "damageModifier": 6,
+      "features": [
+        "thief.base.sneak-attack",
+        "thief.engine.sneak-attack"
+      ],
+      "ignoredFlatReduction": 1,
+      "damage": 18,
+      "hpBefore": 68,
+      "hpAfter": 50,
+      "recipe": "poison.bloodleech",
+      "attempt": {
+        "Id": "attack.127",
+        "AttackId": "attack.127",
+        "CommandId": "camp.melee.option.126.31",
+        "Revision": 127,
+        "CoatingId": "camp.activity.104.19",
+        "DoseId": "camp.infiltration.issued.poison.bloodleech",
+        "SourceOwnerId": "camp.party.thief",
+        "WielderId": "camp.party.thief",
+        "TargetId": "camp.deep-dwarf.03",
+        "WeaponId": "camp.party.thief.shortsword.1",
+        "At": {
+          "Numerator": 428,
+          "Denominator": 5
+        },
+        "AttemptsBefore": 2,
+        "Hit": true,
+        "Critical": false,
+        "Status": 3,
+        "ResolutionCommandId": "camp.melee.option.126.31",
+        "ResolvedRevision": 127,
+        "SaveId": "poison.save.00611b0cbd0c2442987bdeea"
+      },
+      "poisonResult": "Saved",
+      "save": {
+        "Selected": 13,
+        "Modifier": 1,
+        "Total": 14,
+        "Dc": 14,
+        "Success": true
+      },
+      "priorSHA256": "F89A06EF16D46FB49251409CBFE312D693D29D95E0F8C70804D5F9E38D6B9A37",
+      "resultSHA256": "7F10EE1C2E5A130C2396C7ED27B8BF3E54F18A08D5D27C2FEA4C2C1AD5C0C3CF",
+      "strictReplayEqual": true,
+      "restoreThenSubmitEqual": true
+    },
+    {
+      "seed": 1,
+      "profile": "TEST_ONLY.campfire-finish-v1-d2-438ee9b830e2a213351a0c5de4db6ee0d703a5547b1facd6cf1995b910494fa5",
+      "openingSHA256": "FDA358BF4ADE92B7CDABF65F5ED9A14C0FFBA47F5703DE7835ED1F583DF1CEDB",
+      "hidden": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "combatTrace": [
+        "123 camp.party.thief SelectCombatStance",
+        "124 camp.party.thief AttackMeleeWeapon camp.deep-dwarf.03"
+      ],
+      "planned": true,
+      "resolvedBackstab": false,
+      "weapon": "camp.party.thief.shortsword.1",
+      "attack": {
+        "First": 3,
+        "Second": 2,
+        "Selected": 3,
+        "Modifier": 8,
+        "ArmorClass": 13,
+        "Hit": false,
+        "Critical": false,
+        "RandomBefore": 2657092299,
+        "RandomAfter": 3031976842,
+        "Words": 2
+      },
+      "dice": [],
+      "groups": [],
+      "damageModifier": 6,
+      "features": [],
+      "ignoredFlatReduction": 0,
+      "damage": 0,
+      "hpBefore": 68,
+      "hpAfter": 68,
+      "recipe": "poison.bloodleech",
+      "attempt": {
+        "Id": "attack.124",
+        "AttackId": "attack.124",
+        "CommandId": "camp.melee.option.123.31",
+        "Revision": 124,
+        "CoatingId": "camp.activity.104.19",
+        "DoseId": "camp.infiltration.issued.poison.bloodleech",
+        "SourceOwnerId": "camp.party.thief",
+        "WielderId": "camp.party.thief",
+        "TargetId": "camp.deep-dwarf.03",
+        "WeaponId": "camp.party.thief.shortsword.1",
+        "At": {
+          "Numerator": 85,
+          "Denominator": 1
+        },
+        "AttemptsBefore": 2,
+        "Hit": false,
+        "Critical": false,
+        "Status": 1,
+        "ResolutionCommandId": "camp.melee.option.123.31",
+        "ResolvedRevision": 124,
+        "SaveId": ""
+      },
+      "poisonResult": "Missed",
+      "save": null,
+      "priorSHA256": "E946678D81F5D08D073EF55F83293DBFFB99C26346978AF49DAA4E60615BA7BB",
+      "resultSHA256": "36120370E867DF85B259A1498C93D3C84B750512A68EA50F94D8AAC135AF7346",
+      "strictReplayEqual": true,
+      "restoreThenSubmitEqual": true
+    }
+  ]
+}

@@ -1,0 +1,407 @@
+{
+  "control": "j1",
+  "candidate": "k2",
+  "editor": "6000.3.28f1",
+  "seed": 1,
+  "product": "D3D11 isolated hidden Unity Editor Play Mode with two job workers, new empty product per run.",
+  "stagePlan": "54984b7c50e447506613701a75422ddd9f54d0c5407900b1f4b93ecf9b9d747a",
+  "scripts": {
+    "allPreflight10.py": "1a91bb2a013ddb321ca80f2f0d832629f9415f160f73697ae5653486b7caa3a1",
+    "angles10.py": "56153ae8a66d440ecb617d674eb0631bd6018726c1cb0b64f83f59085cb67246",
+    "Arrival10.inc": "a7f57b16f8aa43389fe8f6959b71a48f011f01872d894401d96e3a6c9b37bd47",
+    "battle10.py": "39cf83030196f2933448d81b9134ae44fff4ba9ea93220fb60b40afa30bca847",
+    "buildprobes10.py": "f3f7effc55e4200fe65ff42df5eba740c6e1f0f0581d6565165d33ca2747212b",
+    "compare10.py": "5820a0ea10baa51dfe28dd6fbf09f0cdfea34283ca33c9b5675d3efb25425d15",
+    "installFocus10.py": "5619d95642ddeb6a6ee526585bac866009807067ace49f6bae0783be1a65544b",
+    "intervals10.py": "edfbc0fa2667ad226b349525238471c23f34dc83d3d1040d89de7edeafa184e6",
+    "Opening10.inc": "70d7244f8f8713bee091266725ce991316ff010ea5f5e23c25f201f02b20e372",
+    "preflight10.py": "0fca9ed4026dde13715a45d773c72dd60dd798297c60d0ddbb1fa965256138e7",
+    "routes10.py": "7271847ff3a22be4e5c431c92272ffeffd47e5dfc476e536aca6bb02e5290a78",
+    "unityruns10.py": "bce2807f7efd9c270cbc1054e186db8e6edf9bf788d202ce2c2a5b4dbeaf4f71"
+  },
+  "reports": {
+    "comparison-k1.json": "dc7296945c94aac43a7e2d6b8b7560b0cf036a3ead5c54b96a7c29b86567a950",
+    "movement-k1.json": "6c2838576991b6462609a96acf5ba267e023796c8481724c32268c403a00d83c",
+    "comparison-k2.json": "c56f7924a7f264ae6e7b92569855a33fdeaa823e453fedd4a4c7c994f454dc90",
+    "movement-k2.json": "e2af95abe780b4c27e45bd164f7a7b432ce11d4757bef8b6bf20c39233412699",
+    "comparison-k2fight.json": "c7d37eb9c3e45af781c9baacbb3468b8242a283e07d14fc511ec2956adf9ae06",
+    "intervals-k2fight.json": "e1b58bf39e441460840e72b1794ec4c4af83c591828bb06c5f2c13c33efaf96a"
+  },
+  "pairedRouteSaveHashes": {
+    "cleric.ddsave": "3a165f223e830af767722fb6889c916e155703bebe5a3a44f869cca3e3447b55",
+    "opening.ddsave": "fda358bf4ade92b7cdabf65f5ed9a14c0ffba47f5703de7835ed1f583df1cedb",
+    "paladin.ddsave": "ce782f35416497ba294a1ccf591eab854101de81418ebc411b559b33ded65cfe",
+    "reverse.ddsave": "6dea0f8c686f9779f634647b37a04f6aacdfe34f02c5aaf389aaa8f69775165f",
+    "soldier.ddsave": "44cde9d9573818959f88311b26781e10f20069bcebd79e2dfb0d1b7bc6a3a847",
+    "stop.ddsave": "b4abffe9a7ac4499f59485766507ee3b93729b5661f8c9e9ef08133034f8aef7",
+    "tactical.ddsave": "b21f347ac152936d2bf9f28d6d965361364a2e277fc5ffebcff75fb4a23c8760",
+    "thief.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+    "thief2.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+    "warm.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075"
+  },
+  "notes": [
+    "Sorted digests use path TAB lowercase SHA-256 LF. The retained Build09 layers are r0, r3, q3, s1 and j1. The other groups independently overlay this identical baseline. The actual trial driver is an additional file in an isolated package.",
+    "The K1 and K2 route and K2 fresh fight trials use the exact frozen source, with the isolated driver. The route drivers match through the final tactical assertion. K2 adds post-timing reverse photographs. All ten K1 and K2 saves are identical. K1 reverse ankle slip motivated the motion change in K2.",
+    "pilot10 and pilot10b use pre-freeze K1 source without its additional meta in the overlay. The first run timed out because batch mode intentionally pauses activity playback while unfocused. pilot10b and k2focus temporarily bypass only the focus condition after verifying this hold. These are functional diagnostics, excluded from performance measurements.",
+    "The K2 seed 1 fight reached victory, terminal FullReplay and a fresh independent replay. The retained driver then reported a failed opening Backstab assertion because it required a hit. Identical seed 1 attacks missed in J1 and K2. The focus diagnostic reads the two retained saves to verify attack evidence, never to initialize play. It then uses a separate fresh seed 14 opening for the positive test.",
+    "All gameplay starts were fresh. Low priority single-CPU test work was permitted during timed movement. The Windows build started only after the K2fight terminal FullReplay, during the untimed independent replay. This is one trace per configuration."
+  ],
+  "runs": {
+    "j1": {
+      "overlays": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q3": "a2b0c5463159eded71f43384716862ebc4037417265fb8253bae9f1096dcf82d",
+        "s1": "6ac26f8dbf343e42294d7f16b0b39ffd3b7088bf30f1ef18fa27678842f70497",
+        "j1": "6fe4bc1d422a9a82fcac40f0f2019db13cb89353c59a16947e7e743cc8589a62"
+      },
+      "composedCsDigest": "ca595e488025083b26f1d34f7cf91657bc97d14ab0e168a413b71b834338e4ef",
+      "csCount": 927,
+      "composedDigest": "ca595e488025083b26f1d34f7cf91657bc97d14ab0e168a413b71b834338e4ef",
+      "count": 927,
+      "trials": {
+        "j1": {
+          "mode": "Paid",
+          "driver": "PaidProbe.cs.txt",
+          "completed": true,
+          "passes": 30,
+          "issues": [],
+          "hashes": {
+            "cleric-close-1.jpg": "a1fff3f95fd49e321fceb90fa952f5d86009fcd126c3f0e90d68c2d5aa11f9f8",
+            "cleric-close-2.jpg": "d5b50bf0e377e651c97714b69448b5bc09391c74fff186c171e3e983a0dd596f",
+            "cleric-close-3.jpg": "1288eae80b9edacbce12a8fcd7c1937504dac85d62c2e33a25322ad855f6979e",
+            "cleric.ddsave": "4b22a8ad29fa9980ff003cd912988f31f5c0585f9c60752e93fe8a84c58dd657",
+            "cleric.tsv": "3182c9b1a458a9905f461b3e074d2388cb2fd733a21b5d25a22018fc5ace81ad",
+            "editor.log": "91ee8ef9078e35905a0cba73c96009de6b6cf8c789bc6e9e67f108462770eeb1",
+            "PaidProbe.cs.txt": "3daa0f3495e4a50af80907330ed6b1f45869f6eecc30ac58fb4a6cc0ed086c5e",
+            "paladin-close-1.jpg": "b8c2c75c2b94e764657b93cc38053c8870848ef7b65e96ce92bc348ae96d870e",
+            "paladin-close-2.jpg": "807154fa21889f94132ec204aeaeff4af580b9654e853c3cbb6c7884806334be",
+            "paladin-close-3.jpg": "a739f3cdbd5290c4914a83097bac4b560a17af98f85072e79c0cf8d276635462",
+            "paladin.ddsave": "3000c269ee5597b2c878a765bbfe6e9bb4518577971297e32d3e16743f32676e",
+            "paladin.tsv": "7c2d17c1607ae65a237de6c89ad09a9554a63682d47601cad1440184d0280710",
+            "play.txt": "4679aaffd439ec5c5698cda0a920efaf7b8d5da380e53ee0738cd2071ab998b4",
+            "report.json": "45c24758b4273e31d80641bbd05f098aa2c303a08b02b59e8e8008299cf2700f",
+            "reverse.ddsave": "59facc86b852cac4d4480f2381ecac50265ae538e064a3f6328ecfeb1d4786b2",
+            "reverse.tsv": "0bae5ee88ea1382faaf5840735be8cd255c9fa124610e8c34951da95d8430fa0",
+            "soldier-close-1.jpg": "9d25e17aff8a53846d9e6242aa4b639c299c3ff0c394751fa152e9988521605a",
+            "soldier-close-2.jpg": "43f107251f5f9c0d9280b90ea05d6fc20647dc154c30010c6c65261762e83b16",
+            "soldier-close-3.jpg": "93d943f5195673bce562e082497a5f86df7cc906969c2922e5c14295138d4c6e",
+            "soldier.ddsave": "404d8ba7d70a8f7085b0ccb24ac53a9554ec5ed50452efb02578325fa4610dfe",
+            "soldier.tsv": "b4df41b3c99d92df71fcc4187ddc9520a259fe3bae21790a1cd264eedf9e6e71",
+            "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+            "stop.ddsave": "6913f9c02c5ebee5dafb12bfe8bfd5a28291c286f81e19d18c43b02846a1e2ea",
+            "stop.tsv": "30f0bae951f03ccb7d2d779cfb55b524c8d29867023fc7cd8b9471e884d38bc3",
+            "tactical.ddsave": "a488a06562ddbf3fef61cd7658e9777bd247c1975386857e14a375783c125aea",
+            "tactical.tsv": "f488152653d09dcab7d8426f032065b54ad0563af07cb9954908080b2f6d9bed",
+            "thief-close-1.jpg": "275e52653cf51c71f688242f93fe2ca2e0762f041eab2fa822540ee9ec0e27bf",
+            "thief-close-2.jpg": "c878d6e714e2f07f921eb22831946c8acef5868d9ba9c3fe5331f393e2612124",
+            "thief-close-3.jpg": "a0e364fdcd39f57ef5d24ec2b318dcffb8701974decf7badefa70b8e6ba7fde5",
+            "thief-close-arrival.jpg": "6f83d896bdf429bea451171ea163172a3610eab62968080bedf0c52e0070fb81",
+            "thief.ddsave": "2ed2fa64786123728eb959e2c941f3e5808253e445550e1df37e93f5ca82a46a",
+            "thief.tsv": "b177acb9d7d71dde3980ae2616c07fa9fd09b976f8c4570f4faf5733c8c0de44",
+            "thief2.ddsave": "2ed2fa64786123728eb959e2c941f3e5808253e445550e1df37e93f5ca82a46a",
+            "thief2.tsv": "69ee59b597b10e0856abbbfb7268ca4750470260376607c9600cee05b45d945e",
+            "warm.ddsave": "2ed2fa64786123728eb959e2c941f3e5808253e445550e1df37e93f5ca82a46a",
+            "warm.tsv": "eddea38a2af339dd5ce1c87b4052301e996caafe7417c55ca06d10f6100c430f",
+            "runPaid.ps1": "84241df3f18e4ba49c1ff0fd1247337e3496ca4bbe94b34ba74208c52c25850e"
+          }
+        },
+        "j1fight": {
+          "mode": "Fight",
+          "driver": "FightProbe.cs.txt",
+          "completed": true,
+          "passes": 6,
+          "issues": [],
+          "hashes": {
+            "commits.tsv": "0714b496528b1dfa601bd88414c701eaa4ec734360dad5275a6c23775eddefe0",
+            "editor.log": "c49d74cff80e4d9aa8a5ced0c64a88b82a168fa971bc2a3d113f64a280ee8450",
+            "FightProbe.cs.txt": "19761a299c47cead72d8fc35bb7d93950870f0bb8b158e437a6117ed6de9cf2e",
+            "frames.tsv": "f45369a6a4fac0cf65ca3f7e01d663640172ec4a13ac8aad7f280f4eae42cf93",
+            "intervals.tsv": "7b25c4e88e7f642b373ce2d5055a71c0c7e6d19881798c7b75a98e630590900c",
+            "moves.tsv": "3ab45f44621bfa4e03ff820a2f62bb75b78e52d537a5c2ea673ac50bb7c4dacd",
+            "opening.ddsave": "6658b7552015324fc8a84fad4e932e66709d1cafd1ba6e8f4b310a59441f870c",
+            "play.txt": "c6f8a572ae5308d17cb2ededc2b2038f45d19e5b96fcd0e1bb91154738eb95fe",
+            "replay.ddsave": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3",
+            "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+            "summary.json": "a56a80c6cc6b34d52d7aea2b55d1ff254ed963e8f9a6f6543cf0d279217151f3",
+            "terminal.ddsave": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3",
+            "terminal.jpg": "7e50d9ac825e39f8cce5ade5ccbea3cadba742df2e2531982095016ca8edf0be",
+            "timeline.tsv": "3756101d4079cdf60f0c49e12481adadbf63c80a4699d7298e61bc6ad3b163a4",
+            "transitions.tsv": "13ea000406900d8e3290e13f45f580773162c4fe0e40235079cab97585653aad",
+            "runFight.ps1": "bd642701718355eb7fbd91ed635c73e17684b09a91c4d49bbb3d8c6037cceb03"
+          }
+        }
+      }
+    },
+    "pilot10": {
+      "overlays": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q3": "a2b0c5463159eded71f43384716862ebc4037417265fb8253bae9f1096dcf82d",
+        "s1": "6ac26f8dbf343e42294d7f16b0b39ffd3b7088bf30f1ef18fa27678842f70497",
+        "j1": "6fe4bc1d422a9a82fcac40f0f2019db13cb89353c59a16947e7e743cc8589a62",
+        "pilot10": "a1b1183e747f815f2047158c954501b0a862728be63b93029e5500d36994e231"
+      },
+      "composedCsDigest": "cd992d4e388bb94459e4f717aea18a60d7e0c8eb1c7a2fdc931af3acc18894d2",
+      "csCount": 928,
+      "composedDigest": "cd992d4e388bb94459e4f717aea18a60d7e0c8eb1c7a2fdc931af3acc18894d2",
+      "count": 928,
+      "trials": {
+        "pilot10": {
+          "mode": "Arrival",
+          "driver": "ArrivalProbe.cs.txt",
+          "completed": false,
+          "passes": 13,
+          "issues": [
+            "2027-01-01T17:11:59.8392992Z ERROR System.InvalidOperationException: complete ability-Hide timed out"
+          ],
+          "hashes": {
+            "arrival.jpg": "1699a898b4ec14ea9f112f3faf15289dfa267f17edcc7829d72e6086e72e7e9b",
+            "ArrivalProbe.cs.txt": "b91f0c6e350ed4bc3d7e1ebda9f5ddb7ec542d2487d41bcb51682aae5982e0e9",
+            "editor.log": "1d1f9ab7d3a5a2152436ceee2726ce7578bd5cfa8e5a486e71c04ff022576d20",
+            "play.txt": "082bae9819889cbc77f6448210980fa16632e089a8248060582e8e034881f2e8",
+            "poisons.jpg": "93aa741246f79ca4a720b3d5d50bd1a26c3f555654fb61d29e52eafea16e762b",
+            "scenario.tsv": "190e841db26fa87e046b740f7552c6eb859e90af8ef75698b19e4542d116c46e",
+            "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+            "runArrival.ps1": "abffe68bd7a531b45a3a6875e020a5416276e1ebd7d60cbd976673ed81dcfed3"
+          }
+        }
+      }
+    },
+    "pilot10b": {
+      "overlays": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q3": "a2b0c5463159eded71f43384716862ebc4037417265fb8253bae9f1096dcf82d",
+        "s1": "6ac26f8dbf343e42294d7f16b0b39ffd3b7088bf30f1ef18fa27678842f70497",
+        "j1": "6fe4bc1d422a9a82fcac40f0f2019db13cb89353c59a16947e7e743cc8589a62",
+        "pilot10b": "c92cf67024855e19d5ce82f7fcc530d5d8f5089d08126eee5c5d9af9a3a6de88"
+      },
+      "composedCsDigest": "47fc024d9cb37cf974251950dc9ca6bb767c056a1dce36d82ace267065810412",
+      "csCount": 928,
+      "composedDigest": "47fc024d9cb37cf974251950dc9ca6bb767c056a1dce36d82ace267065810412",
+      "count": 928,
+      "trials": {
+        "pilot10b": {
+          "mode": "Arrival",
+          "driver": "ArrivalProbe.cs.txt",
+          "completed": true,
+          "passes": 29,
+          "issues": [],
+          "hashes": {
+            "after-hide.jpg": "1db46a865695f54e0e8807abe1db4e0b0292e2f51e74ad642e59f9e2129f8158",
+            "arrival.jpg": "7c5b5ed225acbac133ae21896c6e051898169199c485a2b87889c6e9fd7f91e0",
+            "ArrivalProbe.cs.txt": "5293177a778e2251cf0aa8b906a06d301d8817eac7ff75fd9842f43e758edee2",
+            "editor.log": "c8aa4903a75e022d3c7562abfbda7aacd4020921aa1b8c5c108bfbdc61c15b78",
+            "moved.jpg": "922e3a86d0fb4e180f608950351c9f9726773498cac619ed953128a1d6c2bb53",
+            "play.txt": "5bd1a43e3c1217c7ffce008452ef45a5ec87dc260549f123426eb67008ae6291",
+            "poisons.jpg": "db6a8da91f25aaf78059c4b9081a4c69ebafac9d724282465c10c981c9bfccac",
+            "scenario.tsv": "f6ae9602f06c02cef1bffadcd45c54b56fc1cee58934f8751245730ab25db804",
+            "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+            "runArrival.ps1": "abffe68bd7a531b45a3a6875e020a5416276e1ebd7d60cbd976673ed81dcfed3"
+          }
+        }
+      }
+    },
+    "k1": {
+      "overlays": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q3": "a2b0c5463159eded71f43384716862ebc4037417265fb8253bae9f1096dcf82d",
+        "s1": "6ac26f8dbf343e42294d7f16b0b39ffd3b7088bf30f1ef18fa27678842f70497",
+        "j1": "6fe4bc1d422a9a82fcac40f0f2019db13cb89353c59a16947e7e743cc8589a62",
+        "k1": "9315ee1ac05358db6fcdf2f67a85bcefd4ad878a3e5bf5295b961fb571b4454c"
+      },
+      "composedCsDigest": "cd992d4e388bb94459e4f717aea18a60d7e0c8eb1c7a2fdc931af3acc18894d2",
+      "csCount": 928,
+      "composedDigest": "e0e564bd721f121a04dbb5d07aa5f69495a832266012f31b716ca0bad28eda62",
+      "count": 929,
+      "trials": {
+        "k1": {
+          "mode": "Approach",
+          "driver": "ApproachProbe.cs.txt",
+          "completed": true,
+          "passes": 30,
+          "issues": [],
+          "hashes": {
+            "ApproachProbe.cs.txt": "8050f0b006521fc2fdc4a182137b15f51b001588382b198571c70e42a5887d7d",
+            "cleric-close-1.jpg": "9dc69d321db416f83db71d13e7312d2b50cf0a2ecd9510ce41631f8acb2cc6e7",
+            "cleric-close-2.jpg": "faa8c45b349227b3b12b190ab310db4c39f537a8b0cb059127f3c1f51fac94ff",
+            "cleric-close-3.jpg": "61bb4077dd50ca8898413155f64f49b31ae86903f117d6414209621fb2d9a5fe",
+            "cleric.ddsave": "3a165f223e830af767722fb6889c916e155703bebe5a3a44f869cca3e3447b55",
+            "cleric.tsv": "fba4773dafe523732509e53e8afe82d2b613f130431d46b226d370aa88e656c0",
+            "editor.log": "9add84f4613cb24e9d5b73f0321de14fcef9a6edf1125da74fee2e8af1558cec",
+            "formation.tsv": "2b76aaf003f80465998ef3afc5a20cfabd55060393f49cec5eb83b68d8ed41ec",
+            "opening.ddsave": "fda358bf4ade92b7cdabf65f5ed9a14c0ffba47f5703de7835ed1f583df1cedb",
+            "paladin-close-1.jpg": "22a8e8573aa6adba5d6b3643e67845f41b527b3606cec8203b5adb7c674606a4",
+            "paladin-close-2.jpg": "ab5a3c8bd2c3309871e031f10f0f0a3b66edfc227f00ba8097c312ad7312700e",
+            "paladin-close-3.jpg": "f56b1920fe1fb0da0ea73719272af9d2044f46508375cb2445dd124262283605",
+            "paladin.ddsave": "ce782f35416497ba294a1ccf591eab854101de81418ebc411b559b33ded65cfe",
+            "paladin.tsv": "c4e81dabbe4ac8097e4dd231fb82530235eb6236d12f02b7a6b5e0efaa7b3b89",
+            "play.txt": "5eefa8f6649fb0b91c3ed7acdcfde46ab39d986c1d048b4548828cfecdd15b90",
+            "report.json": "614659cf0f388e4ff09033b9b0f61baa3b0e7e9e652527a39145b7109808f1f2",
+            "reverse.ddsave": "6dea0f8c686f9779f634647b37a04f6aacdfe34f02c5aaf389aaa8f69775165f",
+            "reverse.tsv": "048e3aefdb784eda0c8d8679bb50d6c09c60f95fc14d3aeb7de30ea76a1f5014",
+            "soldier-close-1.jpg": "8272e016eb4528e91c425b32fad48ed09b76f45eefb77b270ec7d348316f0d02",
+            "soldier-close-2.jpg": "686ce9e15592f16b0487c563f522cbe6d488f8c03d4d4ba2cf1f015ccd522d1e",
+            "soldier-close-3.jpg": "96319d7ed7af19c63c84236d96d35e859c1dd8f289e8ec1bff69361ac37b7b45",
+            "soldier.ddsave": "44cde9d9573818959f88311b26781e10f20069bcebd79e2dfb0d1b7bc6a3a847",
+            "soldier.tsv": "56ed976306155bc2dcb45b63c023789c1a3c835814ff868e164eace6feb0709d",
+            "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+            "stop.ddsave": "b4abffe9a7ac4499f59485766507ee3b93729b5661f8c9e9ef08133034f8aef7",
+            "stop.tsv": "f402ffc4e17d3d314f3da20b6aded71ec581e8127e8f43ee100d66dc7c6169b5",
+            "tactical.ddsave": "b21f347ac152936d2bf9f28d6d965361364a2e277fc5ffebcff75fb4a23c8760",
+            "tactical.tsv": "152057ba3d5229e212c702013a71cfa7879511b9bcf082c2b2976b1be8ef1994",
+            "thief-close-1.jpg": "120b04aa38167f13a0c4616779834c0239b4b5f3a8bfef9c5bac919f3c27aece",
+            "thief-close-2.jpg": "48a461b59ee975d0892660d032c30beeb077bad615ed4964588e700c264beb3a",
+            "thief-close-3.jpg": "7cc471f6233572666d804957ca7d62e022f8a3ea46e432766d5469a2abb6d241",
+            "thief-close-arrival.jpg": "fe07b35e7410a2990230fedd3cabd7e24b4800f241eb131d152d364d6ca89d66",
+            "thief.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+            "thief.tsv": "dbbf052f5d187cc84420e331e0da6b6ff6b118d8a684f59513addff610564fe2",
+            "thief2.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+            "thief2.tsv": "f98af5820906afa1cfdd7f1195b79caacc092b5dc750099939ac3221100f838c",
+            "warm.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+            "warm.tsv": "40823d053a59157928360b994019135fd5335d62a10f6c0109c0b3e74b5d5d68",
+            "runApproach.ps1": "013d551f6bb44831453687f68b031c209b8153407f4dc4b46fc3a47720168020"
+          }
+        }
+      }
+    },
+    "k2": {
+      "overlays": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q3": "a2b0c5463159eded71f43384716862ebc4037417265fb8253bae9f1096dcf82d",
+        "s1": "6ac26f8dbf343e42294d7f16b0b39ffd3b7088bf30f1ef18fa27678842f70497",
+        "j1": "6fe4bc1d422a9a82fcac40f0f2019db13cb89353c59a16947e7e743cc8589a62",
+        "k2": "4f12c80ae338aba18b3376d797ce9de77e1f19a80b1a85945c19551b54b1a8c8"
+      },
+      "composedCsDigest": "29a271ef4aec6eb19d589b603ec7409f7190e99947380af0b7a681f68254ccac",
+      "csCount": 928,
+      "composedDigest": "a43150972eb14dafb1fe40f6c0c1135417be4f131bb19f1e60d5e37050291226",
+      "count": 929,
+      "trials": {
+        "k2": {
+          "mode": "Approach",
+          "driver": "ApproachProbe.cs.txt",
+          "completed": true,
+          "passes": 30,
+          "issues": [],
+          "hashes": {
+            "ApproachProbe.cs.txt": "accc27f70235894634be870c5e395e4c496a0259b7aec5b48fee75a4352213d8",
+            "cleric-close-1.jpg": "a811d063ef7b2a6015257d0a09bf3f8f4f211f949516d98a779e3e09a7652fda",
+            "cleric-close-2.jpg": "1147f0acaf114faa611a930236e7f714ac7699d1e4e1c4b5cd949db3735fa59e",
+            "cleric-close-3.jpg": "86599390dbfe70d30a7cf9e02562af3187ae6289586b95f85dd7306f7ac7ace4",
+            "cleric.ddsave": "3a165f223e830af767722fb6889c916e155703bebe5a3a44f869cca3e3447b55",
+            "cleric.tsv": "cb870fa0fffa1f62c129029ed4e3a05c036abc46596de57ce691f1ddd5f58943",
+            "editor.log": "1dedbad79089f3d31bb0d791080c810910ec9a6ad2ec4745dce70648bebd7453",
+            "formation.tsv": "2b76aaf003f80465998ef3afc5a20cfabd55060393f49cec5eb83b68d8ed41ec",
+            "opening.ddsave": "fda358bf4ade92b7cdabf65f5ed9a14c0ffba47f5703de7835ed1f583df1cedb",
+            "paladin-close-1.jpg": "11144027c97e0fb3dbf6640eea71ec80177ed04f92790cf2715236675b70469c",
+            "paladin-close-2.jpg": "ab20f17e1a6a0b1b77d8cb1a4006342907d16285f8b7c4146025c84464efb010",
+            "paladin-close-3.jpg": "d6aa701d7cef7548de692c6b27dcd903064ccd7396739c73b3558517e4884a0b",
+            "paladin.ddsave": "ce782f35416497ba294a1ccf591eab854101de81418ebc411b559b33ded65cfe",
+            "paladin.tsv": "726dc078aff7e483fa7efbb4e6657cb9d9df9ac5d4a4891722caeede8968c0fd",
+            "play.txt": "0cf939b431fd961d6a55c921f086d468c626ced95ab6df2f9d9892180e5d915a",
+            "report.json": "d04f88ac599a88b0efc0a366de51cfd177629e080e9a504d484ef701b860fabe",
+            "reverse.ddsave": "6dea0f8c686f9779f634647b37a04f6aacdfe34f02c5aaf389aaa8f69775165f",
+            "reverse.tsv": "51607bd568d517d9f2b6ebbb310aab86c4bba2db2a4ffc1ef463b0dd1b10aef2",
+            "soldier-close-1.jpg": "968c002a377b759b1efaa0ff735dab6e0a5aaca80159020a49a37d5dcbe1ade2",
+            "soldier-close-2.jpg": "b81015388bfca8930bd62d926ca611041ca3dc995b8df81bf194733e07b3c549",
+            "soldier-close-3.jpg": "80f0476c08b36fe5c55ce06c2ea71dbc40e769557cd623be51f24e2e77552a7e",
+            "soldier.ddsave": "44cde9d9573818959f88311b26781e10f20069bcebd79e2dfb0d1b7bc6a3a847",
+            "soldier.tsv": "3573eb7d2cee6430b50c6b8aea85d37dc777d29cb4c5a64cf24ef7af7f2ea223",
+            "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+            "stop.ddsave": "b4abffe9a7ac4499f59485766507ee3b93729b5661f8c9e9ef08133034f8aef7",
+            "stop.tsv": "f918cea559d4a8c124a24d29ee2015798ee1b54b556c967c87656d4c7efa2d41",
+            "tactical.ddsave": "b21f347ac152936d2bf9f28d6d965361364a2e277fc5ffebcff75fb4a23c8760",
+            "tactical.tsv": "d5f1acbb798e484d1d373632eb2635efd8196f77c40ef815dc8d8ff31409e3a0",
+            "thief-close-1.jpg": "811e38aac1472fe62355c9848a16f84c75cf58fdec27b3065e307fe25200f82d",
+            "thief-close-2.jpg": "a384661925faa629c4ec532dfc42ad5b7a1cfff109eb8960021acaa072f30029",
+            "thief-close-3.jpg": "11e174fc28cfdb64dda32faa02d5f11d9508264ae04dbbc0e5a77269d4baff5f",
+            "thief-close-arrival.jpg": "d94b73b1045d4696e969d0caecb754172a911a43d63227bee3209ac17a55e42c",
+            "thief-reverse-1.jpg": "3f2867c2ca016ff9dbbc01680bc44f2bd2e8ef4c86e52f4d7cd8893e7a8b1a2f",
+            "thief-reverse-2.jpg": "62ddf0873630a692d4ced0ced90aeb5f7d268aa17345325c17d432a886c6bea3",
+            "thief-reverse-3.jpg": "98f4dbe7ea71e5846203e439560a0ca1c35e8c9e7f530cf82671bf9105163265",
+            "thief-reverse-4.jpg": "7f331b996eec00a6cef13d1e63d643e2cc256df70be6cd4dd8a626d7e4673aa2",
+            "thief.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+            "thief.tsv": "35963735af8e2fd1d54821436b7a4ec0b8d390303975f21b3493c540d2b23b8b",
+            "thief2.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+            "thief2.tsv": "5d3fdfd64da09e3bcd7fd0a6c2fd7eac2f50a97ab1f15af7f9b6bec4dc07bf99",
+            "warm.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+            "warm.tsv": "1cc4c0782e94ad681da12c9fa06c81e0fa411fff571f0a5ccbdca4ab03b787e7",
+            "runApproach.ps1": "013d551f6bb44831453687f68b031c209b8153407f4dc4b46fc3a47720168020"
+          }
+        },
+        "k2fight": {
+          "mode": "Assault",
+          "driver": "AssaultProbe.cs.txt",
+          "completed": false,
+          "passes": 6,
+          "issues": [
+            "2027-01-01T17:30:36.9070738Z FAIL Opening Backstab with Bloodleech attempt",
+            "2027-01-01T17:31:44.5397563Z ERROR System.InvalidOperationException: One or more probe assertions failed: 1"
+          ],
+          "hashes": {
+            "AssaultProbe.cs.txt": "1b149a9e3f3b112d6aedfbf51fca615f9ce62ca54b20eb2c0e501b4fbacb23d6",
+            "commits.tsv": "5bcd44e4f38dc032377b0f2960810077cbe6d6a58426788a6fb4b918d86238c2",
+            "editor.log": "75bba92ec775d81e886eb6b64fc8d06658858c3d70908a54a614d008d57909ee",
+            "formation.tsv": "2b76aaf003f80465998ef3afc5a20cfabd55060393f49cec5eb83b68d8ed41ec",
+            "frames.tsv": "b1fdeff9473e8f952a2353c7129def10a204943774e83809a7ab25d5116f6130",
+            "intervals.tsv": "82eaa798bd7cf7049bdc03c849752286bf2b9427aba7c041728f202228a6312c",
+            "moves.tsv": "cb1b5970a295bf4c05d055e693a9d9fac448403892f46483787c4b1376a06bf5",
+            "opening.ddsave": "fda358bf4ade92b7cdabf65f5ed9a14c0ffba47f5703de7835ed1f583df1cedb",
+            "play.txt": "b8d3943a59110f05508da08d6d099764ad868c740f94208a372fea39aa675f0d",
+            "replay.ddsave": "2560e5763f6af994246e77d792bad7a6c22fa253f01bf9d3d9646ce759c34896",
+            "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+            "summary.json": "2d9932227405b338db26da9a0d42f9f12d63c39640b7dde6432148a3149ed4f2",
+            "terminal.ddsave": "2560e5763f6af994246e77d792bad7a6c22fa253f01bf9d3d9646ce759c34896",
+            "terminal.jpg": "62f5397df929c8a8fb8d7f06f2dabb347f468cbe05b81c4f4c503cd16066934d",
+            "timeline.tsv": "c1acba6e6d6b7e63a982105005f2075d75ff549795c5e584ca3f8b052c869338",
+            "transitions.tsv": "b94b3045bde8e9f0eab3a5c8e63bdde66bd24b330b1f9bf51687547650d26fce",
+            "runAssault.ps1": "8b19d43add72429f7d31ce4230eaac2849d4763260cf91f816887e09c1538ac7"
+          }
+        }
+      }
+    },
+    "k2focus": {
+      "overlays": {
+        "r0": "4a370f25461ef82b1177ee062ba8b994fe1427a0ec8790816c6e2da1e2bc4395",
+        "r3": "5e1e74dd35c942565d7bbfa11cf0972c5982a63cd167ff154a22130db1bfc9bd",
+        "q3": "a2b0c5463159eded71f43384716862ebc4037417265fb8253bae9f1096dcf82d",
+        "s1": "6ac26f8dbf343e42294d7f16b0b39ffd3b7088bf30f1ef18fa27678842f70497",
+        "j1": "6fe4bc1d422a9a82fcac40f0f2019db13cb89353c59a16947e7e743cc8589a62",
+        "k2focus": "9022745e60386f32d7f0c87c19ccff5ce2fe34cbb2becc5073c4a18cee6d8f68"
+      },
+      "composedCsDigest": "4ba3711a3d4e299d4c0fa3d3729d94bb2bc3187f5d4124d642ceb12811c6dd67",
+      "csCount": 928,
+      "composedDigest": "80d078304c1cda8971af44280b429d4674d7ffed3a48b5e8dec20f66579e2650",
+      "count": 929,
+      "trials": {
+        "k2focus": {
+          "mode": "Shadow",
+          "driver": "ShadowProbe.cs.txt",
+          "completed": true,
+          "passes": 37,
+          "issues": [],
+          "hashes": {
+            "after-hide.jpg": "4afac0697186e3c979dd4047412bce3a8af5cc2b33916acfcc7d8c9ca49339d4",
+            "arrival.jpg": "87b4b3cfe1974c1ecb15f4fc60f506ebd604965776841d0688422eac30c86326",
+            "editor.log": "2d17e3ed7f8bab3695adcd2ded9549efda17baf3e126e4b52a27f5a058e2d9fa",
+            "focus.patch.txt": "b018eea98148236d4cf295f70ff94ea07de2e90be5dfdd964e806bdbecf5792a",
+            "formation.tsv": "2b76aaf003f80465998ef3afc5a20cfabd55060393f49cec5eb83b68d8ed41ec",
+            "moved.jpg": "8f777283613c5e13af64a2aa68b2101a3928b9be53af5eaf36a52cdf5244fbfe",
+            "play.txt": "9c19819ab067c088250a3475a8111368371106dcc305f6c78624e931ec587ec4",
+            "poisons.jpg": "024d7be08fdc580887d2c9935a990863b5b2631b3e7bfd341fc07dfd05383a7f",
+            "scenario.tsv": "f6ae9602f06c02cef1bffadcd45c54b56fc1cee58934f8751245730ab25db804",
+            "seed14-strike.ddsave": "7f10ee1c2e5a130c2396c7ed27b8bf3e54f18a08d5d27c2fea4c2c1ad5c0c3cf",
+            "seed14-strike.jpg": "f027133129c7ed839d4ec68642fa1397e07dfb57c2313c2e0ad9053032ed341b",
+            "ShadowProbe.cs.txt": "91de3722ef7d44092cb1abd4056b9304360af163cfc408042d9eb737a71f0cba",
+            "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+            "runShadow.ps1": "09ece4732c2af4e2a4954cfb3f09f4d442fd9aca9c38dccd8e892d32b0cd1320"
+          }
+        }
+      }
+    }
+  }
+}
