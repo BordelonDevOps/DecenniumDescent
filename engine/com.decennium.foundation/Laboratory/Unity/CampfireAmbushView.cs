@@ -1204,7 +1204,11 @@ namespace Decennium.Foundation.Laboratory
                 &&before.WorldTraversals.Length==1&&before.WorldTraversals[0].ActorId==selection
                 &&before.WorldTraversals[0].StartedRevision==before.Revision
                 &&before.WorldTraversals[0].Status==WorldTraversalStatus.Moving;
-            bool tacticalStep=route&&command.Kind==CommandKind.TacticalStep&&command.Actor==selection
+            // Automatic ordinary steps wait for the very same committed
+            // receipt as manual steps. Preparing the next ability choices
+            // need not keep the mover at the old cell after payment.
+            bool automaticStep=source==CommandSource.Party&&partyAuto;
+            bool tacticalStep=(route||automaticStep)&&command.Kind==CommandKind.TacticalStep&&command.Actor==selection
                 &&command.ExpectedRevision==before.Revision&&CampfireScoutedProfile.IsSelected(before)
                 &&before.InventoryCombat&&before.Encounter?.CurrentActor==selection
                 &&!CampfireSourceSession.HasPendingResponse(before);
@@ -1336,7 +1340,7 @@ namespace Decennium.Foundation.Laboratory
             if(firstClock||tacticalStep)pendingStep=actor=>{
                 if(pendingStep==null||pendingCommand!=job||session!=owner||!ContinueIntent()||!isActiveAndEnabled
                     ||panel==null||presentation?.Revision!=before.Revision||partyStartQueued
-                    ||partyAuto||actor!=selection||selected!=actor)return null;
+                    ||partyAuto!=automaticStep||actor!=selection||selected!=actor)return null;
                 var committed=System.Threading.Interlocked.Exchange(ref paidStep,null);
                 if(committed==null)return null;
                 pendingStep=null;

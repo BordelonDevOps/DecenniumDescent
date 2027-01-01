@@ -307,6 +307,21 @@ namespace Decennium.Foundation.Laboratory
                 if(life.Dead||life.Hp==0)return CampfireSourceScenario.Party.Contains(actor)?.48f:.065f;
                 return .14f;
             }
+            // A Shield declaration and a decline are decisions, not the
+            // strike. Only shorten automatic waits while the original
+            // attacker still owns the pending strike. Its eventual impact,
+            // Cast Shield, and every manual response keep their full beat.
+            if(partyAuto){
+                var ward=presentation.SourceWard;
+                if(ward!=null&&ward.PendingRevision>0&&ward.PendingAttacker==actor){
+                    if(ward.ShieldPending&&command.Kind==CommandKind.AttackCreatureFeature
+                        &&command.Actor==actor&&ward.PendingRevision==presentation.Revision)return .24f;
+                    if(!ward.ShieldPending&&command.Kind==CommandKind.DeclineShield)return .16f;
+                }
+                // These selections update the HUD without an attack clip.
+                if(command.Kind==CommandKind.SelectMercyBeneficiaries
+                    ||command.Kind==CommandKind.DesignateOverwatch)return .32f;
+            }
             if(command.Kind==CommandKind.SelectCombatStance)return .11f;
             if(command.Kind==CommandKind.BeginWorldStep||command.Kind==CommandKind.TacticalStep)return .23f;
             return .84f;

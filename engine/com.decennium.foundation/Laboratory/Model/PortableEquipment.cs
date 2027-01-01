@@ -144,11 +144,19 @@ namespace Decennium.Foundation.Laboratory
         }
         internal static bool IsCarriedBy(Snapshot s, string actor, PortableEquipmentRecord item)
         {
+            // Most items are roots or direct children. Only a second parent
+            // can repeat an ID. Keep the same Single checks and visit order.
             var current = item;
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            while (current.ParentId != "") {
-                if (!seen.Add(current.ParentId)) return false;
-                current = s.PortableEquipment.Single(x => x.Id == current.ParentId);
+            if (current.ParentId != "") {
+                var first = current.ParentId;
+                current = s.PortableEquipment.Single(x => x.Id == first);
+                if (current.ParentId != "") {
+                    var seen = new HashSet<string>(StringComparer.Ordinal) { first };
+                    do {
+                        if (!seen.Add(current.ParentId)) return false;
+                        current = s.PortableEquipment.Single(x => x.Id == current.ParentId);
+                    } while (current.ParentId != "");
+                }
             }
             return current.CustodianId == actor && current.Placement != PortablePlacement.Ground;
         }

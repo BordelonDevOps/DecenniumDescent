@@ -355,9 +355,14 @@ namespace Decennium.Foundation.Laboratory
             var maximum=new RuleQuantity(TestOnlyClubAttackPolicy.WalkingSpeed(presentation,selected)).Scale(interval.DashPaid?2:1);
             var stance=TestOnlyClubAttackPolicy.ActiveStance(presentation,selected);
             string label=stance==null?"Movement":stance.Kind.ToString();
-            string budget=label+" limit: "+HudFeet(maximum)+" ft; already spent: "+HudFeet(interval.MovementSpent)+" ft.";
-            return maximum<=interval.MovementSpent?"No movement remaining — "+budget
-                :HudFeet(maximum-interval.MovementSpent)+" ft remaining — "+budget;
+            return FormatMovementBudget(label,maximum,interval.MovementSpent);
+        }
+
+        private static string FormatMovementBudget(string label,RuleQuantity maximum,RuleQuantity spent)
+        {
+            string budget=label+" limit: "+HudFeet(maximum)+" ft; already spent: "+HudFeet(spent)+" ft.";
+            return maximum<=spent?"No movement remaining — "+budget
+                :HudFeet(maximum-spent)+" ft remaining — "+budget;
         }
 
         private void RefreshMovementReadout()
@@ -369,7 +374,10 @@ namespace Decennium.Foundation.Laboratory
             var remaining=maximum>interval.MovementSpent?maximum-interval.MovementSpent:default;
             var stance=TestOnlyClubAttackPolicy.ActiveStance(presentation,selected);
             movementReadout.text=HudFeet(remaining)+" ft"+(stance==null?"":" · "+stance.Kind);
-            movementReadout.tooltip=MovementBudgetHint()+"\nEarlier movement in this interval still counts.";
+            // The label and tooltip describe the very same interval.
+            // Avoid a second equipment and condition projection per refresh.
+            movementReadout.tooltip=FormatMovementBudget(stance==null?"Movement":stance.Kind.ToString(),
+                maximum,interval.MovementSpent)+"\nEarlier movement in this interval still counts.";
             movementReadout.EnableInClassList("movement-empty",remaining==default(RuleQuantity));
         }
     }

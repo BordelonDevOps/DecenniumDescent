@@ -30,6 +30,13 @@ namespace Decennium.Foundation.Laboratory
         private IReadOnlyList<Vector2Int> plannedView;
         public IReadOnlyList<Vector2Int> PlannedCells=>plannedView??(plannedView=planned.AsReadOnly());
         public long SubmittedSteps { get; private set; }
+        private long firstRequest=-1;
+        private Snapshot firstClock;
+
+        // An accepted ground click can shift the weight in place while
+        // BeginWorldStep runs. It is never a destination or a paid step.
+        internal bool StartingApproach(long revision)=>Active&&!stopAfterCommit&&ordinary
+            &&target==null&&firstRequest==revision&&planned.Count>0;
 
         public void Configure(CampfireAmbushView source,Func<string,bool> isVisuallySettled)
         {
@@ -55,7 +62,7 @@ namespace Decennium.Foundation.Laboratory
         }
         public void Cancel(string reason="")
         {
-            Active=false;stopAfterCommit=false;actor=null;turnId=null;target=null;waitingMove=null;planned.Clear();
+            Active=false;firstRequest=-1;firstClock=null;stopAfterCommit=false;actor=null;turnId=null;target=null;waitingMove=null;planned.Clear();
             if(!string.IsNullOrEmpty(reason)){view?.StopTargetedApproach();Hint(reason);}
         }
         private void Hint(string message)
@@ -265,7 +272,27 @@ namespace Decennium.Foundation.Laboratory
             }
             return false;
         }
-        private void Update()=>Pump(null);
+        private void Update()
+        {
+            firstClock=null;
+            Pump(null);
+        }
+
+        // The HUD can finish publishing after this route's Update. Give
+        // only a newly started ground traversal one chance to advance
+        // before rendering. Cancellation and queued Auto Party have now
+        // run. Never retain a command or submit inside a commit callback.
+        private void LateUpdate()
+        {
+            var started=firstClock;
+            firstClock=null;
+            if(started==null||view==null||view.Snapshot!=started||view.InputBusy||view.AutoPartyEnabled
+                ||!StartingApproach(started.Revision-1)||started.Encounter!=null||started.WorldTraversals.Length!=1)return;
+            var edge=started.WorldTraversals[0];
+            if(edge.ActorId!=actor||edge.StartedRevision!=started.Revision||edge.Status!=WorldTraversalStatus.Moving
+                ||edge.ToX!=planned[0].x||edge.ToY!=planned[0].y)return;
+            Pump(null);
+        }
         private void Pump(Snapshot initialPlan)
         {
             if(!Active||view==null||view.CombatLogOwnsInput||view.ConsumeCancelInput()||view.InputBusy)return;
@@ -311,6 +338,8 @@ namespace Decennium.Foundation.Laboratory
             if(command==null){Cancel("Movement stopped: that step is no longer available.");return;}
             long revision=s.Revision;
             // No recursive submission from a commit event and no command retained between frames.
+            if(ordinary&&s==initialPlan&&command.Kind==CommandKind.BeginWorldStep)
+                firstRequest=revision;
             view.ExecuteRouteStep(command,()=>FinishStep(revision));
         }
 
@@ -321,6 +350,7 @@ namespace Decennium.Foundation.Laboratory
             if(after.Revision!=revision+1){Cancel("Movement stopped: the native step did not commit.");return;}
             if(ordinary){
                 if(!after.WorldTraversals.Any(x=>x.ActorId==actor)&&after.Encounter==null){Cancel("Movement stopped: no native traversal was produced.");return;}
+                if(StartingApproach(revision)&&CampfireScoutedProfile.Staging(after))firstClock=after;
                 SubmittedSteps++;earliestStep=Time.unscaledTime+(CampfireScoutedProfile.IsSelected(after)?0:.045f);return;
             }
             var submitted=after.TacticalMoves.SingleOrDefault(x=>x.ActorId==actor&&x.Revision==after.Revision&&x.Kind==TacticalMoveKind.Ordinary);

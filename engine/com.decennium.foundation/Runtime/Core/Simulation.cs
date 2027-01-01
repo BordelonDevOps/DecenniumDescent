@@ -863,46 +863,55 @@ namespace Decennium.Foundation
         { if(overwatchRider != OverwatchRider.None && !Enum.IsDefined(typeof(OverwatchRider),overwatchRider))throw new ArgumentException("Invalid Overwatch rider selection.");
             Id = id; Actor = actor; ExpectedRevision = revision; Kind = kind; Target = target; X = x; Y = y; Inventory = inventory; Combat = combat; Advancement=advancement; Ranged=ranged; OverwatchRider=overwatchRider; SuppressionFire=suppressionFire;DefensiveFormation=defensiveFormation; ExpeditionAssignment=expeditionAssignment;HarvestSelection=harvestSelection;MiningSelection=miningSelection;ProspectingExposure=prospectingExposure;RouteMappingWork=routeMappingWork; IntimidatingPresence=intimidatingPresence; HealingRite=healingRite;
             SpellCast = spellCast; Guidance = guidance; SanctuaryResponse = sanctuaryResponse; DivineInvocation = divineInvocation; consecrateRequest = consecrate; MercySelection = mercySelection; LayOnHands = layOnHands; MercifulSmite = mercifulSmite; SmiteHealing = smiteHealing; PoisonApply = poisonApply; CampfireOpening = campfireOpening; CampfireInitiativeTie = campfireInitiativeTie; }
-        internal string Fingerprint => ((int)Kind).ToString(System.Globalization.CultureInfo.InvariantCulture)
-            + "|" + Actor + "|" + Target + "|" + ExpectedRevision.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            + "|" + X.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            + "|" + Y.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            + (Inventory == null ? "" : "|inventory-v1|" + Inventory.Fingerprint)
-            + (Combat == null ? "" : "|" + Combat.FingerprintVersion + "|" + Combat.Fingerprint)
-            + (Advancement == null ? "" : Advancement.UsesClericSettlementReceipt
-                ? "|character-level-v4|" + string.Join(",",Advancement.FeatureIds) + "|" + Advancement.InvocationPath + "|" + Advancement.EarnedSpell
-                : Advancement.UsesLegacyPairReceipt
-                ? "|character-level-v1|" + Advancement.FeatureOne + "|" + Advancement.FeatureTwo
-                : Advancement.AsiAbilityIncreases.Count != 0 || Advancement.FeatId != ""
-                    ? "|character-level-v3|" + string.Join(",",Advancement.FeatureIds) + "|"
-                        + string.Join(",",Advancement.AsiAbilityIncreases.Select(x=>((int)x).ToString(System.Globalization.CultureInfo.InvariantCulture)))
-                        + "|" + Advancement.FeatId
-                    : "|character-level-v2|" + string.Join(",",Advancement.FeatureIds))
-            + (Ranged == null ? "" : "|ranged-v1|" + Ranged.Fingerprint)
-            + (OverwatchRider == OverwatchRider.None ? "" : "|overwatch-rider-v1|" + ((int)OverwatchRider).ToString(System.Globalization.CultureInfo.InvariantCulture))
-            + (SuppressionFire == null ? "" : "|suppression-fire-v1|" + SuppressionFire.Fingerprint)
-            + (DefensiveFormation == null ? "" : "|defensive-formation-v1|" + DefensiveFormation.Fingerprint)
-            + (ExpeditionAssignment == null ? "" : ExpeditionAssignment.MiningSelection == null
-                ? "|expedition-assignment-v1|" + ExpeditionAssignment.Fingerprint
-                : "|expedition-mining-assignment-v1|" + ExpeditionAssignment.Fingerprint + "|" + ExpeditionAssignment.MiningSelection.Fingerprint)
-            + (HarvestSelection == null ? "" : "|harvest-selection-v1|" + HarvestSelection.Fingerprint)
-            + (MiningSelection == null ? "" : "|" + MiningSelection.FingerprintVersion + "|" + MiningSelection.Fingerprint)
-            + (ProspectingExposure == null ? "" : "|prospecting-exposure-v1|" + ProspectingExposure.Fingerprint)
-            + (RouteMappingWork == null ? "" : "|route-map-team-v1|" + RouteMappingWork.Fingerprint)
-            + (IntimidatingPresence == null ? "" : "|intimidating-presence-v1|" + IntimidatingPresence.Fingerprint)
-            + (consecrateRequest == null ? "" : "|consecrate-v1|" + consecrateRequest.Fingerprint)
-            + (DivineInvocation == null ? "" : "|divine-invocation-v1|" + DivineInvocation.Fingerprint)
-            + (HealingRite == null ? "" : "|healing-rite-v1|" + ((int)HealingRite.CurePreference).ToString(System.Globalization.CultureInfo.InvariantCulture))
-            + (SpellCast == null ? "" : "|spell-cast-v1|" + SpellCast.Fingerprint)
-            + (SanctuaryResponse == null ? "" : "|sanctuary-response-v1|" + SanctuaryResponse.Fingerprint)
-            + (MercySelection == null ? "" : "|mercy-selection-v1|" + string.Join(",",MercySelection.BeneficiaryIds))
-            + (LayOnHands == null ? "" : "|lay-on-hands-v1|" + LayOnHands.Fingerprint)
-            + (MercifulSmite == null ? "" : "|merciful-smite-v1|" + MercifulSmite.Fingerprint)
-            + (SmiteHealing == null ? "" : "|smite-healing-v1|" + SmiteHealing.Fingerprint)
-            + (PoisonApply == null ? "" : "|poison-apply-v1|" + PoisonApply.Fingerprint)
-            + (CampfireOpening == null ? "" : "|campfire-opening-v1|" + CampfireOpening.Fingerprint)
-            + (CampfireInitiativeTie == null ? "" : "|campfire-tie-v1|" + string.Join(",",CampfireInitiativeTie.ActorOrder))
-            + (Guidance == null ? "" : "|guidance-v1|" + Guidance.EffectId);
+        internal string Fingerprint
+        {
+            get
+            {
+                // Append the same payloads in wire order. Empty optional fields
+                // need no slots in a large string.Concat argument array.
+                string value = ((int)Kind).ToString(System.Globalization.CultureInfo.InvariantCulture)
+                + "|" + Actor + "|" + Target + "|" + ExpectedRevision.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                + "|" + X.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                + "|" + Y.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (Inventory != null) value += "|inventory-v1|" + Inventory.Fingerprint;
+                if (Combat != null) value += "|" + Combat.FingerprintVersion + "|" + Combat.Fingerprint;
+                if (Advancement != null) value += Advancement.UsesClericSettlementReceipt
+                    ? "|character-level-v4|" + string.Join(",",Advancement.FeatureIds) + "|" + Advancement.InvocationPath + "|" + Advancement.EarnedSpell
+                    : Advancement.UsesLegacyPairReceipt
+                    ? "|character-level-v1|" + Advancement.FeatureOne + "|" + Advancement.FeatureTwo
+                    : Advancement.AsiAbilityIncreases.Count != 0 || Advancement.FeatId != ""
+                        ? "|character-level-v3|" + string.Join(",",Advancement.FeatureIds) + "|"
+                            + string.Join(",",Advancement.AsiAbilityIncreases.Select(x=>((int)x).ToString(System.Globalization.CultureInfo.InvariantCulture)))
+                            + "|" + Advancement.FeatId
+                        : "|character-level-v2|" + string.Join(",",Advancement.FeatureIds);
+                if (Ranged != null) value += "|ranged-v1|" + Ranged.Fingerprint;
+                if (OverwatchRider != OverwatchRider.None) value += "|overwatch-rider-v1|" + ((int)OverwatchRider).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (SuppressionFire != null) value += "|suppression-fire-v1|" + SuppressionFire.Fingerprint;
+                if (DefensiveFormation != null) value += "|defensive-formation-v1|" + DefensiveFormation.Fingerprint;
+                if (ExpeditionAssignment != null) value += ExpeditionAssignment.MiningSelection == null
+                    ? "|expedition-assignment-v1|" + ExpeditionAssignment.Fingerprint
+                    : "|expedition-mining-assignment-v1|" + ExpeditionAssignment.Fingerprint + "|" + ExpeditionAssignment.MiningSelection.Fingerprint;
+                if (HarvestSelection != null) value += "|harvest-selection-v1|" + HarvestSelection.Fingerprint;
+                if (MiningSelection != null) value += "|" + MiningSelection.FingerprintVersion + "|" + MiningSelection.Fingerprint;
+                if (ProspectingExposure != null) value += "|prospecting-exposure-v1|" + ProspectingExposure.Fingerprint;
+                if (RouteMappingWork != null) value += "|route-map-team-v1|" + RouteMappingWork.Fingerprint;
+                if (IntimidatingPresence != null) value += "|intimidating-presence-v1|" + IntimidatingPresence.Fingerprint;
+                if (consecrateRequest != null) value += "|consecrate-v1|" + consecrateRequest.Fingerprint;
+                if (DivineInvocation != null) value += "|divine-invocation-v1|" + DivineInvocation.Fingerprint;
+                if (HealingRite != null) value += "|healing-rite-v1|" + ((int)HealingRite.CurePreference).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (SpellCast != null) value += "|spell-cast-v1|" + SpellCast.Fingerprint;
+                if (SanctuaryResponse != null) value += "|sanctuary-response-v1|" + SanctuaryResponse.Fingerprint;
+                if (MercySelection != null) value += "|mercy-selection-v1|" + string.Join(",",MercySelection.BeneficiaryIds);
+                if (LayOnHands != null) value += "|lay-on-hands-v1|" + LayOnHands.Fingerprint;
+                if (MercifulSmite != null) value += "|merciful-smite-v1|" + MercifulSmite.Fingerprint;
+                if (SmiteHealing != null) value += "|smite-healing-v1|" + SmiteHealing.Fingerprint;
+                if (PoisonApply != null) value += "|poison-apply-v1|" + PoisonApply.Fingerprint;
+                if (CampfireOpening != null) value += "|campfire-opening-v1|" + CampfireOpening.Fingerprint;
+                if (CampfireInitiativeTie != null) value += "|campfire-tie-v1|" + string.Join(",",CampfireInitiativeTie.ActorOrder);
+                if (Guidance != null) value += "|guidance-v1|" + Guidance.EffectId;
+                return value;
+            }
+        }
         // Structural history consistency only; receipts are not authentication credentials.
         public bool MatchesReceipt(CommandReceipt receipt) => receipt != null && ExpectedRevision >= 0
             && ExpectedRevision < long.MaxValue && receipt.Revision == ExpectedRevision + 1

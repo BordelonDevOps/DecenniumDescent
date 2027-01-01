@@ -232,6 +232,10 @@ namespace Decennium.Foundation.Laboratory
 
         internal static bool DirectSightAt(Snapshot s, string observerId, string targetId,
             ObservationPoint observerPosition, ObservationPoint targetPosition)
+            => DirectSightEligible(s, observerId, targetId)
+                && ObservationGeometry.GeometricSight(s, observerId, observerPosition, targetPosition);
+
+        private static bool DirectSightEligible(Snapshot s, string observerId, string targetId)
         {
             if(CampfireScoutedProfile.Staging(s)&&DefenderObservingParty(observerId,targetId))return false;
             if(CampfireApproachProfile.IsSelected(s)&&(!CampfireApproachProfile.IsLocal(s,observerId)||!CampfireApproachProfile.IsLocal(s,targetId)))return false;
@@ -239,8 +243,7 @@ namespace Decennium.Foundation.Laboratory
                 || !s.Actors.Any(x => x.Id == targetId) || !ActorLifeRules.CanAct(s, observerId)) return false;
             var observer = TestOnlyClubAttackPolicy.ConditionsFor(s, observerId).View();
             var target = TestOnlyClubAttackPolicy.ConditionsFor(s, targetId).View();
-            return !observer.Unaware && !observer.BlocksSight && !target.Has(ConditionKind.Invisible)
-                && ObservationGeometry.GeometricSight(s, observerId, observerPosition, targetPosition);
+            return !observer.Unaware && !observer.BlocksSight && !target.Has(ConditionKind.Invisible);
         }
 
         /// <summary>Checks sight with only the target's Invisible component lifted. Used to avoid
@@ -311,13 +314,20 @@ namespace Decennium.Foundation.Laboratory
             string target = moverIsTarget ? mover : other;
             if(CampfireScoutedProfile.Staging(s)&&DefenderObservingParty(observer,target))return;
             long range = s.ObservationProfiles.Single(x => x.ActorId == observer).SightRangeFeet;
+            // For one ordered pair, only the sampled positions change. Resolve the
+            // actor and condition predicates at the first sample, before any writes.
+            bool fixedPair = algorithmVersion == ObservationAlgorithmVersion.ExactPathIntervalsV2
+                && CampfireCompletionProfile.IsSelected(s);
+            bool? eligible = null;
             bool VisibleAt(RuleQuantity parameter)
             {
                 var movingPoint = ObservationGeometry.AtEdge(segment.Edge.FromX, segment.Edge.FromY,
                     segment.Edge.ToX, segment.Edge.ToY, parameter);
                 var observerPoint = moverIsTarget ? fixedPoint : movingPoint;
                 var targetPoint = moverIsTarget ? movingPoint : fixedPoint;
-                return DirectSightAt(s, observer, target, observerPoint, targetPoint);
+                if (!fixedPair) return DirectSightAt(s, observer, target, observerPoint, targetPoint);
+                if (!eligible.HasValue) eligible = DirectSightEligible(s, observer, target);
+                return eligible.Value && ObservationGeometry.GeometricSight(s, observer, observerPoint, targetPoint);
             }
 
             RuleQuantity lastParameter = default;

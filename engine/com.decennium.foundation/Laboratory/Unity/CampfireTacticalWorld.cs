@@ -468,17 +468,38 @@ namespace Decennium.Foundation.Laboratory
             BindCunningStride(body,s,reset);
             body.Striding=smooth&&body.CunningPoints==null;
             if(!body.Striding){body.Speed=body.Turn=body.PivotAngle=body.Pivot=0;body.Bends.Clear();}
-            else if(!carry&&length>.001f)PreparePivot(body,step);
+            else if(!carry&&length>.001f){
+                PreparePivot(body,step);
+                // The heel has already risen during the clock wait. Carry
+                // that weight shift into the first paid stride. Pivots still
+                // need the backstep and the ordinary braking bound.
+                if(approach&&body.PivotAngle==0&&characterMotion.TryGetValue(body,out var pose))
+                    body.Speed=body.Cruise*Mathf.Lerp(.14f,.29f,pose.PushOff);
+            }
         }
 
         private long lastPaidRevision=-1;
         private void StartPaidStride(Snapshot current)
         {
-            if(!navigation.Active||navigation.TargetActor!=""||!view.InputBusy
-                ||current.Revision<lastPaidRevision)return;
-            var id=navigation.MovingActor;
+            if(!view.InputBusy||current.Revision<lastPaidRevision)return;
+            bool automatic=view.AutoPartyEnabled&&current.Encounter!=null;
+            if(automatic){
+                if(navigation.Active||current.Encounter.CurrentActor!=view.SelectedActor
+                    ||!CampfireSourceScenario.Party.Contains(view.SelectedActor))return;
+            }else if(!navigation.Active||navigation.TargetActor!="")return;
+            var id=automatic?view.SelectedActor:navigation.MovingActor;
             if(!bodies.TryGetValue(id,out var body)||body.WalkDuration>0||body.ToBend
                 ||body.Scouted||!body.Root.gameObject.activeInHierarchy)return;
+            // Give a valid manual approach an immediate weight shift.
+            // Only the published traversal may turn the body and only
+            // the clock's paid result can move it across the ground.
+            if(!body.AlignAtStart&&current.Encounter==null&&navigation.StartingApproach(current.Revision)
+                &&CampfireScoutedProfile.Staging(current)&&id==view.SelectedActor&&!view.AutoPartyEnabled){
+                var first=navigation.PlannedCells[0];
+                var direction=Position(first.x,first.y)-body.Destination;
+                body.OpenLeft=Vector3.SignedAngle(body.Root.forward,direction,Vector3.up)<-114;
+                body.AlignAtStart=true;
+            }
             var paid=view.TakeCommittedStep(id);
             if(paid==null||paid.Revision<=lastPaidRevision||!TryPresentedPosition(paid,id,out var end)
                 ||end==body.Destination)return;
