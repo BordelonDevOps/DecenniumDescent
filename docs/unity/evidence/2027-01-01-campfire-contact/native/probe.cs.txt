@@ -1,0 +1,100 @@
+using System;
+using System.Diagnostics;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+public static class LagNativeBench {
+    static void Check(bool ok,string why){if(!ok)throw new InvalidOperationException(why);}
+    static string Hash(byte[] b)=>Convert.ToHexString(SHA256.HashData(b));
+    static PropertyInfo fp=typeof(Command).GetProperty("Fingerprint",BindingFlags.NonPublic|BindingFlags.Instance);
+    static object Key(Command c)=>new{c.Actor,c.Id,c.ExpectedRevision,c.X,c.Y,c.Target,kind=c.Kind.ToString(),fingerprint=(string)fp.GetValue(c)};
+    static long tick,mem;
+    static List<string> stages=new List<string>();
+    static string prefix;
+    static void Stamp(){tick=Stopwatch.GetTimestamp();mem=GC.GetAllocatedBytesForCurrentThread();}
+    static void Mark(string name){
+        long us=(Stopwatch.GetTimestamp()-tick)*1000000/Stopwatch.Frequency, bytes=GC.GetAllocatedBytesForCurrentThread()-mem;
+        stages.Add(prefix+"\t"+name+"\t"+us+"\t"+bytes);
+        Stamp();
+    }
+    public static void Run(string output,string terminal,string initial,int start,int end,int repeats){
+        var bytes=File.ReadAllBytes(terminal);
+        var final=new SnapshotCodec().Decode(bytes);
+        var codec=new SnapshotCodec();
+        var policy=CampfireSourceScenario.CreateInfiltrationPolicy(1);
+        var state0=codec.Decode(File.ReadAllBytes(initial));
+        var replay=typeof(TestOnlySharedWorldPolicy).GetMethod("ReplayReceipt",BindingFlags.Instance|BindingFlags.NonPublic);
+        if(state0.Revision<start){
+            policy.Initial();
+            foreach(var row in final.Receipts.Where(x=>x.Revision>state0.Revision&&x.Revision<=start))
+                Check((bool)replay.Invoke(policy,new object[]{state0,row,null,false}),"setup replay r"+row.Revision);
+        }
+        var game=new CampfireSourceSession(seed:1,saved:codec.Encode(state0));
+        void Advance(CommandReceipt r){
+            var c=CommandHistory.Read(r);
+            var result=r.Principal=="camp.enemies"?game.StepEnemy():game.SubmitPlayer(c);
+            Check(result.Outcome==Outcome.Committed,"r"+r.Revision+" "+result.Code);
+        }
+        long first=game.Capture().Revision;
+        Check(first<=start,"invalid start");
+        foreach(var receipt in final.Receipts.Where(r=>r.Revision>first&&r.Revision<=start)){
+            Advance(receipt);
+            var actual=game.Capture().Receipts.Last();
+            Check(actual.Principal==receipt.Principal&&CommandHistory.Read(receipt).MatchesReceipt(actual),"prefix divergence "+receipt.Revision);
+            if(receipt.Revision%30==0)Console.WriteLine("prefix r"+receipt.Revision);
+        }
+        byte[] startBytes=game.Save();
+        File.WriteAllBytes(Path.Combine(output,"start.ddsave"),startBytes);
+        Console.WriteLine("start r"+start+" "+Hash(startBytes));
+        using var report=new StreamWriter(Path.Combine(output,"details.jsonl"));
+        using var metrics=new StreamWriter(Path.Combine(output,"times.tsv"));
+        metrics.WriteLine("repeat\trevision\tactor\tkind\tcount\toptionsUs\toptionsBytes\tsubmitUs\tsubmitBytes");
+        for(int run=0;run<repeats;run++){
+            if(run>0)game=new CampfireSourceSession(seed:1,saved:startBytes);
+            foreach(var r in final.Receipts.Where(x=>x.Revision>start&&x.Revision<=end)){
+                var c=CommandHistory.Read(r);
+                prefix=run+"\t"+r.Revision+"\t"+c.Kind;
+#if STAGES
+                LagNative.Sink=Mark;
+#endif
+                long t=Stopwatch.GetTimestamp(),m=GC.GetAllocatedBytesForCurrentThread();
+                Stamp();
+                var options=game.Options(c.Actor);
+                long us=(Stopwatch.GetTimestamp()-t)*1000000/Stopwatch.Frequency,alloc=GC.GetAllocatedBytesForCurrentThread()-m;
+                Mark("options tail");
+                var cards=game.ActionCards(c.Actor).Select(card=>new {kind=card.Kind.ToString(),card.Available,card.BlockedReason,card.NativeReason,card.Description,card.EquipmentGuidance,choices=card.AvailableCommands.Select(Key).ToArray()}).ToArray();
+                var keys=options.Select(Key).ToArray();
+                Check(options.Any(x=>x.MatchesReceipt(r)),"option mismatch r"+r.Revision+" "+c.Id);
+                t=Stopwatch.GetTimestamp();m=GC.GetAllocatedBytesForCurrentThread();Stamp();
+                Advance(r);
+                long su=(Stopwatch.GetTimestamp()-t)*1000000/Stopwatch.Frequency,sa=GC.GetAllocatedBytesForCurrentThread()-m;
+                Mark("submit tail");
+#if STAGES
+                LagNative.Sink=null;
+#endif
+                var state=game.Capture();
+                var actual=state.Receipts.Last();
+                Check(actual.Principal==r.Principal&&c.MatchesReceipt(actual)&&state.Revision==r.Revision,"divergence r"+r.Revision);
+                var save=game.Save();
+                var paused=game.HistoryLimitReached;
+                var outcome=game.BattleOutcome;
+#if HELPERS
+                Check((CampfireSourceSession.RequiresHistoryLimitCheck(state)&&game.HistoryLimitReached)==paused,"paused mismatch");
+                Check(CampfireSourceSession.OutcomeFor(state)==outcome,"outcome mismatch");
+#endif
+                report.WriteLine(JsonSerializer.Serialize(new {run,r.Revision,r.Principal,command=Key(c),options=keys,cards,state.RandomState,save=Hash(save),paused,outcome}));
+                metrics.WriteLine($"{run}\t{r.Revision}\t{c.Actor}\t{c.Kind}\t{keys.Length}\t{us}\t{alloc}\t{su}\t{sa}");
+                if(r.Revision==end||r.Revision==615||r.Revision==515){
+                    metrics.Flush();report.Flush();File.WriteAllLines(Path.Combine(output,"stages.tsv"),stages);
+                    Console.WriteLine($"r{r.Revision} {Hash(save)}");
+                }
+                if(r.Revision==final.Revision)Check(save.SequenceEqual(bytes),"terminal bytes");
+            }
+        }
+    }
+}

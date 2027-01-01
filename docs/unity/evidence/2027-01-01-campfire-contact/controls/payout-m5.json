@@ -1,0 +1,38 @@
+{
+  "completed": true,
+  "passes": 13,
+  "issues": [],
+  "cases": {
+    "before": {
+      "rows": 237,
+      "heldFrames": 97,
+      "heldStoppedFrames": 97,
+      "oldPresentationTravel": 0.0,
+      "oldPresentationPaid": 0,
+      "earlyCommits": 0,
+      "paidBeforePayload": 0,
+      "finalRev": "151",
+      "finalTotal": 2.150001,
+      "finalCommits": 1,
+      "trace": "4a1b5003fdb6044784efb389ea021ce625191ce3f66dff210f8ad2ced4cc6f43",
+      "save": "a7402c178f086c7d88bcf9fe2a968962510067127b05f9996557aa47b1520e51"
+    },
+    "after": {
+      "rows": 198,
+      "heldFrames": 97,
+      "heldStoppedFrames": 93,
+      "oldPresentationTravel": 2.150001,
+      "oldPresentationPaid": 99,
+      "earlyCommits": 0,
+      "paidBeforePayload": 0,
+      "finalRev": "151",
+      "finalTotal": 2.150001,
+      "finalCommits": 1,
+      "trace": "6e95c9ebed5a6d938307c7918e9ee7665a30a08f4d5a116a90e95e32963db750",
+      "save": "a7402c178f086c7d88bcf9fe2a968962510067127b05f9996557aa47b1520e51"
+    }
+  },
+  "notes": [
+    "This controlled diagnostic starts each variant at fresh seed 1. Replay uses the same legal option IDs and automatic enemy decisions through r150, without restoring a previous save. The real Auto Party switch submits the Cleric TacticalStep to (7,5). Before and after refer to stopping automation before or after the paid r151 payload can be taken. Both variants stop automation before choices are warmed and before the HUD receives revision 151. Only the moving root may consume the signal, which cannot undo or duplicate the native step. No benchmark times are taken from these held workers."
+  ]
+}

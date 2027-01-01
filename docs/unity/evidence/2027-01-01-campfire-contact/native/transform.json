@@ -1,0 +1,334 @@
+{
+  "parent": "79f5f8140",
+  "beforeSHA256": "72c291287784d3a50490daad0c456cd07e57eafb690167f6fbfa4a0f5b870561",
+  "afterSHA256": "11a3fe686b355ae86f8b290812171a45acd4273e0f190450f2af2c752703da14",
+  "outsidePropertyByteIdentical": true,
+  "headerFields": [
+    "Kind",
+    "Actor",
+    "Target",
+    "ExpectedRevision",
+    "X",
+    "Y"
+  ],
+  "headerSHA256": "ea59051c6e8d9858545f9b7a3008d7256fa2445cb775e37b44e6070824c1d878",
+  "guards": 26,
+  "presenceCombinations": 67108864,
+  "payloadSequence": [
+    {
+      "position": 1,
+      "field": "Inventory",
+      "absentWhen": "Inventory == null",
+      "appendWhen": "Inventory != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "1d07c8c1278ea6d820173e7455a53b0cc2d16f69c3cd55b06559f4c06aee478d",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|inventory-v1|"
+      ]
+    },
+    {
+      "position": 2,
+      "field": "Combat",
+      "absentWhen": "Combat == null",
+      "appendWhen": "Combat != null",
+      "payloadTokens": 11,
+      "payloadSHA256": "3d9cfa4a23095dfac639b8449f5431821eed3e8db8167a5596fb7a4101cfc2ed",
+      "nestedSelectors": 0,
+      "wireLiterals": []
+    },
+    {
+      "position": 3,
+      "field": "Advancement",
+      "absentWhen": "Advancement == null",
+      "appendWhen": "Advancement != null",
+      "payloadTokens": 126,
+      "payloadSHA256": "12e463be92955be9870d65014939d7a28b0e7ddb8e8171cf9ccae3f896a6cd3a",
+      "nestedSelectors": 3,
+      "wireLiterals": [
+        "|character-level-v4|",
+        "|character-level-v1|",
+        "|character-level-v3|",
+        "|character-level-v2|"
+      ]
+    },
+    {
+      "position": 4,
+      "field": "Ranged",
+      "absentWhen": "Ranged == null",
+      "appendWhen": "Ranged != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "ee50a31f07cd1507807fcecedfe06138ec146bde1cd20aea09c2a19d3b577fe7",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|ranged-v1|"
+      ]
+    },
+    {
+      "position": 5,
+      "field": "OverwatchRider",
+      "absentWhen": "OverwatchRider == OverwatchRider . None",
+      "appendWhen": "OverwatchRider != OverwatchRider . None",
+      "payloadTokens": 19,
+      "payloadSHA256": "cf399bc2c874fbcfdae680ff8ea250666f4b9c070cde1584683ebf5f2183eafc",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|overwatch-rider-v1|"
+      ]
+    },
+    {
+      "position": 6,
+      "field": "SuppressionFire",
+      "absentWhen": "SuppressionFire == null",
+      "appendWhen": "SuppressionFire != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "ecb110c0b48abe994a5887e92a38df5f9dc384589401926ac1b5e9141b504493",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|suppression-fire-v1|"
+      ]
+    },
+    {
+      "position": 7,
+      "field": "DefensiveFormation",
+      "absentWhen": "DefensiveFormation == null",
+      "appendWhen": "DefensiveFormation != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "af9d58d513014889fb2329c99b41999413a86c8349748d0ea4c91a1bda0b0a45",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|defensive-formation-v1|"
+      ]
+    },
+    {
+      "position": 8,
+      "field": "ExpeditionAssignment",
+      "absentWhen": "ExpeditionAssignment == null",
+      "appendWhen": "ExpeditionAssignment != null",
+      "payloadTokens": 25,
+      "payloadSHA256": "89dddd408e31e1c05023417ada8969ad92fb8e2ca4fd220404083e7d63f31cce",
+      "nestedSelectors": 1,
+      "wireLiterals": [
+        "|expedition-assignment-v1|",
+        "|expedition-mining-assignment-v1|"
+      ]
+    },
+    {
+      "position": 9,
+      "field": "HarvestSelection",
+      "absentWhen": "HarvestSelection == null",
+      "appendWhen": "HarvestSelection != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "d533733bd46b67888f3b3a88a0b58d73625014f846f580b5abab938a674665ae",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|harvest-selection-v1|"
+      ]
+    },
+    {
+      "position": 10,
+      "field": "MiningSelection",
+      "absentWhen": "MiningSelection == null",
+      "appendWhen": "MiningSelection != null",
+      "payloadTokens": 11,
+      "payloadSHA256": "c4998a991e03fe20929df360023b5febc5fc6a9d65d599cf614a5d7ea62b05d6",
+      "nestedSelectors": 0,
+      "wireLiterals": []
+    },
+    {
+      "position": 11,
+      "field": "ProspectingExposure",
+      "absentWhen": "ProspectingExposure == null",
+      "appendWhen": "ProspectingExposure != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "063f21e8877c54480fc9146a537f8ae727d1bb9fb05ecf1a2493da2d425ce08c",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|prospecting-exposure-v1|"
+      ]
+    },
+    {
+      "position": 12,
+      "field": "RouteMappingWork",
+      "absentWhen": "RouteMappingWork == null",
+      "appendWhen": "RouteMappingWork != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "45667c7661ec28cabb2e946e6f8e223c361ca95bfa1ad7ffff6345a9aec04996",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|route-map-team-v1|"
+      ]
+    },
+    {
+      "position": 13,
+      "field": "IntimidatingPresence",
+      "absentWhen": "IntimidatingPresence == null",
+      "appendWhen": "IntimidatingPresence != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "3b6f3f3b9daf509c830b16ff2096ce6012125e76e15f5ae4d29ff22e7c9428ea",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|intimidating-presence-v1|"
+      ]
+    },
+    {
+      "position": 14,
+      "field": "consecrateRequest",
+      "absentWhen": "consecrateRequest == null",
+      "appendWhen": "consecrateRequest != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "9d11c747f9857a41bac927bbbb4d03b937a3411fda8b92bb3e0fd6f2a9cbd167",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|consecrate-v1|"
+      ]
+    },
+    {
+      "position": 15,
+      "field": "DivineInvocation",
+      "absentWhen": "DivineInvocation == null",
+      "appendWhen": "DivineInvocation != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "e9cc95d5ca1d45315fe5141c800829c6baa3b62763481436660978caed26d72d",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|divine-invocation-v1|"
+      ]
+    },
+    {
+      "position": 16,
+      "field": "HealingRite",
+      "absentWhen": "HealingRite == null",
+      "appendWhen": "HealingRite != null",
+      "payloadTokens": 21,
+      "payloadSHA256": "ca1f75ddbd4fbe6fb3cdd68345408f57be2a432e5dac4612e00a2be2915d365e",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|healing-rite-v1|"
+      ]
+    },
+    {
+      "position": 17,
+      "field": "SpellCast",
+      "absentWhen": "SpellCast == null",
+      "appendWhen": "SpellCast != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "b3f6687d985cf3a8af6a40974a7a644b3f43100a85b8612ff0bcd988bc8021f2",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|spell-cast-v1|"
+      ]
+    },
+    {
+      "position": 18,
+      "field": "SanctuaryResponse",
+      "absentWhen": "SanctuaryResponse == null",
+      "appendWhen": "SanctuaryResponse != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "69d14e1b6349ee6fe649cee30286af656ab647ab85bad06caa305bd0f72e2edb",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|sanctuary-response-v1|"
+      ]
+    },
+    {
+      "position": 19,
+      "field": "MercySelection",
+      "absentWhen": "MercySelection == null",
+      "appendWhen": "MercySelection != null",
+      "payloadTokens": 12,
+      "payloadSHA256": "ffd4ed32e1d514cd0526766eb09848bfa222c23941c314595d4c05d118b6d5b0",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|mercy-selection-v1|"
+      ]
+    },
+    {
+      "position": 20,
+      "field": "LayOnHands",
+      "absentWhen": "LayOnHands == null",
+      "appendWhen": "LayOnHands != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "7146a22458237344351695938c8a4f73863f78136dd8425363ef5ae6552dc770",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|lay-on-hands-v1|"
+      ]
+    },
+    {
+      "position": 21,
+      "field": "MercifulSmite",
+      "absentWhen": "MercifulSmite == null",
+      "appendWhen": "MercifulSmite != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "e58eaf100a44e7e0b89f993280efde699a99de6bdaa976f79411fe56848ae687",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|merciful-smite-v1|"
+      ]
+    },
+    {
+      "position": 22,
+      "field": "SmiteHealing",
+      "absentWhen": "SmiteHealing == null",
+      "appendWhen": "SmiteHealing != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "6846fd21df293ffe6a2caf1107b2fa35f707892c9b8603d1c67b22fa3bb74be4",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|smite-healing-v1|"
+      ]
+    },
+    {
+      "position": 23,
+      "field": "PoisonApply",
+      "absentWhen": "PoisonApply == null",
+      "appendWhen": "PoisonApply != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "b06a54361cb2cc447c61746cec4666d7a20d7c1154d604ab8468b0fcc89dbb65",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|poison-apply-v1|"
+      ]
+    },
+    {
+      "position": 24,
+      "field": "CampfireOpening",
+      "absentWhen": "CampfireOpening == null",
+      "appendWhen": "CampfireOpening != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "4f18875ef6b7d0e083f8f676f2f13c68175edbc07cf559a69965ab0542ac1f65",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|campfire-opening-v1|"
+      ]
+    },
+    {
+      "position": 25,
+      "field": "CampfireInitiativeTie",
+      "absentWhen": "CampfireInitiativeTie == null",
+      "appendWhen": "CampfireInitiativeTie != null",
+      "payloadTokens": 12,
+      "payloadSHA256": "207d5d0007f54cd337a350fb8430087eaa5fc06477e5b1a55492c2efefbe001a",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|campfire-tie-v1|"
+      ]
+    },
+    {
+      "position": 26,
+      "field": "Guidance",
+      "absentWhen": "Guidance == null",
+      "appendWhen": "Guidance != null",
+      "payloadTokens": 5,
+      "payloadSHA256": "405c6236e7a275919bf68162cf1528d9b9682357f6618598036259e8973c6761",
+      "nestedSelectors": 0,
+      "wireLiterals": [
+        "|guidance-v1|"
+      ]
+    }
+  ],
+  "expectedPropertyTokenSHA256": "843a55aaa8074b2c6a84b576dc12e09033be13d7a33e3616098565bc92ef5bf7",
+  "actualPropertyTokenSHA256": "843a55aaa8074b2c6a84b576dc12e09033be13d7a33e3616098565bc92ef5bf7",
+  "proof": "Each independent old absence test contributed an empty string or its exact payload. Each new inverse guard appends that same token sequence in that same order. No combination is excluded. This structural identity covers simultaneous payloads and all branches of nested version choices. The count describes possible presence masks, not a count of runtime executions."
+}

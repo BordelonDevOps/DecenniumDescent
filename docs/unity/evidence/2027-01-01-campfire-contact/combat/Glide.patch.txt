@@ -1,0 +1,20 @@
+--- ClashProbe.cs.txt
++++ GlideProbe.cs.txt
+@@ -276,7 +276,7 @@
+         using var frames=new StreamWriter(Path.Combine(Folder,"frames.tsv"),false,new System.Text.UTF8Encoding(false),131072);
+         var ids=new[]{R.Paladin,R.Cleric,R.Soldier,R.Thief};
+         var trace=ids.Select(a=>world.TraceFor(a)).ToArray();
+-        frames.WriteLine("frame\tms\tdt\trevision\tbusy\tauto\tactive\tpending\tid\tx\ty\tz\tyaw\tvisualYaw\tfootLx\tfootLy\tfootLz\tfootRx\tfootRy\tfootRz\thipX\thipY\thipZ\tleftX\tleftY\tleftZ\tguardYaw\tshieldX\tshieldY\tshieldZ\tshieldAngle\tguard\tprotect\tincoming\tcontact\tcue\tleftDelta\tshieldDelta\tstriding\thp\tvisible");
++        frames.WriteLine("frame\tms\tdt\trevision\tbusy\tauto\tactive\tpending\tid\tx\ty\tz\tyaw\tvisualYaw\tfootLx\tfootLy\tfootLz\tfootRx\tfootRy\tfootRz\thipX\thipY\thipZ\tleftX\tleftY\tleftZ\tguardYaw\tshieldX\tshieldY\tshieldZ\tshieldAngle\tguard\tprotect\tincoming\tcontact\tcue\tleftDelta\tshieldDelta\tstriding\thp\tvisible\tpaidRevision");
+         pub.WriteLine("frame\tms\trevision\tround\tactor\tkind\ttarget\tpending\trng\tpaladin\tcleric\tsoldier\tthief\tid");
+         double started=Now,last=started,change=started,nextManual=started;
+         long eventRev=openingRevision,lastAutoPause=-1;
+@@ -410,7 +410,7 @@
+             return (writer,prefix)=>{
+                 var sh=shield&&shield.enabled?shield.transform:null;
+                 var sl=w.rotation;var ss=sh?sh.rotation:Quaternion.identity;
+-                writer.WriteLine($"{prefix}\t{id}\t{V(b.Root.position)}\t{b.Root.eulerAngles.y:F3}\t{b.Visual.eulerAngles.y:F3}\t{V(l.position)}\t{V(r.position)}\t{V(h.position)}\t{V(w.position)}\t{w.eulerAngles.y:F3}\t{V(sh?sh.position:Vector3.zero)}\t{ss.eulerAngles.y:F3}\t{(cm.Guarded?1:0)}\t{(cm.Protecting?1:0)}\t{cm.IncomingAt:F4}\t{cm.BlockContactAt:F4}\t{b.Animation}\t{Quaternion.Angle(prevL,sl):F4}\t{Quaternion.Angle(prevS,ss):F4}\t{(b.Striding?1:0)}\t{b.Hp}\t{(b.Root.gameObject.activeInHierarchy?1:0)}");
++                writer.WriteLine($"{prefix}\t{id}\t{V(b.Root.position)}\t{b.Root.eulerAngles.y:F3}\t{b.Visual.eulerAngles.y:F3}\t{V(l.position)}\t{V(r.position)}\t{V(h.position)}\t{V(w.position)}\t{w.eulerAngles.y:F3}\t{V(sh?sh.position:Vector3.zero)}\t{ss.eulerAngles.y:F3}\t{(cm.Guarded?1:0)}\t{(cm.Protecting?1:0)}\t{cm.IncomingAt:F4}\t{cm.BlockContactAt:F4}\t{b.Animation}\t{Quaternion.Angle(prevL,sl):F4}\t{Quaternion.Angle(prevS,ss):F4}\t{(b.Striding?1:0)}\t{b.Hp}\t{(b.Root.gameObject.activeInHierarchy?1:0)}\t{lastPaidRevision}");
+                 prevL=sl;prevS=ss;
+             };
+         }

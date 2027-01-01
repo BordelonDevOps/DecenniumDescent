@@ -1,0 +1,1282 @@
+{
+  "notes": [
+    "Diagnostic only with -campfireTiming. Unity Play Mode ordinary probe, unchanged product sources. The L3 diagnostic overlapped a scheduled native CPU job from 16:15 local on 2027-01-01. No isolated performance or comparative timing claims from these trials. Use the original clean trials to compare builds.",
+    "Every dispatch and publication is paired in order with the actual receipt and stage coordinate. Cold warm-up and intentional Escape are in the TSV but excluded from group summaries. Options includes state copies and preparation of projected choices. Host wait includes command and options work. Residual subtracts these two from host wait, subject to 0.1 ms logging precision. Ack may overlap worker time. Total includes host wait plus capture and UI."
+  ],
+  "runs": {
+    "l3": {
+      "firstToClock": [
+        {
+          "lane": "warm",
+          "frames": 1
+        },
+        {
+          "lane": "thief",
+          "frames": 1
+        },
+        {
+          "lane": "soldier",
+          "frames": 1
+        },
+        {
+          "lane": "stop",
+          "frames": 1
+        },
+        {
+          "lane": "thief2",
+          "frames": 1
+        },
+        {
+          "lane": "reverse",
+          "frames": 1
+        },
+        {
+          "lane": "cleric",
+          "frames": 1
+        },
+        {
+          "lane": "paladin",
+          "frames": 1
+        }
+      ],
+      "hashes": {
+        "cleric.ddsave": "3a165f223e830af767722fb6889c916e155703bebe5a3a44f869cca3e3447b55",
+        "cleric.tsv": "75b2c7142a509d0db54797aa152e4627672fa2f58d09f6d45fa5e2dafc359706",
+        "components.tsv": "2ef15eb6b7168ebb633f301f865591307136c533cd5fc429b4dfd83f63061734",
+        "editor.log": "08a085c37d19dc3da9f706a2a6b8b080ac3f880472ad561e358d3ca2f2ac26fd",
+        "OrdinaryProbe.cs.txt": "f16bed90716d9618d76368bbfbd64b99344d0382a9a45a4464cb29301483ed54",
+        "paladin.ddsave": "ce782f35416497ba294a1ccf591eab854101de81418ebc411b559b33ded65cfe",
+        "paladin.tsv": "5271d8f70cdcfb5bd23f54bba8835a7fc02ba50a4b87e48bab7f9dba745013a6",
+        "play.txt": "5b81b9741b122a4dc38bbabddfde983a8dce6469d440da29517e29ab509047af",
+        "reverse.ddsave": "6dea0f8c686f9779f634647b37a04f6aacdfe34f02c5aaf389aaa8f69775165f",
+        "reverse.tsv": "e8ac74f43dc46ec893f00863c73686b602b5a00500b437af6e3fd1c66d0d6c83",
+        "soldier.ddsave": "44cde9d9573818959f88311b26781e10f20069bcebd79e2dfb0d1b7bc6a3a847",
+        "soldier.tsv": "4ec22dcf0e55cdde2fdb8d8d6c80f4007e2cdeb0cf279288f5b2cca5dda79f8e",
+        "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+        "stop.ddsave": "b4abffe9a7ac4499f59485766507ee3b93729b5661f8c9e9ef08133034f8aef7",
+        "stop.tsv": "76afba937a73d28f4a86a1d06cb9c6d2009e7236be5a46e53b8e08dd26a368c9",
+        "thief.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+        "thief.tsv": "2e505f1c576fc44b8f48198f9059f6ed9f76e44f7ed52e7e8c9fc18326c9f961",
+        "thief2.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+        "thief2.tsv": "1e014204d4d95a77adfc6a05c0023da3a028f44b365e78e008cf37f809f0c125",
+        "warm.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+        "warm.tsv": "46a24f8636521b3e0318cd3ca980f933b65a3b51ec3c45448289e56b4ec585fe"
+      },
+      "groups": {
+        "firstPair": {
+          "BeginWorldStep": {
+            "n": 6,
+            "workerFrames": {
+              "total": 45,
+              "mean": 7.5,
+              "median": 7.5,
+              "p95": 10
+            },
+            "ackQueuedMs": {
+              "total": 5.4,
+              "mean": 0.9,
+              "median": 0.8,
+              "p95": 1.6
+            },
+            "captureMs": {
+              "total": 1.9,
+              "mean": 0.317,
+              "median": 0.3,
+              "p95": 0.5
+            },
+            "commandMs": {
+              "total": 317.6,
+              "mean": 52.933,
+              "median": 48.2,
+              "p95": 71.2
+            },
+            "optionsMs": {
+              "total": 123.9,
+              "mean": 20.65,
+              "median": 14.35,
+              "p95": 52.9
+            },
+            "hostWaitMs": {
+              "total": 483.0,
+              "mean": 80.5,
+              "median": 69.25,
+              "p95": 126.1
+            },
+            "uiMs": {
+              "total": 28.8,
+              "mean": 4.8,
+              "median": 4.65,
+              "p95": 5.9
+            },
+            "totalMs": {
+              "total": 513.6,
+              "mean": 85.6,
+              "median": 74.3,
+              "p95": 130.8
+            },
+            "hostResidualMs": {
+              "total": 41.5,
+              "mean": 6.917,
+              "median": 6.85,
+              "p95": 11.7
+            }
+          },
+          "AdvanceClock": {
+            "n": 6,
+            "workerFrames": {
+              "total": 75,
+              "mean": 12.5,
+              "median": 12.5,
+              "p95": 14
+            },
+            "ackQueuedMs": {
+              "total": 4.0,
+              "mean": 0.667,
+              "median": 0.6,
+              "p95": 0.9
+            },
+            "captureMs": {
+              "total": 1.4,
+              "mean": 0.233,
+              "median": 0.2,
+              "p95": 0.4
+            },
+            "commandMs": {
+              "total": 513.5,
+              "mean": 85.583,
+              "median": 82.0,
+              "p95": 100.5
+            },
+            "optionsMs": {
+              "total": 211.3,
+              "mean": 35.217,
+              "median": 37.45,
+              "p95": 40.4
+            },
+            "hostWaitMs": {
+              "total": 764.7,
+              "mean": 127.45,
+              "median": 124.05,
+              "p95": 150.2
+            },
+            "uiMs": {
+              "total": 28.9,
+              "mean": 4.817,
+              "median": 4.9,
+              "p95": 5.5
+            },
+            "totalMs": {
+              "total": 794.8,
+              "mean": 132.467,
+              "median": 129.3,
+              "p95": 154.5
+            },
+            "hostResidualMs": {
+              "total": 39.9,
+              "mean": 6.65,
+              "median": 6.65,
+              "p95": 11.0
+            }
+          },
+          "combined": {
+            "n": 12,
+            "workerFrames": {
+              "total": 120,
+              "mean": 10,
+              "median": 10.5,
+              "p95": 14
+            },
+            "ackQueuedMs": {
+              "total": 9.4,
+              "mean": 0.783,
+              "median": 0.65,
+              "p95": 1.6
+            },
+            "captureMs": {
+              "total": 3.3,
+              "mean": 0.275,
+              "median": 0.2,
+              "p95": 0.5
+            },
+            "commandMs": {
+              "total": 831.1,
+              "mean": 69.258,
+              "median": 74.15,
+              "p95": 100.5
+            },
+            "optionsMs": {
+              "total": 335.2,
+              "mean": 27.933,
+              "median": 27.85,
+              "p95": 52.9
+            },
+            "hostWaitMs": {
+              "total": 1247.7,
+              "mean": 103.975,
+              "median": 118.1,
+              "p95": 150.2
+            },
+            "uiMs": {
+              "total": 57.7,
+              "mean": 4.808,
+              "median": 4.9,
+              "p95": 5.9
+            },
+            "totalMs": {
+              "total": 1308.4,
+              "mean": 109.033,
+              "median": 123.25,
+              "p95": 154.5
+            },
+            "hostResidualMs": {
+              "total": 81.4,
+              "mean": 6.783,
+              "median": 6.65,
+              "p95": 11.7
+            }
+          }
+        },
+        "all": {
+          "BeginWorldStep": {
+            "n": 47,
+            "workerFrames": {
+              "total": 307,
+              "mean": 6.532,
+              "median": 6,
+              "p95": 10
+            },
+            "ackQueuedMs": {
+              "total": 43.0,
+              "mean": 0.915,
+              "median": 0.9,
+              "p95": 1.4
+            },
+            "captureMs": {
+              "total": 14.0,
+              "mean": 0.298,
+              "median": 0.2,
+              "p95": 0.5
+            },
+            "commandMs": {
+              "total": 2417.0,
+              "mean": 51.426,
+              "median": 48.9,
+              "p95": 71.2
+            },
+            "optionsMs": {
+              "total": 827.3,
+              "mean": 17.602,
+              "median": 14.0,
+              "p95": 46.7
+            },
+            "hostWaitMs": {
+              "total": 3612.4,
+              "mean": 76.86,
+              "median": 70.1,
+              "p95": 123.0
+            },
+            "uiMs": {
+              "total": 267.3,
+              "mean": 5.687,
+              "median": 4.8,
+              "p95": 6.2
+            },
+            "totalMs": {
+              "total": 3892.8,
+              "mean": 82.826,
+              "median": 75.3,
+              "p95": 130.8
+            },
+            "hostResidualMs": {
+              "total": 368.1,
+              "mean": 7.832,
+              "median": 7.1,
+              "p95": 13.0
+            }
+          },
+          "AdvanceClock": {
+            "n": 52,
+            "workerFrames": {
+              "total": 669,
+              "mean": 12.865,
+              "median": 12.0,
+              "p95": 19
+            },
+            "ackQueuedMs": {
+              "total": 38.7,
+              "mean": 0.744,
+              "median": 0.6,
+              "p95": 0.9
+            },
+            "captureMs": {
+              "total": 11.2,
+              "mean": 0.215,
+              "median": 0.2,
+              "p95": 0.3
+            },
+            "commandMs": {
+              "total": 4883.4,
+              "mean": 93.912,
+              "median": 87.0,
+              "p95": 146.7
+            },
+            "optionsMs": {
+              "total": 2019.9,
+              "mean": 38.844,
+              "median": 38.4,
+              "p95": 63.6
+            },
+            "hostWaitMs": {
+              "total": 7310.9,
+              "mean": 140.594,
+              "median": 132.25,
+              "p95": 210.9
+            },
+            "uiMs": {
+              "total": 263.6,
+              "mean": 5.069,
+              "median": 5.1,
+              "p95": 7.0
+            },
+            "totalMs": {
+              "total": 7585.2,
+              "mean": 145.869,
+              "median": 137.3,
+              "p95": 216.8
+            },
+            "hostResidualMs": {
+              "total": 407.6,
+              "mean": 7.838,
+              "median": 7.3,
+              "p95": 13.9
+            }
+          },
+          "combined": {
+            "n": 99,
+            "workerFrames": {
+              "total": 976,
+              "mean": 9.859,
+              "median": 10,
+              "p95": 18
+            },
+            "ackQueuedMs": {
+              "total": 81.7,
+              "mean": 0.825,
+              "median": 0.7,
+              "p95": 1.4
+            },
+            "captureMs": {
+              "total": 25.2,
+              "mean": 0.255,
+              "median": 0.2,
+              "p95": 0.5
+            },
+            "commandMs": {
+              "total": 7300.4,
+              "mean": 73.741,
+              "median": 72.7,
+              "p95": 140.2
+            },
+            "optionsMs": {
+              "total": 2847.2,
+              "mean": 28.76,
+              "median": 22.5,
+              "p95": 57.4
+            },
+            "hostWaitMs": {
+              "total": 10923.3,
+              "mean": 110.336,
+              "median": 115.4,
+              "p95": 202.2
+            },
+            "uiMs": {
+              "total": 530.9,
+              "mean": 5.363,
+              "median": 4.9,
+              "p95": 7.0
+            },
+            "totalMs": {
+              "total": 11478.0,
+              "mean": 115.939,
+              "median": 121.3,
+              "p95": 207.5
+            },
+            "hostResidualMs": {
+              "total": 775.7,
+              "mean": 7.835,
+              "median": 7.3,
+              "p95": 13.2
+            }
+          }
+        }
+      },
+      "first": [
+        {
+          "lane": "thief",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 5,
+          "x": "4",
+          "y": "2",
+          "requestFrame": 661,
+          "publicationFrame": 671,
+          "workerFrames": 10,
+          "ackQueuedMs": 1.0,
+          "captureMs": 0.5,
+          "commandMs": 71.2,
+          "optionsMs": 52.9,
+          "hostWaitMs": 126.1,
+          "uiMs": 4.1,
+          "totalMs": 130.8,
+          "hostResidualMs": 2.0
+        },
+        {
+          "lane": "thief",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 6,
+          "x": "4",
+          "y": "3",
+          "requestFrame": 672,
+          "publicationFrame": 684,
+          "workerFrames": 12,
+          "ackQueuedMs": 0.6,
+          "captureMs": 0.2,
+          "commandMs": 77.1,
+          "optionsMs": 35.4,
+          "hostWaitMs": 117.7,
+          "uiMs": 4.4,
+          "totalMs": 122.3,
+          "hostResidualMs": 5.2
+        },
+        {
+          "lane": "soldier",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 5,
+          "x": "3",
+          "y": "2",
+          "requestFrame": 1298,
+          "publicationFrame": 1305,
+          "workerFrames": 7,
+          "ackQueuedMs": 0.8,
+          "captureMs": 0.3,
+          "commandMs": 45.6,
+          "optionsMs": 13.5,
+          "hostWaitMs": 70.8,
+          "uiMs": 4.2,
+          "totalMs": 75.3,
+          "hostResidualMs": 11.7
+        },
+        {
+          "lane": "soldier",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 6,
+          "x": "3",
+          "y": "3",
+          "requestFrame": 1306,
+          "publicationFrame": 1319,
+          "workerFrames": 13,
+          "ackQueuedMs": 0.6,
+          "captureMs": 0.2,
+          "commandMs": 100.5,
+          "optionsMs": 40.3,
+          "hostWaitMs": 150.2,
+          "uiMs": 4.1,
+          "totalMs": 154.5,
+          "hostResidualMs": 9.4
+        },
+        {
+          "lane": "thief2",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 5,
+          "x": "4",
+          "y": "2",
+          "requestFrame": 1969,
+          "publicationFrame": 1976,
+          "workerFrames": 7,
+          "ackQueuedMs": 0.6,
+          "captureMs": 0.2,
+          "commandMs": 47.5,
+          "optionsMs": 13.4,
+          "hostWaitMs": 65.8,
+          "uiMs": 4.2,
+          "totalMs": 70.1,
+          "hostResidualMs": 4.9
+        },
+        {
+          "lane": "thief2",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 6,
+          "x": "4",
+          "y": "3",
+          "requestFrame": 1977,
+          "publicationFrame": 1989,
+          "workerFrames": 12,
+          "ackQueuedMs": 0.9,
+          "captureMs": 0.4,
+          "commandMs": 82.6,
+          "optionsMs": 39.5,
+          "hostWaitMs": 130.2,
+          "uiMs": 4.7,
+          "totalMs": 135.2,
+          "hostResidualMs": 8.1
+        },
+        {
+          "lane": "reverse",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 21,
+          "x": "1",
+          "y": "7",
+          "requestFrame": 2718,
+          "publicationFrame": 2726,
+          "workerFrames": 8,
+          "ackQueuedMs": 0.6,
+          "captureMs": 0.3,
+          "commandMs": 59.7,
+          "optionsMs": 16.5,
+          "hostWaitMs": 85.0,
+          "uiMs": 5.9,
+          "totalMs": 91.1,
+          "hostResidualMs": 8.8
+        },
+        {
+          "lane": "reverse",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 22,
+          "x": "1",
+          "y": "6",
+          "requestFrame": 2727,
+          "publicationFrame": 2738,
+          "workerFrames": 11,
+          "ackQueuedMs": 0.7,
+          "captureMs": 0.2,
+          "commandMs": 81.4,
+          "optionsMs": 40.4,
+          "hostWaitMs": 124.7,
+          "uiMs": 5.1,
+          "totalMs": 130.0,
+          "hostResidualMs": 2.9
+        },
+        {
+          "lane": "cleric",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 5,
+          "x": "4",
+          "y": "1",
+          "requestFrame": 3083,
+          "publicationFrame": 3088,
+          "workerFrames": 5,
+          "ackQueuedMs": 0.8,
+          "captureMs": 0.2,
+          "commandMs": 44.7,
+          "optionsMs": 12.4,
+          "hostWaitMs": 67.7,
+          "uiMs": 5.1,
+          "totalMs": 73.0,
+          "hostResidualMs": 10.6
+        },
+        {
+          "lane": "cleric",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 6,
+          "x": "5",
+          "y": "1",
+          "requestFrame": 3089,
+          "publicationFrame": 3103,
+          "workerFrames": 14,
+          "ackQueuedMs": 0.6,
+          "captureMs": 0.2,
+          "commandMs": 91.8,
+          "optionsMs": 23.4,
+          "hostWaitMs": 118.5,
+          "uiMs": 5.5,
+          "totalMs": 124.2,
+          "hostResidualMs": 3.3
+        },
+        {
+          "lane": "paladin",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 5,
+          "x": "3",
+          "y": "1",
+          "requestFrame": 3574,
+          "publicationFrame": 3582,
+          "workerFrames": 8,
+          "ackQueuedMs": 1.6,
+          "captureMs": 0.4,
+          "commandMs": 48.9,
+          "optionsMs": 15.2,
+          "hostWaitMs": 67.6,
+          "uiMs": 5.3,
+          "totalMs": 73.3,
+          "hostResidualMs": 3.5
+        },
+        {
+          "lane": "paladin",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 6,
+          "x": "2",
+          "y": "1",
+          "requestFrame": 3583,
+          "publicationFrame": 3596,
+          "workerFrames": 13,
+          "ackQueuedMs": 0.6,
+          "captureMs": 0.2,
+          "commandMs": 80.1,
+          "optionsMs": 32.3,
+          "hostWaitMs": 123.4,
+          "uiMs": 5.1,
+          "totalMs": 128.6,
+          "hostResidualMs": 11.0
+        }
+      ]
+    },
+    "m5": {
+      "firstToClock": [
+        {
+          "lane": "warm",
+          "frames": 0
+        },
+        {
+          "lane": "thief",
+          "frames": 0
+        },
+        {
+          "lane": "soldier",
+          "frames": 0
+        },
+        {
+          "lane": "stop",
+          "frames": 0
+        },
+        {
+          "lane": "thief2",
+          "frames": 0
+        },
+        {
+          "lane": "reverse",
+          "frames": 0
+        },
+        {
+          "lane": "cleric",
+          "frames": 0
+        },
+        {
+          "lane": "paladin",
+          "frames": 0
+        }
+      ],
+      "hashes": {
+        "cleric.ddsave": "3a165f223e830af767722fb6889c916e155703bebe5a3a44f869cca3e3447b55",
+        "cleric.tsv": "bacb33a6b7782cbf3962301767be0772c532968177d03169d881ca41e25654d6",
+        "components.tsv": "9d04df4ceb2839b6cf4b7986d1130b41f14244712c9c6ff889b7f15a7c4a32ee",
+        "editor.log": "94aadeb0c31159b837cf3e4443a052639d5cfa34f881ec64129171b437e26097",
+        "OrdinaryProbe.cs.txt": "f16bed90716d9618d76368bbfbd64b99344d0382a9a45a4464cb29301483ed54",
+        "paladin.ddsave": "ce782f35416497ba294a1ccf591eab854101de81418ebc411b559b33ded65cfe",
+        "paladin.tsv": "a7f4dfa8cc12d0cca43a5952e4d26312dacd3a61670bc6010ab1632a88b015f1",
+        "play.txt": "fdb34d8df48ce39f20e77d746a8a27b979844f5df0af908bf4ad1a677cf5f79e",
+        "reverse.ddsave": "6dea0f8c686f9779f634647b37a04f6aacdfe34f02c5aaf389aaa8f69775165f",
+        "reverse.tsv": "27fef2805f348bd0f0c72c961b0c3e78b1a4a77a26dadd64d2ea59d2ce0a87bf",
+        "soldier.ddsave": "44cde9d9573818959f88311b26781e10f20069bcebd79e2dfb0d1b7bc6a3a847",
+        "soldier.tsv": "3a68fc6f4c5f89301b0909485f6c21ac72901c39c4ead3beb3da4473ee01b506",
+        "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+        "stop.ddsave": "b4abffe9a7ac4499f59485766507ee3b93729b5661f8c9e9ef08133034f8aef7",
+        "stop.tsv": "978861acb1bd9ae696caf82b752d00dc5e0b2a8ef1b753ea67252b22dee3e7e9",
+        "thief.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+        "thief.tsv": "540a916a1ad4b3c851b81e9f11fbf1648bf0b432f22ac1a3571bc22e0b972cc4",
+        "thief2.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+        "thief2.tsv": "85acd759b54acd79aa647b33dc435b0cabe3ca34a2817ba15ba32896a30ab927",
+        "warm.ddsave": "d97de1c93f8651bad9878bbea00cda4840276ec28eb96c3686f199e9a2eae075",
+        "warm.tsv": "32c77560d6f12b1f1c7e03b8a24b184f3c28036e916fb261a834b14e7c84fc4a"
+      },
+      "groups": {
+        "firstPair": {
+          "BeginWorldStep": {
+            "n": 6,
+            "workerFrames": {
+              "total": 44,
+              "mean": 7.333,
+              "median": 7.5,
+              "p95": 9
+            },
+            "ackQueuedMs": {
+              "total": 5.7,
+              "mean": 0.95,
+              "median": 0.85,
+              "p95": 1.7
+            },
+            "captureMs": {
+              "total": 1.9,
+              "mean": 0.317,
+              "median": 0.2,
+              "p95": 0.6
+            },
+            "commandMs": {
+              "total": 290.1,
+              "mean": 48.35,
+              "median": 47.1,
+              "p95": 57.6
+            },
+            "optionsMs": {
+              "total": 94.9,
+              "mean": 15.817,
+              "median": 13.35,
+              "p95": 23.6
+            },
+            "hostWaitMs": {
+              "total": 421.3,
+              "mean": 70.217,
+              "median": 68.2,
+              "p95": 84.3
+            },
+            "uiMs": {
+              "total": 24.6,
+              "mean": 4.1,
+              "median": 4.0,
+              "p95": 4.7
+            },
+            "totalMs": {
+              "total": 447.5,
+              "mean": 74.583,
+              "median": 72.65,
+              "p95": 88.7
+            },
+            "hostResidualMs": {
+              "total": 36.3,
+              "mean": 6.05,
+              "median": 6.65,
+              "p95": 9.3
+            }
+          },
+          "AdvanceClock": {
+            "n": 6,
+            "workerFrames": {
+              "total": 77,
+              "mean": 12.833,
+              "median": 12.0,
+              "p95": 16
+            },
+            "ackQueuedMs": {
+              "total": 11.7,
+              "mean": 1.95,
+              "median": 0.8,
+              "p95": 7.6
+            },
+            "captureMs": {
+              "total": 1.5,
+              "mean": 0.25,
+              "median": 0.2,
+              "p95": 0.4
+            },
+            "commandMs": {
+              "total": 541.5,
+              "mean": 90.25,
+              "median": 80.2,
+              "p95": 121.4
+            },
+            "optionsMs": {
+              "total": 253.6,
+              "mean": 42.267,
+              "median": 39.85,
+              "p95": 80.2
+            },
+            "hostWaitMs": {
+              "total": 837.8,
+              "mean": 139.633,
+              "median": 127.0,
+              "p95": 201.5
+            },
+            "uiMs": {
+              "total": 71.8,
+              "mean": 11.967,
+              "median": 4.5,
+              "p95": 50.1
+            },
+            "totalMs": {
+              "total": 910.9,
+              "mean": 151.817,
+              "median": 131.7,
+              "p95": 251.8
+            },
+            "hostResidualMs": {
+              "total": 42.7,
+              "mean": 7.117,
+              "median": 7.2,
+              "p95": 9.1
+            }
+          },
+          "combined": {
+            "n": 12,
+            "workerFrames": {
+              "total": 121,
+              "mean": 10.083,
+              "median": 9.5,
+              "p95": 16
+            },
+            "ackQueuedMs": {
+              "total": 17.4,
+              "mean": 1.45,
+              "median": 0.8,
+              "p95": 7.6
+            },
+            "captureMs": {
+              "total": 3.4,
+              "mean": 0.283,
+              "median": 0.2,
+              "p95": 0.6
+            },
+            "commandMs": {
+              "total": 831.6,
+              "mean": 69.3,
+              "median": 64.05,
+              "p95": 121.4
+            },
+            "optionsMs": {
+              "total": 348.5,
+              "mean": 29.042,
+              "median": 22.6,
+              "p95": 80.2
+            },
+            "hostWaitMs": {
+              "total": 1259.1,
+              "mean": 104.925,
+              "median": 94.5,
+              "p95": 201.5
+            },
+            "uiMs": {
+              "total": 96.4,
+              "mean": 8.033,
+              "median": 4.25,
+              "p95": 50.1
+            },
+            "totalMs": {
+              "total": 1358.4,
+              "mean": 113.2,
+              "median": 98.7,
+              "p95": 251.8
+            },
+            "hostResidualMs": {
+              "total": 79.0,
+              "mean": 6.583,
+              "median": 6.9,
+              "p95": 9.3
+            }
+          }
+        },
+        "all": {
+          "BeginWorldStep": {
+            "n": 47,
+            "workerFrames": {
+              "total": 286,
+              "mean": 6.085,
+              "median": 6,
+              "p95": 8
+            },
+            "ackQueuedMs": {
+              "total": 40.2,
+              "mean": 0.855,
+              "median": 0.8,
+              "p95": 1.3
+            },
+            "captureMs": {
+              "total": 12.5,
+              "mean": 0.266,
+              "median": 0.2,
+              "p95": 0.5
+            },
+            "commandMs": {
+              "total": 2338.5,
+              "mean": 49.755,
+              "median": 48.0,
+              "p95": 58.8
+            },
+            "optionsMs": {
+              "total": 662.4,
+              "mean": 14.094,
+              "median": 13.6,
+              "p95": 19.2
+            },
+            "hostWaitMs": {
+              "total": 3311.6,
+              "mean": 70.46,
+              "median": 69.8,
+              "p95": 84.3
+            },
+            "uiMs": {
+              "total": 199.0,
+              "mean": 4.234,
+              "median": 4.2,
+              "p95": 4.9
+            },
+            "totalMs": {
+              "total": 3522.9,
+              "mean": 74.955,
+              "median": 74.7,
+              "p95": 88.9
+            },
+            "hostResidualMs": {
+              "total": 310.7,
+              "mean": 6.611,
+              "median": 6.7,
+              "p95": 13.2
+            }
+          },
+          "AdvanceClock": {
+            "n": 52,
+            "workerFrames": {
+              "total": 594,
+              "mean": 11.423,
+              "median": 11.0,
+              "p95": 16
+            },
+            "ackQueuedMs": {
+              "total": 40.6,
+              "mean": 0.781,
+              "median": 0.6,
+              "p95": 1.2
+            },
+            "captureMs": {
+              "total": 11.2,
+              "mean": 0.215,
+              "median": 0.2,
+              "p95": 0.3
+            },
+            "commandMs": {
+              "total": 4479.4,
+              "mean": 86.142,
+              "median": 80.85,
+              "p95": 116.3
+            },
+            "optionsMs": {
+              "total": 1867.6,
+              "mean": 35.915,
+              "median": 34.35,
+              "p95": 54.6
+            },
+            "hostWaitMs": {
+              "total": 6643.0,
+              "mean": 127.75,
+              "median": 122.3,
+              "p95": 177.2
+            },
+            "uiMs": {
+              "total": 281.0,
+              "mean": 5.404,
+              "median": 4.55,
+              "p95": 6.3
+            },
+            "totalMs": {
+              "total": 6934.3,
+              "mean": 133.352,
+              "median": 127.45,
+              "p95": 182.1
+            },
+            "hostResidualMs": {
+              "total": 296.0,
+              "mean": 5.692,
+              "median": 5.1,
+              "p95": 10.7
+            }
+          },
+          "combined": {
+            "n": 99,
+            "workerFrames": {
+              "total": 880,
+              "mean": 8.889,
+              "median": 9,
+              "p95": 16
+            },
+            "ackQueuedMs": {
+              "total": 80.8,
+              "mean": 0.816,
+              "median": 0.6,
+              "p95": 1.3
+            },
+            "captureMs": {
+              "total": 23.7,
+              "mean": 0.239,
+              "median": 0.2,
+              "p95": 0.5
+            },
+            "commandMs": {
+              "total": 6817.9,
+              "mean": 68.868,
+              "median": 67.8,
+              "p95": 113.8
+            },
+            "optionsMs": {
+              "total": 2530.0,
+              "mean": 25.556,
+              "median": 18.9,
+              "p95": 52.1
+            },
+            "hostWaitMs": {
+              "total": 9954.6,
+              "mean": 100.552,
+              "median": 97.6,
+              "p95": 173.7
+            },
+            "uiMs": {
+              "total": 480.0,
+              "mean": 4.848,
+              "median": 4.3,
+              "p95": 5.6
+            },
+            "totalMs": {
+              "total": 10457.2,
+              "mean": 105.628,
+              "median": 102.4,
+              "p95": 178.2
+            },
+            "hostResidualMs": {
+              "total": 606.7,
+              "mean": 6.128,
+              "median": 6.2,
+              "p95": 11.3
+            }
+          }
+        }
+      },
+      "first": [
+        {
+          "lane": "thief",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 5,
+          "x": "4",
+          "y": "2",
+          "requestFrame": 659,
+          "publicationFrame": 667,
+          "workerFrames": 8,
+          "ackQueuedMs": 1.2,
+          "captureMs": 0.5,
+          "commandMs": 57.6,
+          "optionsMs": 23.6,
+          "hostWaitMs": 84.3,
+          "uiMs": 4.0,
+          "totalMs": 88.7,
+          "hostResidualMs": 3.1
+        },
+        {
+          "lane": "thief",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 6,
+          "x": "4",
+          "y": "3",
+          "requestFrame": 667,
+          "publicationFrame": 683,
+          "workerFrames": 16,
+          "ackQueuedMs": 7.6,
+          "captureMs": 0.2,
+          "commandMs": 113.8,
+          "optionsMs": 80.2,
+          "hostWaitMs": 201.5,
+          "uiMs": 50.1,
+          "totalMs": 251.8,
+          "hostResidualMs": 7.5
+        },
+        {
+          "lane": "soldier",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 5,
+          "x": "3",
+          "y": "2",
+          "requestFrame": 1288,
+          "publicationFrame": 1296,
+          "workerFrames": 8,
+          "ackQueuedMs": 0.6,
+          "captureMs": 0.2,
+          "commandMs": 48.0,
+          "optionsMs": 13.3,
+          "hostWaitMs": 67.7,
+          "uiMs": 4.3,
+          "totalMs": 72.1,
+          "hostResidualMs": 6.4
+        },
+        {
+          "lane": "soldier",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 6,
+          "x": "3",
+          "y": "3",
+          "requestFrame": 1296,
+          "publicationFrame": 1312,
+          "workerFrames": 16,
+          "ackQueuedMs": 0.6,
+          "captureMs": 0.2,
+          "commandMs": 121.4,
+          "optionsMs": 42.1,
+          "hostWaitMs": 172.6,
+          "uiMs": 4.2,
+          "totalMs": 177.0,
+          "hostResidualMs": 9.1
+        },
+        {
+          "lane": "thief2",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 5,
+          "x": "4",
+          "y": "2",
+          "requestFrame": 1942,
+          "publicationFrame": 1949,
+          "workerFrames": 7,
+          "ackQueuedMs": 1.0,
+          "captureMs": 0.6,
+          "commandMs": 46.0,
+          "optionsMs": 13.4,
+          "hostWaitMs": 68.7,
+          "uiMs": 3.9,
+          "totalMs": 73.2,
+          "hostResidualMs": 9.3
+        },
+        {
+          "lane": "thief2",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 6,
+          "x": "4",
+          "y": "3",
+          "requestFrame": 1949,
+          "publicationFrame": 1961,
+          "workerFrames": 12,
+          "ackQueuedMs": 0.8,
+          "captureMs": 0.2,
+          "commandMs": 84.2,
+          "optionsMs": 37.6,
+          "hostWaitMs": 128.3,
+          "uiMs": 4.6,
+          "totalMs": 133.0,
+          "hostResidualMs": 6.5
+        },
+        {
+          "lane": "reverse",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 21,
+          "x": "1",
+          "y": "7",
+          "requestFrame": 2672,
+          "publicationFrame": 2678,
+          "workerFrames": 6,
+          "ackQueuedMs": 0.7,
+          "captureMs": 0.2,
+          "commandMs": 46.3,
+          "optionsMs": 12.6,
+          "hostWaitMs": 65.8,
+          "uiMs": 4.0,
+          "totalMs": 70.0,
+          "hostResidualMs": 6.9
+        },
+        {
+          "lane": "reverse",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 22,
+          "x": "1",
+          "y": "6",
+          "requestFrame": 2678,
+          "publicationFrame": 2689,
+          "workerFrames": 11,
+          "ackQueuedMs": 0.8,
+          "captureMs": 0.3,
+          "commandMs": 76.2,
+          "optionsMs": 42.6,
+          "hostWaitMs": 125.7,
+          "uiMs": 4.4,
+          "totalMs": 130.4,
+          "hostResidualMs": 6.9
+        },
+        {
+          "lane": "cleric",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 5,
+          "x": "4",
+          "y": "1",
+          "requestFrame": 3024,
+          "publicationFrame": 3033,
+          "workerFrames": 9,
+          "ackQueuedMs": 0.5,
+          "captureMs": 0.2,
+          "commandMs": 47.9,
+          "optionsMs": 19.2,
+          "hostWaitMs": 74.3,
+          "uiMs": 4.7,
+          "totalMs": 79.1,
+          "hostResidualMs": 7.2
+        },
+        {
+          "lane": "cleric",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 6,
+          "x": "5",
+          "y": "1",
+          "requestFrame": 3033,
+          "publicationFrame": 3045,
+          "workerFrames": 12,
+          "ackQueuedMs": 1.3,
+          "captureMs": 0.4,
+          "commandMs": 75.4,
+          "optionsMs": 21.6,
+          "hostWaitMs": 105.0,
+          "uiMs": 4.6,
+          "totalMs": 110.0,
+          "hostResidualMs": 8.0
+        },
+        {
+          "lane": "paladin",
+          "stepIndex": 0,
+          "kind": "BeginWorldStep",
+          "revision": 5,
+          "x": "3",
+          "y": "1",
+          "requestFrame": 3503,
+          "publicationFrame": 3509,
+          "workerFrames": 6,
+          "ackQueuedMs": 1.7,
+          "captureMs": 0.2,
+          "commandMs": 44.3,
+          "optionsMs": 12.8,
+          "hostWaitMs": 60.5,
+          "uiMs": 3.7,
+          "totalMs": 64.4,
+          "hostResidualMs": 3.4
+        },
+        {
+          "lane": "paladin",
+          "stepIndex": 1,
+          "kind": "AdvanceClock",
+          "revision": 6,
+          "x": "2",
+          "y": "1",
+          "requestFrame": 3509,
+          "publicationFrame": 3519,
+          "workerFrames": 10,
+          "ackQueuedMs": 0.6,
+          "captureMs": 0.2,
+          "commandMs": 70.5,
+          "optionsMs": 29.5,
+          "hostWaitMs": 104.7,
+          "uiMs": 3.9,
+          "totalMs": 108.7,
+          "hostResidualMs": 4.7
+        }
+      ]
+    }
+  }
+}

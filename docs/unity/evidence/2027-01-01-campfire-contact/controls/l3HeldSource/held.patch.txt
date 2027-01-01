@@ -1,0 +1,25 @@
+--- com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
++++ com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
+@@ -1233,7 +1233,7 @@
+                             int yGoal=firstClock?before.WorldTraversals[0].ToY:command.Y;
+                             if(eligible&&publishedState.Actors.Any(x=>x.Id==selection&&x.X==xGoal&&x.Y==yGoal)
+                                 &&publishedState.Lives.Any(x=>x.ActorId==selection&&!x.Dead&&x.Hp>0))
+-                                System.Threading.Volatile.Write(ref paidStep,publishedState.Copy());
++                                {System.Threading.Volatile.Write(ref paidStep,publishedState.Copy());RelayProbe.BeforeWarm();}
+                         }
+                         WarmChoices(owner,selection,publishedState);
+                         notificationState=owner.Capture();
+--- com.decennium.foundation/Laboratory/Unity/CampfireTacticalWorld.cs
++++ com.decennium.foundation/Laboratory/Unity/CampfireTacticalWorld.cs
+@@ -484,6 +484,11 @@
+                 ||end==body.Destination)return;
+             lastPaidRevision=body.PaidThrough=paid.Revision;
+             SetStride(body,paid,id,end,false);
++            if(RelayProbe.StaleControl&&paid.Revision==142&&current.Revision==141&&id==CampfireSourceRosterContent.Paladin){
++                RelayProbe.Injections++;
++                Synchronize(current);
++                RelayProbe.release.Set();
++            }
+         }
+ 
+         private void Synchronize(Snapshot s,bool replacement=false)

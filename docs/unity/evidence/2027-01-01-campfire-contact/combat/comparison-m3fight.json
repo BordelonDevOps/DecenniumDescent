@@ -1,0 +1,513 @@
+{
+  "baseline": {
+    "driverCompleted": true,
+    "issues": [],
+    "r0": 122,
+    "last": 630,
+    "summary": "5361a672e18ae2366dc93b6238e97cb93c6f8b77075cb6f6ae53ecdd1494f0dd",
+    "commands": "26550d08c3b27d82953f781e6ef60195c226e83c55be0bb29b16b742dc63c555",
+    "terminal": "2560e5763f6af994246e77d792bad7a6c22fa253f01bf9d3d9646ce759c34896",
+    "replay": "2560e5763f6af994246e77d792bad7a6c22fa253f01bf9d3d9646ce759c34896",
+    "opening": "fda358bf4ade92b7cdabf65f5ed9a14c0ffba47f5703de7835ed1f583df1cedb",
+    "time": 300378.0486,
+    "frames": {
+      "n": 25994,
+      "median": 11.412,
+      "p95": 15.829,
+      "max": 76.585,
+      "total": 301561.672
+    },
+    "transitionCounts": {
+      "pending+": 46,
+      "pending-": 46,
+      "guard+": 14,
+      "incoming": 33,
+      "guard-": 13,
+      "contact": 3,
+      "protect+": 1,
+      "protect-": 1
+    },
+    "partyMovement": {
+      "counts": {
+        "thief": 31,
+        "cleric": 1,
+        "soldier": 4,
+        "paladin": 5
+      },
+      "notSampledBeforeNextStep": [
+        154,
+        252,
+        333,
+        427,
+        428,
+        484,
+        591,
+        592,
+        610,
+        611,
+        612,
+        620,
+        621
+      ],
+      "notSampledWithin2600ms": [
+        252,
+        333,
+        427,
+        428,
+        484,
+        620
+      ],
+      "missedIncludingInterpolatedSegments": [],
+      "rootFromNotificationMs": {
+        "n": 41,
+        "median": 28.408,
+        "p95": 35.494,
+        "max": 42.529,
+        "total": 1131.488
+      },
+      "footFromNotificationMs": {
+        "n": 41,
+        "median": 27.481,
+        "p95": 35.494,
+        "max": 42.529,
+        "total": 1117.462
+      },
+      "arrivalFromNotificationMs": {
+        "n": 28,
+        "median": 582.356,
+        "p95": 783.569,
+        "max": 894.081,
+        "total": 16530.017
+      },
+      "requestFrameToRootMs": {
+        "n": 41,
+        "median": 241.318,
+        "p95": 336.259,
+        "max": 372.739,
+        "total": 9804.967
+      },
+      "requestFrameToFootMs": {
+        "n": 41,
+        "median": 241.318,
+        "p95": 336.259,
+        "max": 372.739,
+        "total": 9790.942
+      }
+    },
+    "roles": {
+      "all": {
+        "published": {
+          "n": 508,
+          "median": 24.9097,
+          "p95": 35.5785,
+          "peak": 73.2129,
+          "over50": 6,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 508,
+          "median": 123.75,
+          "p95": 220.8,
+          "peak": 489.3
+        },
+        "optionsMs": {
+          "n": 508,
+          "median": 10.0,
+          "p95": 93.8,
+          "peak": 242.8
+        },
+        "uiMs": {
+          "n": 508,
+          "median": 5.2,
+          "p95": 9.4,
+          "peak": 40.9
+        },
+        "totalMs": {
+          "n": 508,
+          "median": 163.35,
+          "p95": 290.9,
+          "peak": 503.2
+        }
+      },
+      "late": {
+        "published": {
+          "n": 180,
+          "median": 25.8619,
+          "p95": 35.5785,
+          "peak": 64.7136,
+          "over50": 2,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 180,
+          "median": 150.0,
+          "p95": 239.0,
+          "peak": 489.3
+        },
+        "optionsMs": {
+          "n": 180,
+          "median": 30.5,
+          "p95": 90.7,
+          "peak": 190.5
+        },
+        "uiMs": {
+          "n": 180,
+          "median": 6.3,
+          "p95": 9.7,
+          "peak": 40.9
+        },
+        "totalMs": {
+          "n": 180,
+          "median": 198.2,
+          "p95": 303.8,
+          "peak": 503.2
+        }
+      },
+      "enemy": {
+        "published": {
+          "n": 211,
+          "median": 24.3645,
+          "p95": 36.7376,
+          "peak": 62.7918,
+          "over50": 2,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 211,
+          "median": 127.4,
+          "p95": 239.0,
+          "peak": 489.3
+        },
+        "optionsMs": {
+          "n": 211,
+          "median": 1.4,
+          "p95": 59.0,
+          "peak": 196.9
+        },
+        "uiMs": {
+          "n": 211,
+          "median": 5.1,
+          "p95": 9.7,
+          "peak": 24.5
+        },
+        "totalMs": {
+          "n": 211,
+          "median": 152.6,
+          "p95": 275.2,
+          "peak": 503.2
+        }
+      },
+      "party": {
+        "published": {
+          "n": 297,
+          "median": 25.0402,
+          "p95": 35.2467,
+          "peak": 73.2129,
+          "over50": 4,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 297,
+          "median": 121.0,
+          "p95": 202.1,
+          "peak": 440.3
+        },
+        "optionsMs": {
+          "n": 297,
+          "median": 34.8,
+          "p95": 104.2,
+          "peak": 242.8
+        },
+        "uiMs": {
+          "n": 297,
+          "median": 5.3,
+          "p95": 9.1,
+          "peak": 40.9
+        },
+        "totalMs": {
+          "n": 297,
+          "median": 174.6,
+          "p95": 296.2,
+          "peak": 460.1
+        }
+      }
+    }
+  },
+  "test": {
+    "driverCompleted": true,
+    "issues": [],
+    "r0": 122,
+    "last": 630,
+    "summary": "98761d0d21cf3d3929023c0bbe673d542466a894cc241d5ae6048ab38a3db6cd",
+    "commands": "7ec568e7e503129202cfed18067817cac909fbc9265259c951a6665e835a65c7",
+    "terminal": "2560e5763f6af994246e77d792bad7a6c22fa253f01bf9d3d9646ce759c34896",
+    "replay": "2560e5763f6af994246e77d792bad7a6c22fa253f01bf9d3d9646ce759c34896",
+    "opening": "fda358bf4ade92b7cdabf65f5ed9a14c0ffba47f5703de7835ed1f583df1cedb",
+    "time": 270170.348,
+    "frames": {
+      "n": 23543,
+      "median": 11.227,
+      "p95": 17.226,
+      "max": 84.822,
+      "total": 271363.298
+    },
+    "transitionCounts": {
+      "pending+": 46,
+      "pending-": 46,
+      "guard+": 14,
+      "incoming": 33,
+      "guard-": 13,
+      "contact": 3,
+      "protect+": 1,
+      "protect-": 1
+    },
+    "partyMovement": {
+      "counts": {
+        "thief": 31,
+        "cleric": 1,
+        "soldier": 4,
+        "paladin": 5
+      },
+      "notSampledBeforeNextStep": [
+        154,
+        252,
+        333,
+        428,
+        592,
+        610,
+        612,
+        620,
+        621
+      ],
+      "notSampledWithin2600ms": [
+        252,
+        333,
+        428
+      ],
+      "missedIncludingInterpolatedSegments": [],
+      "rootFromNotificationMs": {
+        "n": 41,
+        "median": 29.348,
+        "p95": 35.709,
+        "max": 42.196,
+        "total": 1191.85
+      },
+      "footFromNotificationMs": {
+        "n": 41,
+        "median": 28.317,
+        "p95": 35.709,
+        "max": 42.196,
+        "total": 1144.128
+      },
+      "arrivalFromNotificationMs": {
+        "n": 32,
+        "median": 582.389,
+        "p95": 786.582,
+        "max": 898.885,
+        "total": 18978.592
+      },
+      "requestFrameToRootMs": {
+        "n": 41,
+        "median": 254.64,
+        "p95": 433.578,
+        "max": 941.933,
+        "total": 11771.031
+      },
+      "requestFrameToFootMs": {
+        "n": 41,
+        "median": 254.64,
+        "p95": 424.993,
+        "max": 941.933,
+        "total": 11723.309
+      }
+    },
+    "roles": {
+      "all": {
+        "published": {
+          "n": 508,
+          "median": 25.4353,
+          "p95": 37.832,
+          "peak": 84.822,
+          "over50": 9,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 508,
+          "median": 131.6,
+          "p95": 232.3,
+          "peak": 462.2
+        },
+        "optionsMs": {
+          "n": 508,
+          "median": 11.2,
+          "p95": 114.7,
+          "peak": 426.5
+        },
+        "uiMs": {
+          "n": 508,
+          "median": 5.3,
+          "p95": 11.2,
+          "peak": 37.7
+        },
+        "totalMs": {
+          "n": 508,
+          "median": 175.35,
+          "p95": 305.3,
+          "peak": 896.7
+        }
+      },
+      "late": {
+        "published": {
+          "n": 180,
+          "median": 26.5799,
+          "p95": 37.9126,
+          "peak": 52.1056,
+          "over50": 3,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 180,
+          "median": 159.85,
+          "p95": 251.1,
+          "peak": 432.9
+        },
+        "optionsMs": {
+          "n": 180,
+          "median": 34.25,
+          "p95": 113.7,
+          "peak": 217.7
+        },
+        "uiMs": {
+          "n": 180,
+          "median": 6.7,
+          "p95": 11.9,
+          "peak": 23.0
+        },
+        "totalMs": {
+          "n": 180,
+          "median": 212.15,
+          "p95": 341.9,
+          "peak": 477.8
+        }
+      },
+      "enemy": {
+        "published": {
+          "n": 211,
+          "median": 25.8209,
+          "p95": 38.6612,
+          "peak": 55.9332,
+          "over50": 4,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 211,
+          "median": 135.4,
+          "p95": 233.4,
+          "peak": 376.0
+        },
+        "optionsMs": {
+          "n": 211,
+          "median": 1.5,
+          "p95": 60.9,
+          "peak": 183.0
+        },
+        "uiMs": {
+          "n": 211,
+          "median": 5.3,
+          "p95": 10.9,
+          "peak": 17.2
+        },
+        "totalMs": {
+          "n": 211,
+          "median": 156.9,
+          "p95": 277.6,
+          "peak": 398.1
+        }
+      },
+      "party": {
+        "published": {
+          "n": 297,
+          "median": 25.3487,
+          "p95": 36.9698,
+          "peak": 84.822,
+          "over50": 5,
+          "over100": 0
+        },
+        "commandMs": {
+          "n": 297,
+          "median": 127.7,
+          "p95": 228.7,
+          "peak": 462.2
+        },
+        "optionsMs": {
+          "n": 297,
+          "median": 39.0,
+          "p95": 146.3,
+          "peak": 426.5
+        },
+        "uiMs": {
+          "n": 297,
+          "median": 5.3,
+          "p95": 11.5,
+          "peak": 37.7
+        },
+        "totalMs": {
+          "n": 297,
+          "median": 185.6,
+          "p95": 329.6,
+          "peak": 896.7
+        }
+      }
+    }
+  },
+  "sameOpeningAsPaidTrial": true,
+  "notes": [
+    "Identical setup and content profile. All columns except frame number and elapsed time compared across 508 published combat commands.",
+    "The seed-1 fight uses a fresh session followed by one native BeginCampfireApproach at zero, shortest legal wait, Hide, equal movement vectors, Bloodleech, Overwatch at (9,6), Backstab on dwarf 03, Paladin declaration on dwarf 01. FullReplay and a fresh independent player receipt/StepEnemy run are byte comparisons within and across both builds.",
+    "Sampled in an isolated Editor, all timing data descriptive. Late group uses combat commands 307-486 per run.",
+    "The retained L3 baseline and candidate both validate the known seed 1 miss, including a matching prepared Backstab weapon and target, exact RNG states and a Bloodleech attempt. No changes to the timed loop or gameplay. Command digests use the listed field order, TAB delimiters, LF endings and no header."
+  ],
+  "sameCount": true,
+  "equal": {
+    "revision": true,
+    "round": true,
+    "actor": true,
+    "kind": true,
+    "target": true,
+    "pending": true,
+    "rng": true,
+    "paladin": true,
+    "cleric": true,
+    "soldier": true,
+    "thief": true,
+    "id": true
+  },
+  "differences": {},
+  "exactSelectedFieldsMatch": true,
+  "sameFormation": true,
+  "sameBytes": {
+    "opening.ddsave": true,
+    "terminal.ddsave": true,
+    "replay.ddsave": true
+  },
+  "commandFields": [
+    "revision",
+    "round",
+    "actor",
+    "kind",
+    "target",
+    "pending",
+    "rng",
+    "paladin",
+    "cleric",
+    "soldier",
+    "thief",
+    "id"
+  ],
+  "commandDigests": {
+    "l3fight": "bfefc4ea91c065b3ff7eff52082f4339e5b3fe0dc3ce422345847a5f5a277434",
+    "m3fight": "bfefc4ea91c065b3ff7eff52082f4339e5b3fe0dc3ce422345847a5f5a277434"
+  },
+  "preparedStrikeTest": true,
+  "rawTargetDifferences": []
+}

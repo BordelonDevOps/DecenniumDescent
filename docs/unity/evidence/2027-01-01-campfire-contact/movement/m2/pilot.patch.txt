@@ -1,0 +1,173 @@
+diff --git a/engine/com.decennium.foundation/Laboratory/Unity/CampfireCharacterMotion.cs b/engine/com.decennium.foundation/Laboratory/Unity/CampfireCharacterMotion.cs
+index 1eb1b0c56a57fa905df1761dadfb6a8c616fe544..e091e0ec3edaed5b38e263d6d96957c2ffbd37a8 100644
+--- a/engine/com.decennium.foundation/Laboratory/Unity/CampfireCharacterMotion.cs
++++ b/engine/com.decennium.foundation/Laboratory/Unity/CampfireCharacterMotion.cs
+@@ -243,7 +243,9 @@ namespace Decennium.Foundation.Laboratory
+             private float Period
+             {
+                 get{
+-                    float full=thief?1.58f:dwarf?1.43f:cleric?1.48f:1.535f;
++                    // Keep a short flight at a jog. A longer aerial stride leaves
++                    // both boots travelling through most of a tight bend.
++                    float full=thief?1.24f:dwarf?1.14f:cleric?1.16f:1.19f;
+                     return Mathf.Lerp(Mathf.Lerp(.96f,full,runBlend),.906f,sneak);
+                 }
+             }
+@@ -259,7 +261,7 @@ namespace Decennium.Foundation.Laboratory
+             // of toe-off. A frozen local offset would still travel with the hip.
+             private Vector3 SupportFoot(ref BootContact boot,Vector3 foot,float side,float swing)
+             {
+-                bool support=swing==0||swing>=Mathf.Lerp(.90f,.86f,sneak);
++                bool support=swing==0||swing>=Mathf.Lerp(.85f,.86f,sneak);
+                 if(support&&!boot.grounded){
+                     boot.point=frame.TransformPoint(foot*unit);
+                     boot.anchored=true;
+@@ -272,7 +274,10 @@ namespace Decennium.Foundation.Laboratory
+                 // comfortable reach even if the next frame arrives late.
+                 anchor.x=side*Mathf.Clamp(side*anchor.x,.026f,.222f);
+                 anchor.y=foot.y;
+-                anchor.z=Mathf.Clamp(anchor.z,-.25f,.254f);
++                // At toe-off the folded knee makes a little more reach
++                // available. Use it during the roll, never at flat contact.
++                float roll=Ease(foot.y,.06f,.106f);
++                anchor.z=Mathf.Clamp(anchor.z,-.25f-.042f*roll,.254f);
+                 float weight=support?1:1-Ease(swing,.072f,.39f);
+                 boot.applied=Vector3.ClampMagnitude(anchor-foot,.212f)*weight;
+                 return foot+boot.applied;
+@@ -280,7 +285,7 @@ namespace Decennium.Foundation.Laboratory
+ 
+             private Vector3 Step(ref BootContact boot,float side,float step,float lunge,float fallen,bool walking,float releaseStep,out Quaternion ankle)
+             {
+-                float contact=Mathf.Lerp(Mathf.Lerp(.49f,.436f,runBlend),.48f,sneak)/Period;
++                float contact=Mathf.Lerp(Mathf.Lerp(.49f,.412f,runBlend),.48f,sneak)/Period;
+                 float swing=Mathf.InverseLerp(contact,1,step);
+                 // A turn can carry the supporting heel across the body’s
+                 // centre line before nominal toe-off. Fold that leg earlier
+@@ -289,8 +294,8 @@ namespace Decennium.Foundation.Laboratory
+                 if(walking&&!landing){
+                     if(boot.grounded&&step<contact&&step>.075f&&boot.toeOff==0){
+                         var anchor=frame.InverseTransformPoint(boot.point)/unit;
+-                        if(anchor.z<(cleric?-.164f:-.18f)
+-                            ||anchor.z<-.047f&&side*anchor.x<.066f)
++                        if(anchor.z<Mathf.Lerp(-.158f,-.187f,sneak)
++                            ||anchor.z<-.036f&&side*anchor.x<.062f)
+                             boot.toeOff=step;
+                     }
+                     if(boot.toeOff>0){
+@@ -318,7 +323,7 @@ namespace Decennium.Foundation.Laboratory
+                 // Keep the toe near the ground and prolong double support when
+                 // creeping. The planted boot still tracks distance one-for-one.
+                 var run=new Vector3(side*(.085f+.014f*lift-.006f*sneak),
+-                    .06f+lift*Mathf.Lerp(.057f-.015f*sneak,dwarf?.132f:.148f,flight),Period*travel);
++                    .06f+lift*Mathf.Lerp(.057f-.015f*sneak,dwarf?.111f:.124f,flight),Period*travel);
+                 // Shorten the inside reach during the crossover. Keep each
+                 // knee on its own side while the supporting ankle stays planted.
+                 run.x+=Mathf.Clamp(run.z*stepDirection.x,-.05f,.05f);
+@@ -326,9 +331,13 @@ namespace Decennium.Foundation.Laboratory
+                 // Place the inside foot wider and closer to the hips on the
+                 // approach to a turn. Use the rendered turn, never a hidden
+                 // destination. Blend in during swing, before heel strike.
+-                float inside=Ease(side*body.Turn,.08f,.80f)*Ease(swing,.28f,.76f);
+-                run.x+=side*.075f*inside;
+-                run.z*=1-.22f*inside;
++                float plant=Ease(swing,.24f,.74f);
++                float inside=Ease(side*body.Turn,.04f,.48f)*plant;
++                float outside=Ease(-side*body.Turn,.025f,.32f)*plant;
++                // The outside heel needs room as it passes behind the
++                // rotating hips. Work the offset into swing, never stance.
++                run.x+=side*(.088f*inside+.060f*outside);
++                run.z*=1-.26f*inside;
+                 var foot=Vector3.Lerp(idle,run,stride);
+                 if(landing){
+                     // Finish the current swing, then transfer weight and bring
+@@ -598,7 +607,7 @@ namespace Decennium.Foundation.Laboratory
+                     .51f-crouch+.005f*breath-.025f*aim-.05f*hurt-.027f*work
+                         -(thief?.049f:.021f)*lunge-.017f*wind+.017f*restWeight*(dwarf?1:.32f),
+                     -.018f-.039f*wind+(thief?.163f:.121f)*lunge-.046f*hurt+.012f*cast-.019f*recoil);
+-                float suspension=Mathf.Lerp(.008f,thief?.016f:.018f,runBlend);
++                float suspension=Mathf.Lerp(.008f,thief?.013f:.014f,runBlend);
+                 pelvis.y=Mathf.Lerp(pelvis.y,(thief?.407f:.425f)+suspension*bob,stride);
+                 pelvis.x+=.022f*turn-.047f*pivot;
+                 pelvis.y-=.012f*Mathf.Abs(turn);
+diff --git a/engine/com.decennium.foundation/Laboratory/Unity/CampfirePointAndClick.cs b/engine/com.decennium.foundation/Laboratory/Unity/CampfirePointAndClick.cs
+index 5abe5959a52c463cf197cdf03f7ef090d97074f7..9da2591bfa2f37877f2906861527b1fa371a19a4 100644
+--- a/engine/com.decennium.foundation/Laboratory/Unity/CampfirePointAndClick.cs
++++ b/engine/com.decennium.foundation/Laboratory/Unity/CampfirePointAndClick.cs
+@@ -30,6 +30,12 @@ namespace Decennium.Foundation.Laboratory
+         private IReadOnlyList<Vector2Int> plannedView;
+         public IReadOnlyList<Vector2Int> PlannedCells=>plannedView??(plannedView=planned.AsReadOnly());
+         public long SubmittedSteps { get; private set; }
++        private long firstRequest=-1;
++
++        // An accepted ground click can shift the weight in place while
++        // BeginWorldStep runs. It is never a destination or a paid step.
++        internal bool StartingApproach(long revision)=>Active&&!stopAfterCommit&&ordinary
++            &&target==null&&firstRequest==revision&&planned.Count>0;
+ 
+         public void Configure(CampfireAmbushView source,Func<string,bool> isVisuallySettled)
+         {
+@@ -55,7 +61,7 @@ namespace Decennium.Foundation.Laboratory
+         }
+         public void Cancel(string reason="")
+         {
+-            Active=false;stopAfterCommit=false;actor=null;turnId=null;target=null;waitingMove=null;planned.Clear();
++            Active=false;firstRequest=-1;stopAfterCommit=false;actor=null;turnId=null;target=null;waitingMove=null;planned.Clear();
+             if(!string.IsNullOrEmpty(reason)){view?.StopTargetedApproach();Hint(reason);}
+         }
+         private void Hint(string message)
+@@ -311,6 +317,8 @@ namespace Decennium.Foundation.Laboratory
+             if(command==null){Cancel("Movement stopped: that step is no longer available.");return;}
+             long revision=s.Revision;
+             // No recursive submission from a commit event and no command retained between frames.
++            if(ordinary&&s==initialPlan&&command.Kind==CommandKind.BeginWorldStep)
++                firstRequest=revision;
+             view.ExecuteRouteStep(command,()=>FinishStep(revision));
+         }
+ 
+diff --git a/engine/com.decennium.foundation/Laboratory/Unity/CampfireTacticalWorld.cs b/engine/com.decennium.foundation/Laboratory/Unity/CampfireTacticalWorld.cs
+index 29d08529f9dd3acacda7a055e7bdcc7daff4d787..a893ee77cca1ee9660c1e6834535440c50f8190b 100644
+--- a/engine/com.decennium.foundation/Laboratory/Unity/CampfireTacticalWorld.cs
++++ b/engine/com.decennium.foundation/Laboratory/Unity/CampfireTacticalWorld.cs
+@@ -479,6 +479,16 @@ namespace Decennium.Foundation.Laboratory
+             var id=navigation.MovingActor;
+             if(!bodies.TryGetValue(id,out var body)||body.WalkDuration>0||body.ToBend
+                 ||body.Scouted||!body.Root.gameObject.activeInHierarchy)return;
++            // Give a valid manual approach an immediate weight shift.
++            // Only the published traversal may turn the body and only
++            // the clock's paid result can move it across the ground.
++            if(!body.AlignAtStart&&current.Encounter==null&&navigation.StartingApproach(current.Revision)
++                &&CampfireScoutedProfile.Staging(current)&&id==view.SelectedActor&&!view.AutoPartyEnabled){
++                var first=navigation.PlannedCells[0];
++                var direction=Position(first.x,first.y)-body.Destination;
++                body.OpenLeft=Vector3.SignedAngle(body.Root.forward,direction,Vector3.up)<-114;
++                body.AlignAtStart=true;
++            }
+             var paid=view.TakeCommittedStep(id);
+             if(paid==null||paid.Revision<=lastPaidRevision||!TryPresentedPosition(paid,id,out var end)
+                 ||end==body.Destination)return;
+diff --git a/engine/com.decennium.foundation/Laboratory/Unity/CampfireTurnControls.cs b/engine/com.decennium.foundation/Laboratory/Unity/CampfireTurnControls.cs
+index fabb28d52d6febe50d691ae6931d934df7565ddd..ce6fb714814bd1681150c8d1aa0c29f35580fffb 100644
+--- a/engine/com.decennium.foundation/Laboratory/Unity/CampfireTurnControls.cs
++++ b/engine/com.decennium.foundation/Laboratory/Unity/CampfireTurnControls.cs
+@@ -307,6 +307,21 @@ namespace Decennium.Foundation.Laboratory
+                 if(life.Dead||life.Hp==0)return CampfireSourceScenario.Party.Contains(actor)?.48f:.065f;
+                 return .14f;
+             }
++            // A Shield declaration and a decline are decisions, not the
++            // strike. Only shorten automatic waits while the original
++            // attacker still owns the pending strike. Its eventual impact,
++            // Cast Shield, and every manual response keep their full beat.
++            if(partyAuto){
++                var ward=presentation.SourceWard;
++                if(ward!=null&&ward.PendingRevision>0&&ward.PendingAttacker==actor){
++                    if(ward.ShieldPending&&command.Kind==CommandKind.AttackCreatureFeature
++                        &&command.Actor==actor&&ward.PendingRevision==presentation.Revision)return .24f;
++                    if(!ward.ShieldPending&&command.Kind==CommandKind.DeclineShield)return .16f;
++                }
++                // These selections update the HUD without an attack clip.
++                if(command.Kind==CommandKind.SelectMercyBeneficiaries
++                    ||command.Kind==CommandKind.DesignateOverwatch)return .32f;
++            }
+             if(command.Kind==CommandKind.SelectCombatStance)return .11f;
+             if(command.Kind==CommandKind.BeginWorldStep||command.Kind==CommandKind.TacticalStep)return .23f;
+             return .84f;

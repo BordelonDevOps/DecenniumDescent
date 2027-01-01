@@ -1,0 +1,11 @@
+--- com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
++++ com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
+@@ -1192,7 +1192,7 @@
+                     try{forecast=owner.PreviewAttack(command);}
+                     catch(InvalidOperationException){forecast=null;}
+                 }
+-                return owner.SubmitPlayer(command);
++                return route?RelayProbe.SubmitFirst(owner,command):owner.SubmitPlayer(command);
+             }
+             string selection=selected;
+             double commandMs=0,optionsMs=0;

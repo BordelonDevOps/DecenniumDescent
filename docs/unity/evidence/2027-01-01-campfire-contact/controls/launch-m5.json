@@ -1,0 +1,52 @@
+{
+  "completed": true,
+  "passes": 13,
+  "issues": [],
+  "trials": {
+    "stale": {
+      "frames": 146,
+      "heldFrames": 34,
+      "heldDurationMs": 366.1788,
+      "revisions": [
+        4
+      ],
+      "liftDuringHold": 0.021159,
+      "maxYawHeld": 0.0,
+      "observedQueue": false,
+      "queueWithdrawn": true,
+      "everAuto": false,
+      "maxRootDrift": 0.0,
+      "finalFrames": 43,
+      "finalMaxAnkleDistance": 1e-06,
+      "finalMaxLift": 0.0,
+      "finalIdle": true,
+      "save": "28582ab857030d0b36c9504b2f67a85fae51c3a4189ef61b4434eef1e4ceb8e2",
+      "trace": "00ad814fa06aa57d82806d0cf44caa1b209cfd0dbc07c341cc0000b820af755c"
+    },
+    "early": {
+      "frames": 159,
+      "heldFrames": 38,
+      "heldDurationMs": 451.2816,
+      "revisions": [
+        4,
+        5
+      ],
+      "liftDuringHold": 0.021158,
+      "maxYawHeld": 0.0,
+      "observedQueue": true,
+      "queueWithdrawn": true,
+      "everAuto": false,
+      "maxRootDrift": 0.0,
+      "finalFrames": 43,
+      "finalMaxAnkleDistance": 0.077177,
+      "finalMaxLift": 0.0,
+      "finalIdle": true,
+      "save": "e1a7e9ae33264ffcda8bf4cb4f1855b682fe89b5023493ac66b982d7ce5a47f2",
+      "trace": "94a366781469ec07cf8564e03a7378692c2cfbef4d4f9c9fa749027d7c0c4b7a"
+    }
+  },
+  "notes": [
+    "The only game hook in this isolated control is a first-step worker gate before native submission. The rejection variant deliberately submits the first movement with a stale expected revision to the true owner, not a simulated failure. The early variant queues Auto Party then issues right-click before that first request can commit.",
+    "A clean launch must keep the standing center fixed until movement payment. The stale command must leave the complete save unchanged and allow both ankles to settle within 0.002 units of their initial transform over the final 500 ms. The early cancel can produce one BeginWorldStep, leaving the traversal in progress until explicit clock action, without automating it. No response times from this gated test are used as normal gameplay timings."
+  ]
+}

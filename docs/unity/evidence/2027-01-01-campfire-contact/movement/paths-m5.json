@@ -1,0 +1,7510 @@
+{
+  "notes": [
+    "Distances use every sampled root segment, including turn and standstill frames. Each run starts fresh. The expected path is the published actor cell sequence. Each frame receives the distance allowance of every paid point at or below its HUD or paid ordinal. Error budget 0.001 world. Checked start, finish, paid corners, total travel and any early excess distance. For additional clock advances within a single traversal, fractions12.tsv contains exact world coordinates from replay of retained K2 save bytes through WorldPositionResolver. These coordinates only apply to byte-identical route saves. Stop and tactical lengths use committed cells only.",
+    "Per-frame ankle thresholds are relative to initial height in world units. Among ankles no higher than threshold in both frames, use the smaller horizontal displacement. Fast is over one world unit per second when the root moves over 0.0002. No-low periods matter because ankle height alone cannot establish contact."
+  ],
+  "runs": {
+    "l3": {
+      "warm": {
+        "sha256": "3b07dd3176939cf753e0b5d93a623326e2844f73a6c294d711302138fb9a89f0",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "authoritativeCells": 8.0,
+        "renderedCells": 8.0,
+        "startWorld": 0.0,
+        "endWorld": 0.0,
+        "cornerErrorsWorld": [
+          0.0,
+          0.0
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.220783,
+            "noLowMs": 291.4813,
+            "fastLowMs": 119.2092,
+            "maxWorld": 0.022996,
+            "largest": [
+              {
+                "frame": 306,
+                "dtMs": 15.6643,
+                "world": 0.022996,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.296159
+                ],
+                "yaw": 343.511
+              },
+              {
+                "frame": 307,
+                "dtMs": 8.6314,
+                "world": 0.02098,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.340003
+                ],
+                "yaw": 347.556
+              },
+              {
+                "frame": 81,
+                "dtMs": 11.9931,
+                "world": 0.01733,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.777171
+                ],
+                "yaw": 329.936
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.316082,
+            "noLowMs": 106.1241,
+            "fastLowMs": 175.5268,
+            "maxWorld": 0.022996,
+            "largest": [
+              {
+                "frame": 306,
+                "dtMs": 15.6643,
+                "world": 0.022996,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.296159
+                ],
+                "yaw": 343.511
+              },
+              {
+                "frame": 291,
+                "dtMs": 11.5799,
+                "world": 0.022426,
+                "foot": "footL",
+                "position": [
+                  -1.954376,
+                  2.15
+                ],
+                "yaw": 309.661
+              },
+              {
+                "frame": 82,
+                "dtMs": 11.551,
+                "world": 0.021335,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.801984
+                ],
+                "yaw": 328.468
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.58667,
+            "noLowMs": 0,
+            "fastLowMs": 281.6509,
+            "maxWorld": 0.039091,
+            "largest": [
+              {
+                "frame": 86,
+                "dtMs": 12.3051,
+                "world": 0.039091,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.896815
+                ],
+                "yaw": 323.177
+              },
+              {
+                "frame": 87,
+                "dtMs": 12.1723,
+                "world": 0.032677,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.920521
+                ],
+                "yaw": 321.962
+              },
+              {
+                "frame": 85,
+                "dtMs": 11.9457,
+                "world": 0.032339,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872859
+                ],
+                "yaw": 324.457
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.584047,
+            "noLowMs": 0,
+            "fastLowMs": 281.6509,
+            "maxWorld": 0.036467,
+            "largest": [
+              {
+                "frame": 86,
+                "dtMs": 12.3051,
+                "world": 0.036467,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.896815
+                ],
+                "yaw": 323.177
+              },
+              {
+                "frame": 87,
+                "dtMs": 12.1723,
+                "world": 0.032677,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.920521
+                ],
+                "yaw": 321.962
+              },
+              {
+                "frame": 85,
+                "dtMs": 11.9457,
+                "world": 0.032339,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872859
+                ],
+                "yaw": 324.457
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 0.584047,
+            "noLowMs": 0,
+            "fastLowMs": 281.6509,
+            "maxWorld": 0.036467,
+            "largest": [
+              {
+                "frame": 86,
+                "dtMs": 12.3051,
+                "world": 0.036467,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.896815
+                ],
+                "yaw": 323.177
+              },
+              {
+                "frame": 87,
+                "dtMs": 12.1723,
+                "world": 0.032677,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.920521
+                ],
+                "yaw": 321.962
+              },
+              {
+                "frame": 85,
+                "dtMs": 11.9457,
+                "world": 0.032339,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872859
+                ],
+                "yaw": 324.457
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 0.584047,
+            "noLowMs": 0,
+            "fastLowMs": 281.6509,
+            "maxWorld": 0.036467,
+            "largest": [
+              {
+                "frame": 86,
+                "dtMs": 12.3051,
+                "world": 0.036467,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.896815
+                ],
+                "yaw": 323.177
+              },
+              {
+                "frame": 87,
+                "dtMs": 12.1723,
+                "world": 0.032677,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.920521
+                ],
+                "yaw": 321.962
+              },
+              {
+                "frame": 85,
+                "dtMs": 11.9457,
+                "world": 0.032339,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872859
+                ],
+                "yaw": 324.457
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 0.584047,
+            "noLowMs": 0,
+            "fastLowMs": 281.6509,
+            "maxWorld": 0.036467,
+            "largest": [
+              {
+                "frame": 86,
+                "dtMs": 12.3051,
+                "world": 0.036467,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.896815
+                ],
+                "yaw": 323.177
+              },
+              {
+                "frame": 87,
+                "dtMs": 12.1723,
+                "world": 0.032677,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.920521
+                ],
+                "yaw": 321.962
+              },
+              {
+                "frame": 85,
+                "dtMs": 11.9457,
+                "world": 0.032339,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872859
+                ],
+                "yaw": 324.457
+              }
+            ]
+          }
+        }
+      },
+      "thief": {
+        "sha256": "d9436b351598791df5eb1a1851356a5848c987c51577a20cc80319c6cdaefa7f",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "authoritativeCells": 8.0,
+        "renderedCells": 8.0,
+        "startWorld": 0.0,
+        "endWorld": 0.0,
+        "cornerErrorsWorld": [
+          0.0,
+          0.0
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0.0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.227504,
+            "noLowMs": 309.1504,
+            "fastLowMs": 104.0103,
+            "maxWorld": 0.024477,
+            "largest": [
+              {
+                "frame": 299,
+                "dtMs": 12.1013,
+                "world": 0.024477,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.288722
+                ],
+                "yaw": 342.459
+              },
+              {
+                "frame": 282,
+                "dtMs": 11.9131,
+                "world": 0.022272,
+                "foot": "footL",
+                "position": [
+                  -1.895665,
+                  2.15
+                ],
+                "yaw": 306.786
+              },
+              {
+                "frame": 298,
+                "dtMs": 11.5483,
+                "world": 0.019589,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.256039
+                ],
+                "yaw": 338.372
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.292242,
+            "noLowMs": 106.5315,
+            "fastLowMs": 139.2388,
+            "maxWorld": 0.024477,
+            "largest": [
+              {
+                "frame": 299,
+                "dtMs": 12.1013,
+                "world": 0.024477,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.288722
+                ],
+                "yaw": 342.459
+              },
+              {
+                "frame": 284,
+                "dtMs": 11.3807,
+                "world": 0.024126,
+                "foot": "footL",
+                "position": [
+                  -1.941847,
+                  2.15
+                ],
+                "yaw": 309.096
+              },
+              {
+                "frame": 282,
+                "dtMs": 11.9131,
+                "world": 0.022272,
+                "foot": "footL",
+                "position": [
+                  -1.895665,
+                  2.15
+                ],
+                "yaw": 306.786
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.53742,
+            "noLowMs": 11.7741,
+            "fastLowMs": 233.9962,
+            "maxWorld": 0.035184,
+            "largest": [
+              {
+                "frame": 79,
+                "dtMs": 12.3628,
+                "world": 0.035184,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.898722
+                ],
+                "yaw": 323.072
+              },
+              {
+                "frame": 78,
+                "dtMs": 11.889,
+                "world": 0.034056,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.875592
+                ],
+                "yaw": 324.298
+              },
+              {
+                "frame": 288,
+                "dtMs": 11.5165,
+                "world": 0.033994,
+                "foot": "footR",
+                "position": [
+                  -2.028252,
+                  2.15
+                ],
+                "yaw": 312.76
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.563532,
+            "noLowMs": 0,
+            "fastLowMs": 245.7703,
+            "maxWorld": 0.035184,
+            "largest": [
+              {
+                "frame": 79,
+                "dtMs": 12.3628,
+                "world": 0.035184,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.898722
+                ],
+                "yaw": 323.072
+              },
+              {
+                "frame": 78,
+                "dtMs": 11.889,
+                "world": 0.034056,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.875592
+                ],
+                "yaw": 324.298
+              },
+              {
+                "frame": 288,
+                "dtMs": 11.5165,
+                "world": 0.031244,
+                "foot": "footL",
+                "position": [
+                  -2.028252,
+                  2.15
+                ],
+                "yaw": 312.76
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 0.563532,
+            "noLowMs": 0,
+            "fastLowMs": 245.7703,
+            "maxWorld": 0.035184,
+            "largest": [
+              {
+                "frame": 79,
+                "dtMs": 12.3628,
+                "world": 0.035184,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.898722
+                ],
+                "yaw": 323.072
+              },
+              {
+                "frame": 78,
+                "dtMs": 11.889,
+                "world": 0.034056,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.875592
+                ],
+                "yaw": 324.298
+              },
+              {
+                "frame": 288,
+                "dtMs": 11.5165,
+                "world": 0.031244,
+                "foot": "footL",
+                "position": [
+                  -2.028252,
+                  2.15
+                ],
+                "yaw": 312.76
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 0.563532,
+            "noLowMs": 0,
+            "fastLowMs": 245.7703,
+            "maxWorld": 0.035184,
+            "largest": [
+              {
+                "frame": 79,
+                "dtMs": 12.3628,
+                "world": 0.035184,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.898722
+                ],
+                "yaw": 323.072
+              },
+              {
+                "frame": 78,
+                "dtMs": 11.889,
+                "world": 0.034056,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.875592
+                ],
+                "yaw": 324.298
+              },
+              {
+                "frame": 288,
+                "dtMs": 11.5165,
+                "world": 0.031244,
+                "foot": "footL",
+                "position": [
+                  -2.028252,
+                  2.15
+                ],
+                "yaw": 312.76
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 0.563532,
+            "noLowMs": 0,
+            "fastLowMs": 245.7703,
+            "maxWorld": 0.035184,
+            "largest": [
+              {
+                "frame": 79,
+                "dtMs": 12.3628,
+                "world": 0.035184,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.898722
+                ],
+                "yaw": 323.072
+              },
+              {
+                "frame": 78,
+                "dtMs": 11.889,
+                "world": 0.034056,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.875592
+                ],
+                "yaw": 324.298
+              },
+              {
+                "frame": 288,
+                "dtMs": 11.5165,
+                "world": 0.031244,
+                "foot": "footL",
+                "position": [
+                  -2.028252,
+                  2.15
+                ],
+                "yaw": 312.76
+              }
+            ]
+          }
+        }
+      },
+      "soldier": {
+        "sha256": "5b45af480dbe4743b24e701f3291f20e1d5f684ed54d58da4e9ca9578b5acaaf",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              3,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            11
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            13
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            18
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            20
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            22
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              3,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              4.7,
+              3.0
+            ],
+            10
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            11
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            13
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              7.7,
+              3.0
+            ],
+            17
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            18
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            20
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            22
+          ]
+        ],
+        "authoritativeCells": 8.0,
+        "renderedCells": 8.0,
+        "startWorld": 0.0,
+        "endWorld": 1.7763568394002505e-15,
+        "cornerErrorsWorld": [
+          0.0,
+          1.7763568394002505e-15
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0.0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.029645,
+            "noLowMs": 1803.1787,
+            "fastLowMs": 0,
+            "maxWorld": 0.009859,
+            "largest": [
+              {
+                "frame": 74,
+                "dtMs": 12.0228,
+                "world": 0.009859,
+                "foot": "footL",
+                "position": [
+                  2.184887,
+                  2.15
+                ],
+                "yaw": 52.893
+              },
+              {
+                "frame": 72,
+                "dtMs": 11.4179,
+                "world": 0.00703,
+                "foot": "footL",
+                "position": [
+                  2.15,
+                  2.127473
+                ],
+                "yaw": 43.745
+              },
+              {
+                "frame": 274,
+                "dtMs": 7.783,
+                "world": 0.00644,
+                "foot": "footL",
+                "position": [
+                  12.16945,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.204288,
+            "noLowMs": 1583.1926,
+            "fastLowMs": 107.4331,
+            "maxWorld": 0.03104,
+            "largest": [
+              {
+                "frame": 316,
+                "dtMs": 10.1867,
+                "world": 0.03104,
+                "foot": "footR",
+                "position": [
+                  14.24352,
+                  2.15
+                ],
+                "yaw": 84.358
+              },
+              {
+                "frame": 112,
+                "dtMs": 12.1322,
+                "world": 0.02852,
+                "foot": "footR",
+                "position": [
+                  4.025564,
+                  2.15
+                ],
+                "yaw": 89.986
+              },
+              {
+                "frame": 376,
+                "dtMs": 11.6408,
+                "world": 0.01492,
+                "foot": "footR",
+                "position": [
+                  15.05,
+                  3.910167
+                ],
+                "yaw": 0.023
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 1.23157,
+            "noLowMs": 1209.5903,
+            "fastLowMs": 442.0471,
+            "maxWorld": 0.071135,
+            "largest": [
+              {
+                "frame": 273,
+                "dtMs": 8.3452,
+                "world": 0.071135,
+                "foot": "footL",
+                "position": [
+                  12.13411,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 325,
+                "dtMs": 7.1626,
+                "world": 0.068545,
+                "foot": "footL",
+                "position": [
+                  14.7033,
+                  2.15
+                ],
+                "yaw": 60.737
+              },
+              {
+                "frame": 85,
+                "dtMs": 13.6399,
+                "world": 0.056243,
+                "foot": "footL",
+                "position": [
+                  2.730776,
+                  2.15
+                ],
+                "yaw": 86.208
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 1.875491,
+            "noLowMs": 942.5867,
+            "fastLowMs": 627.133,
+            "maxWorld": 0.071135,
+            "largest": [
+              {
+                "frame": 273,
+                "dtMs": 8.3452,
+                "world": 0.071135,
+                "foot": "footL",
+                "position": [
+                  12.13411,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 325,
+                "dtMs": 7.1626,
+                "world": 0.068545,
+                "foot": "footL",
+                "position": [
+                  14.7033,
+                  2.15
+                ],
+                "yaw": 60.737
+              },
+              {
+                "frame": 144,
+                "dtMs": 11.7176,
+                "world": 0.059955,
+                "foot": "footR",
+                "position": [
+                  5.643123,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 3.63181,
+            "noLowMs": 551.1135,
+            "fastLowMs": 1006.8316,
+            "maxWorld": 0.08121,
+            "largest": [
+              {
+                "frame": 61,
+                "dtMs": 6.4602,
+                "world": 0.08121,
+                "foot": "footL",
+                "position": [
+                  2.15,
+                  1.783366
+                ],
+                "yaw": 27.559
+              },
+              {
+                "frame": 273,
+                "dtMs": 8.3452,
+                "world": 0.071135,
+                "foot": "footL",
+                "position": [
+                  12.13411,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 168,
+                "dtMs": 12.9042,
+                "world": 0.069817,
+                "foot": "footL",
+                "position": [
+                  6.842036,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 4.636885,
+            "noLowMs": 348.8155,
+            "fastLowMs": 1197.1865,
+            "maxWorld": 0.107023,
+            "largest": [
+              {
+                "frame": 142,
+                "dtMs": 6.1962,
+                "world": 0.107023,
+                "foot": "footR",
+                "position": [
+                  5.566607,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 61,
+                "dtMs": 6.4602,
+                "world": 0.08121,
+                "foot": "footL",
+                "position": [
+                  2.15,
+                  1.783366
+                ],
+                "yaw": 27.559
+              },
+              {
+                "frame": 218,
+                "dtMs": 11.7654,
+                "world": 0.073409,
+                "foot": "footL",
+                "position": [
+                  9.364652,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 5.97222,
+            "noLowMs": 0,
+            "fastLowMs": 1515.0383,
+            "maxWorld": 0.107023,
+            "largest": [
+              {
+                "frame": 142,
+                "dtMs": 6.1962,
+                "world": 0.107023,
+                "foot": "footR",
+                "position": [
+                  5.566607,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 61,
+                "dtMs": 6.4602,
+                "world": 0.08121,
+                "foot": "footL",
+                "position": [
+                  2.15,
+                  1.783366
+                ],
+                "yaw": 27.559
+              },
+              {
+                "frame": 243,
+                "dtMs": 11.9424,
+                "world": 0.079471,
+                "foot": "footR",
+                "position": [
+                  10.62179,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          }
+        }
+      },
+      "stop": {
+        "sha256": "69413818ca52b940c425b1ba3b97002eccf61c98946d9709779b946ea104e6ae",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ]
+        ],
+        "authoritativeCells": 1.0,
+        "renderedCells": 1.0,
+        "startWorld": 0.0,
+        "endWorld": 0.0,
+        "cornerErrorsWorld": [],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.001335,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.001335,
+            "largest": [
+              {
+                "frame": 45,
+                "dtMs": 11.6563,
+                "world": 0.001335,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.73874
+                ],
+                "yaw": 0.007
+              },
+              {
+                "frame": 20,
+                "dtMs": 8.672,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.013161
+                ],
+                "yaw": 1.411
+              },
+              {
+                "frame": 21,
+                "dtMs": 9.7247,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.021021
+                ],
+                "yaw": 1.205
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.001335,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.001335,
+            "largest": [
+              {
+                "frame": 45,
+                "dtMs": 11.6563,
+                "world": 0.001335,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.73874
+                ],
+                "yaw": 0.007
+              },
+              {
+                "frame": 20,
+                "dtMs": 8.672,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.013161
+                ],
+                "yaw": 1.411
+              },
+              {
+                "frame": 21,
+                "dtMs": 9.7247,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.021021
+                ],
+                "yaw": 1.205
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.001335,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.001335,
+            "largest": [
+              {
+                "frame": 45,
+                "dtMs": 11.6563,
+                "world": 0.001335,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.73874
+                ],
+                "yaw": 0.007
+              },
+              {
+                "frame": 20,
+                "dtMs": 8.672,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.013161
+                ],
+                "yaw": 1.411
+              },
+              {
+                "frame": 21,
+                "dtMs": 9.7247,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.021021
+                ],
+                "yaw": 1.205
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.001335,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.001335,
+            "largest": [
+              {
+                "frame": 45,
+                "dtMs": 11.6563,
+                "world": 0.001335,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.73874
+                ],
+                "yaw": 0.007
+              },
+              {
+                "frame": 20,
+                "dtMs": 8.672,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.013161
+                ],
+                "yaw": 1.411
+              },
+              {
+                "frame": 21,
+                "dtMs": 9.7247,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.021021
+                ],
+                "yaw": 1.205
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 0.001335,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.001335,
+            "largest": [
+              {
+                "frame": 45,
+                "dtMs": 11.6563,
+                "world": 0.001335,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.73874
+                ],
+                "yaw": 0.007
+              },
+              {
+                "frame": 20,
+                "dtMs": 8.672,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.013161
+                ],
+                "yaw": 1.411
+              },
+              {
+                "frame": 21,
+                "dtMs": 9.7247,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.021021
+                ],
+                "yaw": 1.205
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 0.001335,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.001335,
+            "largest": [
+              {
+                "frame": 45,
+                "dtMs": 11.6563,
+                "world": 0.001335,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.73874
+                ],
+                "yaw": 0.007
+              },
+              {
+                "frame": 20,
+                "dtMs": 8.672,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.013161
+                ],
+                "yaw": 1.411
+              },
+              {
+                "frame": 21,
+                "dtMs": 9.7247,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.021021
+                ],
+                "yaw": 1.205
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 0.001335,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.001335,
+            "largest": [
+              {
+                "frame": 45,
+                "dtMs": 11.6563,
+                "world": 0.001335,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.73874
+                ],
+                "yaw": 0.007
+              },
+              {
+                "frame": 20,
+                "dtMs": 8.672,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.013161
+                ],
+                "yaw": 1.411
+              },
+              {
+                "frame": 21,
+                "dtMs": 9.7247,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.021021
+                ],
+                "yaw": 1.205
+              }
+            ]
+          }
+        }
+      },
+      "thief2": {
+        "sha256": "47959d61922c6dbbc173a8d58d296993428e3782663f0de00029379d4e825cf8",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "authoritativeCells": 8.0,
+        "renderedCells": 8.0,
+        "startWorld": 0.0,
+        "endWorld": 0.0,
+        "cornerErrorsWorld": [
+          0.0,
+          0.0
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0.0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.180573,
+            "noLowMs": 288.527,
+            "fastLowMs": 92.9657,
+            "maxWorld": 0.021856,
+            "largest": [
+              {
+                "frame": 301,
+                "dtMs": 11.385,
+                "world": 0.021856,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.290483
+                ],
+                "yaw": 342.702
+              },
+              {
+                "frame": 302,
+                "dtMs": 11.5786,
+                "world": 0.016935,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.322716
+                ],
+                "yaw": 345.933
+              },
+              {
+                "frame": 283,
+                "dtMs": 11.7571,
+                "world": 0.015751,
+                "foot": "footL",
+                "position": [
+                  -1.882661,
+                  2.15
+                ],
+                "yaw": 306.057
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.250862,
+            "noLowMs": 130.2291,
+            "fastLowMs": 135.4764,
+            "maxWorld": 0.021856,
+            "largest": [
+              {
+                "frame": 301,
+                "dtMs": 11.385,
+                "world": 0.021856,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.290483
+                ],
+                "yaw": 342.702
+              },
+              {
+                "frame": 285,
+                "dtMs": 11.598,
+                "world": 0.021804,
+                "foot": "footL",
+                "position": [
+                  -1.928034,
+                  2.15
+                ],
+                "yaw": 308.396
+              },
+              {
+                "frame": 73,
+                "dtMs": 12.5807,
+                "world": 0.020773,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.771345
+                ],
+                "yaw": 330.288
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.563983,
+            "noLowMs": 11.7164,
+            "fastLowMs": 253.9891,
+            "maxWorld": 0.038348,
+            "largest": [
+              {
+                "frame": 78,
+                "dtMs": 11.7941,
+                "world": 0.038348,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.895975
+                ],
+                "yaw": 323.212
+              },
+              {
+                "frame": 289,
+                "dtMs": 11.4145,
+                "world": 0.038058,
+                "foot": "footR",
+                "position": [
+                  -2.016137,
+                  2.15
+                ],
+                "yaw": 312.292
+              },
+              {
+                "frame": 76,
+                "dtMs": 11.9785,
+                "world": 0.034438,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.84817
+                ],
+                "yaw": 325.806
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.592318,
+            "noLowMs": 0,
+            "fastLowMs": 265.7055,
+            "maxWorld": 0.038348,
+            "largest": [
+              {
+                "frame": 78,
+                "dtMs": 11.7941,
+                "world": 0.038348,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.895975
+                ],
+                "yaw": 323.212
+              },
+              {
+                "frame": 77,
+                "dtMs": 11.7164,
+                "world": 0.0356,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872465
+                ],
+                "yaw": 324.465
+              },
+              {
+                "frame": 76,
+                "dtMs": 11.9785,
+                "world": 0.034438,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.84817
+                ],
+                "yaw": 325.806
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 0.58867,
+            "noLowMs": 0,
+            "fastLowMs": 265.7055,
+            "maxWorld": 0.036731,
+            "largest": [
+              {
+                "frame": 78,
+                "dtMs": 11.7941,
+                "world": 0.036731,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.895975
+                ],
+                "yaw": 323.212
+              },
+              {
+                "frame": 77,
+                "dtMs": 11.7164,
+                "world": 0.0356,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872465
+                ],
+                "yaw": 324.465
+              },
+              {
+                "frame": 76,
+                "dtMs": 11.9785,
+                "world": 0.034438,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.84817
+                ],
+                "yaw": 325.806
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 0.58867,
+            "noLowMs": 0,
+            "fastLowMs": 265.7055,
+            "maxWorld": 0.036731,
+            "largest": [
+              {
+                "frame": 78,
+                "dtMs": 11.7941,
+                "world": 0.036731,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.895975
+                ],
+                "yaw": 323.212
+              },
+              {
+                "frame": 77,
+                "dtMs": 11.7164,
+                "world": 0.0356,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872465
+                ],
+                "yaw": 324.465
+              },
+              {
+                "frame": 76,
+                "dtMs": 11.9785,
+                "world": 0.034438,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.84817
+                ],
+                "yaw": 325.806
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 0.58867,
+            "noLowMs": 0,
+            "fastLowMs": 265.7055,
+            "maxWorld": 0.036731,
+            "largest": [
+              {
+                "frame": 78,
+                "dtMs": 11.7941,
+                "world": 0.036731,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.895975
+                ],
+                "yaw": 323.212
+              },
+              {
+                "frame": 77,
+                "dtMs": 11.7164,
+                "world": 0.0356,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872465
+                ],
+                "yaw": 324.465
+              },
+              {
+                "frame": 76,
+                "dtMs": 11.9785,
+                "world": 0.034438,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.84817
+                ],
+                "yaw": 325.806
+              }
+            ]
+          }
+        }
+      },
+      "reverse": {
+        "sha256": "f15dc2a15e044e70d7efdd78611e4337ad60f48b31e26aa5a4d11b42f8e38e8a",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            22
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            24
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            26
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            28
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            22
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            24
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            26
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            28
+          ]
+        ],
+        "authoritativeCells": 4.0,
+        "renderedCells": 4.0,
+        "startWorld": 0.0,
+        "endWorld": 0.0,
+        "cornerErrorsWorld": [],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.069981,
+            "noLowMs": 36.4223,
+            "fastLowMs": 42.2368,
+            "maxWorld": 0.020022,
+            "largest": [
+              {
+                "frame": 39,
+                "dtMs": 11.9908,
+                "world": 0.020022,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.33187
+                ],
+                "yaw": 203.739
+              },
+              {
+                "frame": 38,
+                "dtMs": 18.282,
+                "world": 0.019177,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.38228
+                ],
+                "yaw": 210.851
+              },
+              {
+                "frame": 37,
+                "dtMs": 11.964,
+                "world": 0.015252,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.41618
+                ],
+                "yaw": 215.638
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.058461,
+            "noLowMs": 0,
+            "fastLowMs": 42.2368,
+            "maxWorld": 0.020022,
+            "largest": [
+              {
+                "frame": 39,
+                "dtMs": 11.9908,
+                "world": 0.020022,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.33187
+                ],
+                "yaw": 203.739
+              },
+              {
+                "frame": 38,
+                "dtMs": 18.282,
+                "world": 0.019177,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.38228
+                ],
+                "yaw": 210.851
+              },
+              {
+                "frame": 37,
+                "dtMs": 11.964,
+                "world": 0.015252,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.41618
+                ],
+                "yaw": 215.638
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.058461,
+            "noLowMs": 0,
+            "fastLowMs": 42.2368,
+            "maxWorld": 0.020022,
+            "largest": [
+              {
+                "frame": 39,
+                "dtMs": 11.9908,
+                "world": 0.020022,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.33187
+                ],
+                "yaw": 203.739
+              },
+              {
+                "frame": 38,
+                "dtMs": 18.282,
+                "world": 0.019177,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.38228
+                ],
+                "yaw": 210.851
+              },
+              {
+                "frame": 37,
+                "dtMs": 11.964,
+                "world": 0.015252,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.41618
+                ],
+                "yaw": 215.638
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.058461,
+            "noLowMs": 0,
+            "fastLowMs": 42.2368,
+            "maxWorld": 0.020022,
+            "largest": [
+              {
+                "frame": 39,
+                "dtMs": 11.9908,
+                "world": 0.020022,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.33187
+                ],
+                "yaw": 203.739
+              },
+              {
+                "frame": 38,
+                "dtMs": 18.282,
+                "world": 0.019177,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.38228
+                ],
+                "yaw": 210.851
+              },
+              {
+                "frame": 37,
+                "dtMs": 11.964,
+                "world": 0.015252,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.41618
+                ],
+                "yaw": 215.638
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 0.058461,
+            "noLowMs": 0,
+            "fastLowMs": 42.2368,
+            "maxWorld": 0.020022,
+            "largest": [
+              {
+                "frame": 39,
+                "dtMs": 11.9908,
+                "world": 0.020022,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.33187
+                ],
+                "yaw": 203.739
+              },
+              {
+                "frame": 38,
+                "dtMs": 18.282,
+                "world": 0.019177,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.38228
+                ],
+                "yaw": 210.851
+              },
+              {
+                "frame": 37,
+                "dtMs": 11.964,
+                "world": 0.015252,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.41618
+                ],
+                "yaw": 215.638
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 0.058461,
+            "noLowMs": 0,
+            "fastLowMs": 42.2368,
+            "maxWorld": 0.020022,
+            "largest": [
+              {
+                "frame": 39,
+                "dtMs": 11.9908,
+                "world": 0.020022,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.33187
+                ],
+                "yaw": 203.739
+              },
+              {
+                "frame": 38,
+                "dtMs": 18.282,
+                "world": 0.019177,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.38228
+                ],
+                "yaw": 210.851
+              },
+              {
+                "frame": 37,
+                "dtMs": 11.964,
+                "world": 0.015252,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.41618
+                ],
+                "yaw": 215.638
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 0.058461,
+            "noLowMs": 0,
+            "fastLowMs": 42.2368,
+            "maxWorld": 0.020022,
+            "largest": [
+              {
+                "frame": 39,
+                "dtMs": 11.9908,
+                "world": 0.020022,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.33187
+                ],
+                "yaw": 203.739
+              },
+              {
+                "frame": 38,
+                "dtMs": 18.282,
+                "world": 0.019177,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.38228
+                ],
+                "yaw": 210.851
+              },
+              {
+                "frame": 37,
+                "dtMs": 11.964,
+                "world": 0.015252,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.41618
+                ],
+                "yaw": 215.638
+              }
+            ]
+          }
+        }
+      },
+      "cleric": {
+        "sha256": "24a5aafa55de93d4a60fd053df24666c67017683aff41fc5f5e65ed6bfd0d985",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              4,
+              1
+            ],
+            4
+          ],
+          [
+            [
+              5,
+              1
+            ],
+            6
+          ],
+          [
+            [
+              5,
+              2
+            ],
+            8
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            17
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            19
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            21
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              4,
+              1
+            ],
+            4
+          ],
+          [
+            [
+              5,
+              1
+            ],
+            6
+          ],
+          [
+            [
+              5,
+              2
+            ],
+            8
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              6.8,
+              3.0
+            ],
+            14
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            17
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            19
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            21
+          ]
+        ],
+        "authoritativeCells": 8.0,
+        "renderedCells": 8.0,
+        "startWorld": 0.0,
+        "endWorld": 1.7763568394002505e-15,
+        "cornerErrorsWorld": [
+          8.881784197001252e-16,
+          8.881784197001252e-16,
+          1.7763568394002505e-15
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.410492,
+            "noLowMs": 2174.6307,
+            "fastLowMs": 134.6119,
+            "maxWorld": 0.05109,
+            "largest": [
+              {
+                "frame": 79,
+                "dtMs": 12.2345,
+                "world": 0.05109,
+                "foot": "footL",
+                "position": [
+                  6.45,
+                  -1.988303
+                ],
+                "yaw": 23.088
+              },
+              {
+                "frame": 78,
+                "dtMs": 11.338,
+                "world": 0.050508,
+                "foot": "footL",
+                "position": [
+                  6.45,
+                  -2.033653
+                ],
+                "yaw": 27.624
+              },
+              {
+                "frame": 80,
+                "dtMs": 12.9791,
+                "world": 0.046199,
+                "foot": "footL",
+                "position": [
+                  6.45,
+                  -1.938129
+                ],
+                "yaw": 18.587
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.413722,
+            "noLowMs": 1909.8196,
+            "fastLowMs": 134.6119,
+            "maxWorld": 0.05109,
+            "largest": [
+              {
+                "frame": 79,
+                "dtMs": 12.2345,
+                "world": 0.05109,
+                "foot": "footL",
+                "position": [
+                  6.45,
+                  -1.988303
+                ],
+                "yaw": 23.088
+              },
+              {
+                "frame": 78,
+                "dtMs": 11.338,
+                "world": 0.050508,
+                "foot": "footL",
+                "position": [
+                  6.45,
+                  -2.033653
+                ],
+                "yaw": 27.624
+              },
+              {
+                "frame": 80,
+                "dtMs": 12.9791,
+                "world": 0.046199,
+                "foot": "footL",
+                "position": [
+                  6.45,
+                  -1.938129
+                ],
+                "yaw": 18.587
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.871746,
+            "noLowMs": 1430.1127,
+            "fastLowMs": 240.6894,
+            "maxWorld": 0.08228,
+            "largest": [
+              {
+                "frame": 169,
+                "dtMs": 11.3989,
+                "world": 0.08228,
+                "foot": "footR",
+                "position": [
+                  6.527513,
+                  2.15
+                ],
+                "yaw": 58.601
+              },
+              {
+                "frame": 79,
+                "dtMs": 12.2345,
+                "world": 0.05109,
+                "foot": "footL",
+                "position": [
+                  6.45,
+                  -1.988303
+                ],
+                "yaw": 23.088
+              },
+              {
+                "frame": 78,
+                "dtMs": 11.338,
+                "world": 0.050508,
+                "foot": "footL",
+                "position": [
+                  6.45,
+                  -2.033653
+                ],
+                "yaw": 27.624
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 1.279573,
+            "noLowMs": 1318.1927,
+            "fastLowMs": 341.1976,
+            "maxWorld": 0.086884,
+            "largest": [
+              {
+                "frame": 324,
+                "dtMs": 7.3136,
+                "world": 0.086884,
+                "foot": "footL",
+                "position": [
+                  14.16346,
+                  2.15
+                ],
+                "yaw": 86.695
+              },
+              {
+                "frame": 168,
+                "dtMs": 12.6375,
+                "world": 0.082733,
+                "foot": "footR",
+                "position": [
+                  6.487584,
+                  2.15
+                ],
+                "yaw": 53.871
+              },
+              {
+                "frame": 169,
+                "dtMs": 11.3989,
+                "world": 0.08228,
+                "foot": "footR",
+                "position": [
+                  6.527513,
+                  2.15
+                ],
+                "yaw": 58.601
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 2.778298,
+            "noLowMs": 917.5284,
+            "fastLowMs": 705.8356,
+            "maxWorld": 0.086884,
+            "largest": [
+              {
+                "frame": 324,
+                "dtMs": 7.3136,
+                "world": 0.086884,
+                "foot": "footL",
+                "position": [
+                  14.16346,
+                  2.15
+                ],
+                "yaw": 86.695
+              },
+              {
+                "frame": 168,
+                "dtMs": 12.6375,
+                "world": 0.082733,
+                "foot": "footR",
+                "position": [
+                  6.487584,
+                  2.15
+                ],
+                "yaw": 53.871
+              },
+              {
+                "frame": 169,
+                "dtMs": 11.3989,
+                "world": 0.08228,
+                "foot": "footR",
+                "position": [
+                  6.527513,
+                  2.15
+                ],
+                "yaw": 58.601
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 3.89463,
+            "noLowMs": 695.2299,
+            "fastLowMs": 898.1578,
+            "maxWorld": 0.126955,
+            "largest": [
+              {
+                "frame": 196,
+                "dtMs": 8.0419,
+                "world": 0.126955,
+                "foot": "footL",
+                "position": [
+                  7.944136,
+                  2.15
+                ],
+                "yaw": 89.93
+              },
+              {
+                "frame": 37,
+                "dtMs": 11.2347,
+                "world": 0.118845,
+                "foot": "footR",
+                "position": [
+                  4.841928,
+                  -2.15
+                ],
+                "yaw": 89.359
+              },
+              {
+                "frame": 324,
+                "dtMs": 7.3136,
+                "world": 0.086884,
+                "foot": "footL",
+                "position": [
+                  14.16346,
+                  2.15
+                ],
+                "yaw": 86.695
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 7.007419,
+            "noLowMs": 12.6005,
+            "fastLowMs": 1560.4597,
+            "maxWorld": 0.187043,
+            "largest": [
+              {
+                "frame": 223,
+                "dtMs": 7.3382,
+                "world": 0.187043,
+                "foot": "footR",
+                "position": [
+                  9.342084,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 196,
+                "dtMs": 8.0419,
+                "world": 0.126955,
+                "foot": "footL",
+                "position": [
+                  7.944136,
+                  2.15
+                ],
+                "yaw": 89.93
+              },
+              {
+                "frame": 129,
+                "dtMs": 11.792,
+                "world": 0.113004,
+                "foot": "footL",
+                "position": [
+                  6.45,
+                  0.548191
+                ],
+                "yaw": 0.0
+              }
+            ]
+          }
+        }
+      },
+      "paladin": {
+        "sha256": "a696f0c3d818be0f967221b937fdc3a3acd75cd6cd797ec538fceea618d192cd",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              3,
+              1
+            ],
+            4
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            6
+          ],
+          [
+            [
+              2,
+              2
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            13
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            17
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            19
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            21
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            24
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            26
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            28
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              3,
+              1
+            ],
+            4
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            6
+          ],
+          [
+            [
+              2,
+              2
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              2.5,
+              3.0
+            ],
+            12
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            13
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            17
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            19
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            21
+          ],
+          [
+            [
+              7.5,
+              3.0
+            ],
+            23
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            24
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            26
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            28
+          ]
+        ],
+        "authoritativeCells": 11.0,
+        "renderedCells": 11.0,
+        "startWorld": 0.0,
+        "endWorld": 1.7763568394002505e-15,
+        "cornerErrorsWorld": [
+          0.0,
+          0.0,
+          1.7763568394002505e-15
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.267424,
+            "noLowMs": 2724.029,
+            "fastLowMs": 141.5798,
+            "maxWorld": 0.031868,
+            "largest": [
+              {
+                "frame": 72,
+                "dtMs": 12.2077,
+                "world": 0.031868,
+                "foot": "footR",
+                "position": [
+                  0.0,
+                  -1.930476
+                ],
+                "yaw": 342.414
+              },
+              {
+                "frame": 73,
+                "dtMs": 12.7985,
+                "world": 0.023557,
+                "foot": "footR",
+                "position": [
+                  0.0,
+                  -1.879053
+                ],
+                "yaw": 345.923
+              },
+              {
+                "frame": 160,
+                "dtMs": 12.0512,
+                "world": 0.02275,
+                "foot": "footL",
+                "position": [
+                  0.0,
+                  2.128965
+                ],
+                "yaw": 43.771
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.43392,
+            "noLowMs": 2322.9132,
+            "fastLowMs": 229.4973,
+            "maxWorld": 0.031868,
+            "largest": [
+              {
+                "frame": 72,
+                "dtMs": 12.2077,
+                "world": 0.031868,
+                "foot": "footR",
+                "position": [
+                  0.0,
+                  -1.930476
+                ],
+                "yaw": 342.414
+              },
+              {
+                "frame": 136,
+                "dtMs": 7.9863,
+                "world": 0.030283,
+                "foot": "footR",
+                "position": [
+                  0.0,
+                  1.213176
+                ],
+                "yaw": 2.036
+              },
+              {
+                "frame": 73,
+                "dtMs": 12.7985,
+                "world": 0.023557,
+                "foot": "footR",
+                "position": [
+                  0.0,
+                  -1.879053
+                ],
+                "yaw": 345.923
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 1.782288,
+            "noLowMs": 1788.05,
+            "fastLowMs": 703.1479,
+            "maxWorld": 0.090185,
+            "largest": [
+              {
+                "frame": 391,
+                "dtMs": 12.69,
+                "world": 0.090185,
+                "foot": "footR",
+                "position": [
+                  11.3847,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 90,
+                "dtMs": 7.6316,
+                "world": 0.071268,
+                "foot": "footL",
+                "position": [
+                  0.0,
+                  -0.994023
+                ],
+                "yaw": 359.697
+              },
+              {
+                "frame": 479,
+                "dtMs": 11.7176,
+                "world": 0.060346,
+                "foot": "footL",
+                "position": [
+                  15.05,
+                  2.358956
+                ],
+                "yaw": 18.581
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 2.476012,
+            "noLowMs": 1613.717,
+            "fastLowMs": 853.4017,
+            "maxWorld": 0.090185,
+            "largest": [
+              {
+                "frame": 391,
+                "dtMs": 12.69,
+                "world": 0.090185,
+                "foot": "footR",
+                "position": [
+                  11.3847,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 90,
+                "dtMs": 7.6316,
+                "world": 0.071268,
+                "foot": "footL",
+                "position": [
+                  0.0,
+                  -0.994023
+                ],
+                "yaw": 359.697
+              },
+              {
+                "frame": 478,
+                "dtMs": 11.4816,
+                "world": 0.0706,
+                "foot": "footL",
+                "position": [
+                  15.05,
+                  2.31079
+                ],
+                "yaw": 22.88
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 4.986786,
+            "noLowMs": 1043.926,
+            "fastLowMs": 1387.7966,
+            "maxWorld": 0.090185,
+            "largest": [
+              {
+                "frame": 391,
+                "dtMs": 12.69,
+                "world": 0.090185,
+                "foot": "footR",
+                "position": [
+                  11.3847,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 303,
+                "dtMs": 11.6835,
+                "world": 0.0765,
+                "foot": "footR",
+                "position": [
+                  7.022436,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 477,
+                "dtMs": 11.5401,
+                "world": 0.07605,
+                "foot": "footL",
+                "position": [
+                  15.05,
+                  2.265794
+                ],
+                "yaw": 27.389
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 6.328364,
+            "noLowMs": 785.9604,
+            "fastLowMs": 1634.0918,
+            "maxWorld": 0.090185,
+            "largest": [
+              {
+                "frame": 391,
+                "dtMs": 12.69,
+                "world": 0.090185,
+                "foot": "footR",
+                "position": [
+                  11.3847,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 357,
+                "dtMs": 12.2589,
+                "world": 0.07986,
+                "foot": "footR",
+                "position": [
+                  9.664802,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 303,
+                "dtMs": 11.6835,
+                "world": 0.0765,
+                "foot": "footR",
+                "position": [
+                  7.022436,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 9.833121,
+            "noLowMs": 23.4079,
+            "fastLowMs": 2396.6443,
+            "maxWorld": 0.148528,
+            "largest": [
+              {
+                "frame": 227,
+                "dtMs": 8.7541,
+                "world": 0.148528,
+                "foot": "footR",
+                "position": [
+                  3.28313,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 171,
+                "dtMs": 12.1252,
+                "world": 0.115471,
+                "foot": "footR",
+                "position": [
+                  0.480975,
+                  2.15
+                ],
+                "yaw": 84.246
+              },
+              {
+                "frame": 30,
+                "dtMs": 11.9665,
+                "world": 0.104993,
+                "foot": "footL",
+                "position": [
+                  1.552037,
+                  -2.15
+                ],
+                "yaw": 279.331
+              }
+            ]
+          }
+        }
+      },
+      "tactical": {
+        "sha256": "13b6e02d57d0e13950ea9387ee6a3e3f99d812559d670ee86e57bacaca1c0626",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              7,
+              7
+            ],
+            141
+          ],
+          [
+            [
+              7,
+              8
+            ],
+            142
+          ],
+          [
+            [
+              6,
+              9
+            ],
+            143
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              7,
+              7
+            ],
+            141
+          ],
+          [
+            [
+              7,
+              8
+            ],
+            142
+          ],
+          [
+            [
+              6,
+              9
+            ],
+            143
+          ]
+        ],
+        "authoritativeCells": 2.414214,
+        "renderedCells": 2.414214,
+        "startWorld": 0.0,
+        "endWorld": 1.7763568394002505e-15,
+        "cornerErrorsWorld": [
+          1.7763568394002505e-15
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0.0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.013006,
+            "noLowMs": 380.5551,
+            "fastLowMs": 5.8085,
+            "maxWorld": 0.013006,
+            "largest": [
+              {
+                "frame": 12,
+                "dtMs": 5.8085,
+                "world": 0.013006,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  10.75648
+                ],
+                "yaw": 78.315
+              },
+              {
+                "frame": 13,
+                "dtMs": 11.2382,
+                "world": 0.0,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  10.76388
+                ],
+                "yaw": 75.82
+              },
+              {
+                "frame": 14,
+                "dtMs": 24.392,
+                "world": 0.0,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  10.78272
+                ],
+                "yaw": 71.119
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.038458,
+            "noLowMs": 325.4456,
+            "fastLowMs": 27.0499,
+            "maxWorld": 0.013627,
+            "largest": [
+              {
+                "frame": 67,
+                "dtMs": 11.685,
+                "world": 0.013627,
+                "foot": "footL",
+                "position": [
+                  9.894334,
+                  13.75567
+                ],
+                "yaw": 315.485
+              },
+              {
+                "frame": 12,
+                "dtMs": 5.8085,
+                "world": 0.013006,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  10.75648
+                ],
+                "yaw": 78.315
+              },
+              {
+                "frame": 47,
+                "dtMs": 9.5564,
+                "world": 0.011825,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  12.76041
+                ],
+                "yaw": 342.532
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.454351,
+            "noLowMs": 247.8654,
+            "fastLowMs": 104.6301,
+            "maxWorld": 0.082383,
+            "largest": [
+              {
+                "frame": 46,
+                "dtMs": 6.3699,
+                "world": 0.082383,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  12.72917
+                ],
+                "yaw": 343.189
+              },
+              {
+                "frame": 60,
+                "dtMs": 12.6898,
+                "world": 0.066103,
+                "foot": "footR",
+                "position": [
+                  10.2485,
+                  13.4015
+                ],
+                "yaw": 317.293
+              },
+              {
+                "frame": 27,
+                "dtMs": 11.0896,
+                "world": 0.064783,
+                "foot": "footL",
+                "position": [
+                  10.75,
+                  11.46936
+                ],
+                "yaw": 13.211
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.564254,
+            "noLowMs": 222.9212,
+            "fastLowMs": 129.5743,
+            "maxWorld": 0.082383,
+            "largest": [
+              {
+                "frame": 46,
+                "dtMs": 6.3699,
+                "world": 0.082383,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  12.72917
+                ],
+                "yaw": 343.189
+              },
+              {
+                "frame": 60,
+                "dtMs": 12.6898,
+                "world": 0.066103,
+                "foot": "footR",
+                "position": [
+                  10.2485,
+                  13.4015
+                ],
+                "yaw": 317.293
+              },
+              {
+                "frame": 27,
+                "dtMs": 11.0896,
+                "world": 0.064783,
+                "foot": "footL",
+                "position": [
+                  10.75,
+                  11.46936
+                ],
+                "yaw": 13.211
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 1.015827,
+            "noLowMs": 143.7648,
+            "fastLowMs": 208.7307,
+            "maxWorld": 0.093459,
+            "largest": [
+              {
+                "frame": 65,
+                "dtMs": 12.8971,
+                "world": 0.093459,
+                "foot": "footL",
+                "position": [
+                  9.994964,
+                  13.65504
+                ],
+                "yaw": 315.754
+              },
+              {
+                "frame": 22,
+                "dtMs": 10.2792,
+                "world": 0.089341,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  11.14041
+                ],
+                "yaw": 33.347
+              },
+              {
+                "frame": 46,
+                "dtMs": 6.3699,
+                "world": 0.082383,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  12.72917
+                ],
+                "yaw": 343.189
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 1.299253,
+            "noLowMs": 91.1898,
+            "fastLowMs": 261.3057,
+            "maxWorld": 0.093459,
+            "largest": [
+              {
+                "frame": 65,
+                "dtMs": 12.8971,
+                "world": 0.093459,
+                "foot": "footL",
+                "position": [
+                  9.994964,
+                  13.65504
+                ],
+                "yaw": 315.754
+              },
+              {
+                "frame": 22,
+                "dtMs": 10.2792,
+                "world": 0.089341,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  11.14041
+                ],
+                "yaw": 33.347
+              },
+              {
+                "frame": 46,
+                "dtMs": 6.3699,
+                "world": 0.082383,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  12.72917
+                ],
+                "yaw": 343.189
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 2.037424,
+            "noLowMs": 0,
+            "fastLowMs": 352.4955,
+            "maxWorld": 0.117929,
+            "largest": [
+              {
+                "frame": 24,
+                "dtMs": 11.7067,
+                "world": 0.117929,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  11.26778
+                ],
+                "yaw": 24.63
+              },
+              {
+                "frame": 63,
+                "dtMs": 12.1698,
+                "world": 0.114542,
+                "foot": "footL",
+                "position": [
+                  10.09458,
+                  13.55542
+                ],
+                "yaw": 316.167
+              },
+              {
+                "frame": 81,
+                "dtMs": 7.4258,
+                "world": 0.109132,
+                "foot": "footL",
+                "position": [
+                  9.168759,
+                  14.48124
+                ],
+                "yaw": 317.856
+              }
+            ]
+          }
+        }
+      }
+    },
+    "m5": {
+      "warm": {
+        "sha256": "6a858cfd2545b0789152503d8670b82949d3050a7c30ee4bb4b6edc0f52054b0",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "authoritativeCells": 8.0,
+        "renderedCells": 8.0,
+        "startWorld": 0.0,
+        "endWorld": 0.0,
+        "cornerErrorsWorld": [
+          0.0,
+          0.0
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.163136,
+            "noLowMs": 296.1387,
+            "fastLowMs": 78.1666,
+            "maxWorld": 0.021662,
+            "largest": [
+              {
+                "frame": 132,
+                "dtMs": 11.2042,
+                "world": 0.021662,
+                "foot": "footR",
+                "position": [
+                  3.336677,
+                  2.15
+                ],
+                "yaw": 270.085
+              },
+              {
+                "frame": 313,
+                "dtMs": 12.2831,
+                "world": 0.021623,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.294805
+                ],
+                "yaw": 343.057
+              },
+              {
+                "frame": 314,
+                "dtMs": 11.2425,
+                "world": 0.016523,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.327584
+                ],
+                "yaw": 346.27
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.209487,
+            "noLowMs": 121.3613,
+            "fastLowMs": 103.4834,
+            "maxWorld": 0.02401,
+            "largest": [
+              {
+                "frame": 85,
+                "dtMs": 13.3588,
+                "world": 0.02401,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.790003
+                ],
+                "yaw": 329.193
+              },
+              {
+                "frame": 298,
+                "dtMs": 11.3168,
+                "world": 0.02233,
+                "foot": "footL",
+                "position": [
+                  -1.944758,
+                  2.15
+                ],
+                "yaw": 309.208
+              },
+              {
+                "frame": 313,
+                "dtMs": 12.2831,
+                "world": 0.021623,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.294805
+                ],
+                "yaw": 343.057
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.464919,
+            "noLowMs": 23.2612,
+            "fastLowMs": 201.5835,
+            "maxWorld": 0.043711,
+            "largest": [
+              {
+                "frame": 89,
+                "dtMs": 11.5432,
+                "world": 0.043711,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.886792
+                ],
+                "yaw": 323.708
+              },
+              {
+                "frame": 90,
+                "dtMs": 12.5147,
+                "world": 0.035924,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.909865
+                ],
+                "yaw": 322.505
+              },
+              {
+                "frame": 323,
+                "dtMs": 14.1937,
+                "world": 0.033058,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.660606
+                ],
+                "yaw": 358.385
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.530719,
+            "noLowMs": 0,
+            "fastLowMs": 224.8447,
+            "maxWorld": 0.043711,
+            "largest": [
+              {
+                "frame": 89,
+                "dtMs": 11.5432,
+                "world": 0.043711,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.886792
+                ],
+                "yaw": 323.708
+              },
+              {
+                "frame": 301,
+                "dtMs": 10.6064,
+                "world": 0.036402,
+                "foot": "footL",
+                "position": [
+                  -2.016226,
+                  2.15
+                ],
+                "yaw": 312.31
+              },
+              {
+                "frame": 90,
+                "dtMs": 12.5147,
+                "world": 0.035924,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.909865
+                ],
+                "yaw": 322.505
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 0.525889,
+            "noLowMs": 0,
+            "fastLowMs": 224.8447,
+            "maxWorld": 0.038882,
+            "largest": [
+              {
+                "frame": 89,
+                "dtMs": 11.5432,
+                "world": 0.038882,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.886792
+                ],
+                "yaw": 323.708
+              },
+              {
+                "frame": 301,
+                "dtMs": 10.6064,
+                "world": 0.036402,
+                "foot": "footL",
+                "position": [
+                  -2.016226,
+                  2.15
+                ],
+                "yaw": 312.31
+              },
+              {
+                "frame": 90,
+                "dtMs": 12.5147,
+                "world": 0.035924,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.909865
+                ],
+                "yaw": 322.505
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 0.525889,
+            "noLowMs": 0,
+            "fastLowMs": 224.8447,
+            "maxWorld": 0.038882,
+            "largest": [
+              {
+                "frame": 89,
+                "dtMs": 11.5432,
+                "world": 0.038882,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.886792
+                ],
+                "yaw": 323.708
+              },
+              {
+                "frame": 301,
+                "dtMs": 10.6064,
+                "world": 0.036402,
+                "foot": "footL",
+                "position": [
+                  -2.016226,
+                  2.15
+                ],
+                "yaw": 312.31
+              },
+              {
+                "frame": 90,
+                "dtMs": 12.5147,
+                "world": 0.035924,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.909865
+                ],
+                "yaw": 322.505
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 0.525889,
+            "noLowMs": 0,
+            "fastLowMs": 224.8447,
+            "maxWorld": 0.038882,
+            "largest": [
+              {
+                "frame": 89,
+                "dtMs": 11.5432,
+                "world": 0.038882,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.886792
+                ],
+                "yaw": 323.708
+              },
+              {
+                "frame": 301,
+                "dtMs": 10.6064,
+                "world": 0.036402,
+                "foot": "footL",
+                "position": [
+                  -2.016226,
+                  2.15
+                ],
+                "yaw": 312.31
+              },
+              {
+                "frame": 90,
+                "dtMs": 12.5147,
+                "world": 0.035924,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.909865
+                ],
+                "yaw": 322.505
+              }
+            ]
+          }
+        }
+      },
+      "thief": {
+        "sha256": "41e211c40192f3c414fd0416df2197a9d6bae8e73acf31e4860485c3a6d8ce69",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "authoritativeCells": 8.0,
+        "renderedCells": 8.0,
+        "startWorld": 0.0,
+        "endWorld": 0.0,
+        "cornerErrorsWorld": [
+          0.0,
+          0.0
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.147943,
+            "noLowMs": 218.2188,
+            "fastLowMs": 57.9882,
+            "maxWorld": 0.025968,
+            "largest": [
+              {
+                "frame": 305,
+                "dtMs": 12.4364,
+                "world": 0.025968,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.294026
+                ],
+                "yaw": 342.929
+              },
+              {
+                "frame": 306,
+                "dtMs": 11.1459,
+                "world": 0.018036,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.328083
+                ],
+                "yaw": 346.28
+              },
+              {
+                "frame": 304,
+                "dtMs": 12.4359,
+                "world": 0.017794,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.258242
+                ],
+                "yaw": 338.529
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.21691,
+            "noLowMs": 133.2545,
+            "fastLowMs": 104.4017,
+            "maxWorld": 0.025968,
+            "largest": [
+              {
+                "frame": 305,
+                "dtMs": 12.4364,
+                "world": 0.025968,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.294026
+                ],
+                "yaw": 342.929
+              },
+              {
+                "frame": 79,
+                "dtMs": 10.6195,
+                "world": 0.024324,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.809665
+                ],
+                "yaw": 328.075
+              },
+              {
+                "frame": 289,
+                "dtMs": 12.1343,
+                "world": 0.021192,
+                "foot": "footL",
+                "position": [
+                  -1.921819,
+                  2.15
+                ],
+                "yaw": 308.092
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.517304,
+            "noLowMs": 11.8048,
+            "fastLowMs": 225.8514,
+            "maxWorld": 0.040357,
+            "largest": [
+              {
+                "frame": 82,
+                "dtMs": 10.2505,
+                "world": 0.040357,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.879507
+                ],
+                "yaw": 324.129
+              },
+              {
+                "frame": 294,
+                "dtMs": 11.5059,
+                "world": 0.035973,
+                "foot": "footR",
+                "position": [
+                  -2.030339,
+                  2.15
+                ],
+                "yaw": 312.825
+              },
+              {
+                "frame": 83,
+                "dtMs": 13.6041,
+                "world": 0.033941,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.901171
+                ],
+                "yaw": 322.983
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.542378,
+            "noLowMs": 0,
+            "fastLowMs": 237.6562,
+            "maxWorld": 0.035973,
+            "largest": [
+              {
+                "frame": 294,
+                "dtMs": 11.5059,
+                "world": 0.035973,
+                "foot": "footR",
+                "position": [
+                  -2.030339,
+                  2.15
+                ],
+                "yaw": 312.825
+              },
+              {
+                "frame": 83,
+                "dtMs": 13.6041,
+                "world": 0.033941,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.901171
+                ],
+                "yaw": 322.983
+              },
+              {
+                "frame": 82,
+                "dtMs": 10.2505,
+                "world": 0.033495,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.879507
+                ],
+                "yaw": 324.129
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 0.535017,
+            "noLowMs": 0,
+            "fastLowMs": 237.6562,
+            "maxWorld": 0.033495,
+            "largest": [
+              {
+                "frame": 82,
+                "dtMs": 10.2505,
+                "world": 0.033495,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.879507
+                ],
+                "yaw": 324.129
+              },
+              {
+                "frame": 83,
+                "dtMs": 13.6041,
+                "world": 0.033391,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.901171
+                ],
+                "yaw": 322.983
+              },
+              {
+                "frame": 293,
+                "dtMs": 11.8048,
+                "world": 0.031936,
+                "foot": "footL",
+                "position": [
+                  -2.009759,
+                  2.15
+                ],
+                "yaw": 312.045
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 0.535017,
+            "noLowMs": 0,
+            "fastLowMs": 237.6562,
+            "maxWorld": 0.033495,
+            "largest": [
+              {
+                "frame": 82,
+                "dtMs": 10.2505,
+                "world": 0.033495,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.879507
+                ],
+                "yaw": 324.129
+              },
+              {
+                "frame": 83,
+                "dtMs": 13.6041,
+                "world": 0.033391,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.901171
+                ],
+                "yaw": 322.983
+              },
+              {
+                "frame": 293,
+                "dtMs": 11.8048,
+                "world": 0.031936,
+                "foot": "footL",
+                "position": [
+                  -2.009759,
+                  2.15
+                ],
+                "yaw": 312.045
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 0.535017,
+            "noLowMs": 0,
+            "fastLowMs": 237.6562,
+            "maxWorld": 0.033495,
+            "largest": [
+              {
+                "frame": 82,
+                "dtMs": 10.2505,
+                "world": 0.033495,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.879507
+                ],
+                "yaw": 324.129
+              },
+              {
+                "frame": 83,
+                "dtMs": 13.6041,
+                "world": 0.033391,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.901171
+                ],
+                "yaw": 322.983
+              },
+              {
+                "frame": 293,
+                "dtMs": 11.8048,
+                "world": 0.031936,
+                "foot": "footL",
+                "position": [
+                  -2.009759,
+                  2.15
+                ],
+                "yaw": 312.045
+              }
+            ]
+          }
+        }
+      },
+      "soldier": {
+        "sha256": "a08e2605d46e0f83cef2dfdfadcda965474760add995a1a25447a3047d5af26d",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              3,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            11
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            13
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            18
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            20
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            22
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              3,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              4.7,
+              3.0
+            ],
+            10
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            11
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            13
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              7.7,
+              3.0
+            ],
+            17
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            18
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            20
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            22
+          ]
+        ],
+        "authoritativeCells": 8.0,
+        "renderedCells": 8.0,
+        "startWorld": 0.0,
+        "endWorld": 1.7763568394002505e-15,
+        "cornerErrorsWorld": [
+          0.0,
+          1.7763568394002505e-15
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0.0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.013765,
+            "noLowMs": 1930.8851,
+            "fastLowMs": 0,
+            "maxWorld": 0.009904,
+            "largest": [
+              {
+                "frame": 67,
+                "dtMs": 11.6231,
+                "world": 0.009904,
+                "foot": "footL",
+                "position": [
+                  2.15,
+                  1.95623
+                ],
+                "yaw": 36.997
+              },
+              {
+                "frame": 28,
+                "dtMs": 7.1327,
+                "world": 0.00175,
+                "foot": "footL",
+                "position": [
+                  2.15,
+                  0.256811
+                ],
+                "yaw": 1.262
+              },
+              {
+                "frame": 27,
+                "dtMs": 15.9631,
+                "world": 0.00057,
+                "foot": "footL",
+                "position": [
+                  2.15,
+                  0.195633
+                ],
+                "yaw": 1.684
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.035798,
+            "noLowMs": 1732.4138,
+            "fastLowMs": 11.6028,
+            "maxWorld": 0.021833,
+            "largest": [
+              {
+                "frame": 341,
+                "dtMs": 11.6028,
+                "world": 0.021833,
+                "foot": "footR",
+                "position": [
+                  14.88476,
+                  2.15
+                ],
+                "yaw": 51.635
+              },
+              {
+                "frame": 67,
+                "dtMs": 11.6231,
+                "world": 0.009904,
+                "foot": "footL",
+                "position": [
+                  2.15,
+                  1.95623
+                ],
+                "yaw": 36.997
+              },
+              {
+                "frame": 28,
+                "dtMs": 7.1327,
+                "world": 0.00175,
+                "foot": "footL",
+                "position": [
+                  2.15,
+                  0.256811
+                ],
+                "yaw": 1.262
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.116768,
+            "noLowMs": 1243.1152,
+            "fastLowMs": 46.51,
+            "maxWorld": 0.026976,
+            "largest": [
+              {
+                "frame": 342,
+                "dtMs": 11.8377,
+                "world": 0.026976,
+                "foot": "footR",
+                "position": [
+                  14.91735,
+                  2.15
+                ],
+                "yaw": 50.168
+              },
+              {
+                "frame": 69,
+                "dtMs": 11.9073,
+                "world": 0.025534,
+                "foot": "footL",
+                "position": [
+                  2.15,
+                  2.019523
+                ],
+                "yaw": 39.928
+              },
+              {
+                "frame": 68,
+                "dtMs": 11.1622,
+                "world": 0.024779,
+                "foot": "footL",
+                "position": [
+                  2.15,
+                  1.988034
+                ],
+                "yaw": 38.525
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.378394,
+            "noLowMs": 1052.9064,
+            "fastLowMs": 87.4347,
+            "maxWorld": 0.100153,
+            "largest": [
+              {
+                "frame": 244,
+                "dtMs": 7.5303,
+                "world": 0.100153,
+                "foot": "footR",
+                "position": [
+                  10.40268,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 121,
+                "dtMs": 11.315,
+                "world": 0.063078,
+                "foot": "footR",
+                "position": [
+                  4.40437,
+                  2.15
+                ],
+                "yaw": 89.997
+              },
+              {
+                "frame": 374,
+                "dtMs": 11.2502,
+                "world": 0.058901,
+                "foot": "footR",
+                "position": [
+                  15.05,
+                  3.394181
+                ],
+                "yaw": 0.209
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 1.830456,
+            "noLowMs": 571.6805,
+            "fastLowMs": 417.7498,
+            "maxWorld": 0.106722,
+            "largest": [
+              {
+                "frame": 99,
+                "dtMs": 12.4334,
+                "world": 0.106722,
+                "foot": "footL",
+                "position": [
+                  3.372386,
+                  2.15
+                ],
+                "yaw": 89.769
+              },
+              {
+                "frame": 244,
+                "dtMs": 7.5303,
+                "world": 0.100153,
+                "foot": "footR",
+                "position": [
+                  10.40268,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 306,
+                "dtMs": 16.0505,
+                "world": 0.090334,
+                "foot": "footL",
+                "position": [
+                  13.3212,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 3.095235,
+            "noLowMs": 284.4889,
+            "fastLowMs": 704.9414,
+            "maxWorld": 0.150977,
+            "largest": [
+              {
+                "frame": 325,
+                "dtMs": 8.7798,
+                "world": 0.150977,
+                "foot": "footR",
+                "position": [
+                  14.31139,
+                  2.15
+                ],
+                "yaw": 81.899
+              },
+              {
+                "frame": 99,
+                "dtMs": 12.4334,
+                "world": 0.106722,
+                "foot": "footL",
+                "position": [
+                  3.372386,
+                  2.15
+                ],
+                "yaw": 89.769
+              },
+              {
+                "frame": 244,
+                "dtMs": 7.5303,
+                "world": 0.100153,
+                "foot": "footR",
+                "position": [
+                  10.40268,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 4.149914,
+            "noLowMs": 0,
+            "fastLowMs": 955.0461,
+            "maxWorld": 0.150977,
+            "largest": [
+              {
+                "frame": 325,
+                "dtMs": 8.7798,
+                "world": 0.150977,
+                "foot": "footR",
+                "position": [
+                  14.31139,
+                  2.15
+                ],
+                "yaw": 81.899
+              },
+              {
+                "frame": 99,
+                "dtMs": 12.4334,
+                "world": 0.106722,
+                "foot": "footL",
+                "position": [
+                  3.372386,
+                  2.15
+                ],
+                "yaw": 89.769
+              },
+              {
+                "frame": 244,
+                "dtMs": 7.5303,
+                "world": 0.100153,
+                "foot": "footR",
+                "position": [
+                  10.40268,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          }
+        }
+      },
+      "stop": {
+        "sha256": "9b07d2ad26b1adbe3ef8b6329cda22b6e3c79cb5db493dc99be875644b4d05d9",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ]
+        ],
+        "authoritativeCells": 1.0,
+        "renderedCells": 1.0,
+        "startWorld": 0.0,
+        "endWorld": 0.0,
+        "cornerErrorsWorld": [],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.001487,
+            "noLowMs": 11.0536,
+            "fastLowMs": 0,
+            "maxWorld": 0.000887,
+            "largest": [
+              {
+                "frame": 46,
+                "dtMs": 11.7831,
+                "world": 0.000887,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.718295
+                ],
+                "yaw": 0.012
+              },
+              {
+                "frame": 83,
+                "dtMs": 12.0457,
+                "world": 0.0006,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.93741
+                ],
+                "yaw": 0.0
+              },
+              {
+                "frame": 22,
+                "dtMs": 8.5753,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.024094
+                ],
+                "yaw": 1.485
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.000887,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.000887,
+            "largest": [
+              {
+                "frame": 46,
+                "dtMs": 11.7831,
+                "world": 0.000887,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.718295
+                ],
+                "yaw": 0.012
+              },
+              {
+                "frame": 22,
+                "dtMs": 8.5753,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.024094
+                ],
+                "yaw": 1.485
+              },
+              {
+                "frame": 23,
+                "dtMs": 7.3261,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.035944
+                ],
+                "yaw": 1.269
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.000887,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.000887,
+            "largest": [
+              {
+                "frame": 46,
+                "dtMs": 11.7831,
+                "world": 0.000887,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.718295
+                ],
+                "yaw": 0.012
+              },
+              {
+                "frame": 22,
+                "dtMs": 8.5753,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.024094
+                ],
+                "yaw": 1.485
+              },
+              {
+                "frame": 23,
+                "dtMs": 7.3261,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.035944
+                ],
+                "yaw": 1.269
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.000887,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.000887,
+            "largest": [
+              {
+                "frame": 46,
+                "dtMs": 11.7831,
+                "world": 0.000887,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.718295
+                ],
+                "yaw": 0.012
+              },
+              {
+                "frame": 22,
+                "dtMs": 8.5753,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.024094
+                ],
+                "yaw": 1.485
+              },
+              {
+                "frame": 23,
+                "dtMs": 7.3261,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.035944
+                ],
+                "yaw": 1.269
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 0.000887,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.000887,
+            "largest": [
+              {
+                "frame": 46,
+                "dtMs": 11.7831,
+                "world": 0.000887,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.718295
+                ],
+                "yaw": 0.012
+              },
+              {
+                "frame": 22,
+                "dtMs": 8.5753,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.024094
+                ],
+                "yaw": 1.485
+              },
+              {
+                "frame": 23,
+                "dtMs": 7.3261,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.035944
+                ],
+                "yaw": 1.269
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 0.000887,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.000887,
+            "largest": [
+              {
+                "frame": 46,
+                "dtMs": 11.7831,
+                "world": 0.000887,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.718295
+                ],
+                "yaw": 0.012
+              },
+              {
+                "frame": 22,
+                "dtMs": 8.5753,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.024094
+                ],
+                "yaw": 1.485
+              },
+              {
+                "frame": 23,
+                "dtMs": 7.3261,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.035944
+                ],
+                "yaw": 1.269
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 0.000887,
+            "noLowMs": 0,
+            "fastLowMs": 0,
+            "maxWorld": 0.000887,
+            "largest": [
+              {
+                "frame": 46,
+                "dtMs": 11.7831,
+                "world": 0.000887,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.718295
+                ],
+                "yaw": 0.012
+              },
+              {
+                "frame": 22,
+                "dtMs": 8.5753,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.024094
+                ],
+                "yaw": 1.485
+              },
+              {
+                "frame": 23,
+                "dtMs": 7.3261,
+                "world": 0.0,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  0.035944
+                ],
+                "yaw": 1.269
+              }
+            ]
+          }
+        }
+      },
+      "thief2": {
+        "sha256": "9fe448e1f1defef87a09678a843c309259afc41f9ff92aaf72eff4f62a39cb9b",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              4,
+              2
+            ],
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            14
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            16
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            18
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ]
+        ],
+        "authoritativeCells": 8.0,
+        "renderedCells": 8.0,
+        "startWorld": 0.0,
+        "endWorld": 0.0,
+        "cornerErrorsWorld": [
+          0.0,
+          0.0
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0.0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.145002,
+            "noLowMs": 265.1584,
+            "fastLowMs": 75.9676,
+            "maxWorld": 0.018748,
+            "largest": [
+              {
+                "frame": 304,
+                "dtMs": 11.5734,
+                "world": 0.018748,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.290724
+                ],
+                "yaw": 343.015
+              },
+              {
+                "frame": 305,
+                "dtMs": 12.6063,
+                "world": 0.016645,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  2.322711
+                ],
+                "yaw": 346.166
+              },
+              {
+                "frame": 286,
+                "dtMs": 11.2418,
+                "world": 0.015896,
+                "foot": "footL",
+                "position": [
+                  -1.880773,
+                  2.15
+                ],
+                "yaw": 305.967
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.213995,
+            "noLowMs": 128.422,
+            "fastLowMs": 101.6833,
+            "maxWorld": 0.037368,
+            "largest": [
+              {
+                "frame": 43,
+                "dtMs": 11.7218,
+                "world": 0.037368,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.729416
+                ],
+                "yaw": 0.019
+              },
+              {
+                "frame": 288,
+                "dtMs": 13.4516,
+                "world": 0.021354,
+                "foot": "footL",
+                "position": [
+                  -1.926025,
+                  2.15
+                ],
+                "yaw": 308.303
+              },
+              {
+                "frame": 77,
+                "dtMs": 12.1754,
+                "world": 0.019693,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.776095
+                ],
+                "yaw": 330.008
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.524249,
+            "noLowMs": 11.5405,
+            "fastLowMs": 218.5648,
+            "maxWorld": 0.039373,
+            "largest": [
+              {
+                "frame": 292,
+                "dtMs": 11.6828,
+                "world": 0.039373,
+                "foot": "footR",
+                "position": [
+                  -2.01845,
+                  2.15
+                ],
+                "yaw": 312.392
+              },
+              {
+                "frame": 82,
+                "dtMs": 11.1536,
+                "world": 0.037548,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.89425
+                ],
+                "yaw": 323.32
+              },
+              {
+                "frame": 43,
+                "dtMs": 11.7218,
+                "world": 0.037368,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.729416
+                ],
+                "yaw": 0.019
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.549699,
+            "noLowMs": 0,
+            "fastLowMs": 230.1053,
+            "maxWorld": 0.037548,
+            "largest": [
+              {
+                "frame": 82,
+                "dtMs": 11.1536,
+                "world": 0.037548,
+                "foot": "footL",
+                "position": [
+                  4.3,
+                  1.89425
+                ],
+                "yaw": 323.32
+              },
+              {
+                "frame": 43,
+                "dtMs": 11.7218,
+                "world": 0.037368,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.729416
+                ],
+                "yaw": 0.019
+              },
+              {
+                "frame": 293,
+                "dtMs": 12.7895,
+                "world": 0.033408,
+                "foot": "footR",
+                "position": [
+                  -2.039582,
+                  2.15
+                ],
+                "yaw": 313.165
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 0.543556,
+            "noLowMs": 0,
+            "fastLowMs": 230.1053,
+            "maxWorld": 0.037368,
+            "largest": [
+              {
+                "frame": 43,
+                "dtMs": 11.7218,
+                "world": 0.037368,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.729416
+                ],
+                "yaw": 0.019
+              },
+              {
+                "frame": 82,
+                "dtMs": 11.1536,
+                "world": 0.033993,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.89425
+                ],
+                "yaw": 323.32
+              },
+              {
+                "frame": 81,
+                "dtMs": 11.5405,
+                "world": 0.033169,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872036
+                ],
+                "yaw": 324.504
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 0.543556,
+            "noLowMs": 0,
+            "fastLowMs": 230.1053,
+            "maxWorld": 0.037368,
+            "largest": [
+              {
+                "frame": 43,
+                "dtMs": 11.7218,
+                "world": 0.037368,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.729416
+                ],
+                "yaw": 0.019
+              },
+              {
+                "frame": 82,
+                "dtMs": 11.1536,
+                "world": 0.033993,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.89425
+                ],
+                "yaw": 323.32
+              },
+              {
+                "frame": 81,
+                "dtMs": 11.5405,
+                "world": 0.033169,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872036
+                ],
+                "yaw": 324.504
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 0.543556,
+            "noLowMs": 0,
+            "fastLowMs": 230.1053,
+            "maxWorld": 0.037368,
+            "largest": [
+              {
+                "frame": 43,
+                "dtMs": 11.7218,
+                "world": 0.037368,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  0.729416
+                ],
+                "yaw": 0.019
+              },
+              {
+                "frame": 82,
+                "dtMs": 11.1536,
+                "world": 0.033993,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.89425
+                ],
+                "yaw": 323.32
+              },
+              {
+                "frame": 81,
+                "dtMs": 11.5405,
+                "world": 0.033169,
+                "foot": "footR",
+                "position": [
+                  4.3,
+                  1.872036
+                ],
+                "yaw": 324.504
+              }
+            ]
+          }
+        }
+      },
+      "reverse": {
+        "sha256": "e845a5b0bf000d6956cee53efe7299d32cf1d70594631ef75cd3345fc762d115",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            22
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            24
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            26
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            28
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              1,
+              7
+            ],
+            20
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            22
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            24
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            26
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            28
+          ]
+        ],
+        "authoritativeCells": 4.0,
+        "renderedCells": 4.0,
+        "startWorld": 0.0,
+        "endWorld": 0.0,
+        "cornerErrorsWorld": [],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.042703,
+            "noLowMs": 35.9333,
+            "fastLowMs": 24.5773,
+            "maxWorld": 0.019154,
+            "largest": [
+              {
+                "frame": 36,
+                "dtMs": 12.5751,
+                "world": 0.019154,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.39229
+                ],
+                "yaw": 212.655
+              },
+              {
+                "frame": 37,
+                "dtMs": 12.0022,
+                "world": 0.016178,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.35772
+                ],
+                "yaw": 207.778
+              },
+              {
+                "frame": 102,
+                "dtMs": 14.191,
+                "world": 0.00339,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  8.107132
+                ],
+                "yaw": 180.0
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.035332,
+            "noLowMs": 0,
+            "fastLowMs": 24.5773,
+            "maxWorld": 0.019154,
+            "largest": [
+              {
+                "frame": 36,
+                "dtMs": 12.5751,
+                "world": 0.019154,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.39229
+                ],
+                "yaw": 212.655
+              },
+              {
+                "frame": 37,
+                "dtMs": 12.0022,
+                "world": 0.016178,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.35772
+                ],
+                "yaw": 207.778
+              },
+              {
+                "frame": 17,
+                "dtMs": 11.4107,
+                "world": 0.0,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  10.74327
+                ],
+                "yaw": 316.028
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.035332,
+            "noLowMs": 0,
+            "fastLowMs": 24.5773,
+            "maxWorld": 0.019154,
+            "largest": [
+              {
+                "frame": 36,
+                "dtMs": 12.5751,
+                "world": 0.019154,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.39229
+                ],
+                "yaw": 212.655
+              },
+              {
+                "frame": 37,
+                "dtMs": 12.0022,
+                "world": 0.016178,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.35772
+                ],
+                "yaw": 207.778
+              },
+              {
+                "frame": 17,
+                "dtMs": 11.4107,
+                "world": 0.0,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  10.74327
+                ],
+                "yaw": 316.028
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.035332,
+            "noLowMs": 0,
+            "fastLowMs": 24.5773,
+            "maxWorld": 0.019154,
+            "largest": [
+              {
+                "frame": 36,
+                "dtMs": 12.5751,
+                "world": 0.019154,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.39229
+                ],
+                "yaw": 212.655
+              },
+              {
+                "frame": 37,
+                "dtMs": 12.0022,
+                "world": 0.016178,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.35772
+                ],
+                "yaw": 207.778
+              },
+              {
+                "frame": 17,
+                "dtMs": 11.4107,
+                "world": 0.0,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  10.74327
+                ],
+                "yaw": 316.028
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 0.035332,
+            "noLowMs": 0,
+            "fastLowMs": 24.5773,
+            "maxWorld": 0.019154,
+            "largest": [
+              {
+                "frame": 36,
+                "dtMs": 12.5751,
+                "world": 0.019154,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.39229
+                ],
+                "yaw": 212.655
+              },
+              {
+                "frame": 37,
+                "dtMs": 12.0022,
+                "world": 0.016178,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.35772
+                ],
+                "yaw": 207.778
+              },
+              {
+                "frame": 17,
+                "dtMs": 11.4107,
+                "world": 0.0,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  10.74327
+                ],
+                "yaw": 316.028
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 0.035332,
+            "noLowMs": 0,
+            "fastLowMs": 24.5773,
+            "maxWorld": 0.019154,
+            "largest": [
+              {
+                "frame": 36,
+                "dtMs": 12.5751,
+                "world": 0.019154,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.39229
+                ],
+                "yaw": 212.655
+              },
+              {
+                "frame": 37,
+                "dtMs": 12.0022,
+                "world": 0.016178,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.35772
+                ],
+                "yaw": 207.778
+              },
+              {
+                "frame": 17,
+                "dtMs": 11.4107,
+                "world": 0.0,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  10.74327
+                ],
+                "yaw": 316.028
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 0.035332,
+            "noLowMs": 0,
+            "fastLowMs": 24.5773,
+            "maxWorld": 0.019154,
+            "largest": [
+              {
+                "frame": 36,
+                "dtMs": 12.5751,
+                "world": 0.019154,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.39229
+                ],
+                "yaw": 212.655
+              },
+              {
+                "frame": 37,
+                "dtMs": 12.0022,
+                "world": 0.016178,
+                "foot": "footL",
+                "position": [
+                  -2.15,
+                  10.35772
+                ],
+                "yaw": 207.778
+              },
+              {
+                "frame": 17,
+                "dtMs": 11.4107,
+                "world": 0.0,
+                "foot": "footR",
+                "position": [
+                  -2.15,
+                  10.74327
+                ],
+                "yaw": 316.028
+              }
+            ]
+          }
+        }
+      },
+      "cleric": {
+        "sha256": "477010081a272e827baddfa634309a4cd0206f01d33956f1a7a68a13d873873d",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              4,
+              1
+            ],
+            4
+          ],
+          [
+            [
+              5,
+              1
+            ],
+            6
+          ],
+          [
+            [
+              5,
+              2
+            ],
+            8
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            17
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            19
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            21
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              4,
+              1
+            ],
+            4
+          ],
+          [
+            [
+              5,
+              1
+            ],
+            6
+          ],
+          [
+            [
+              5,
+              2
+            ],
+            8
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            12
+          ],
+          [
+            [
+              6.8,
+              3.0
+            ],
+            14
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            17
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            19
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            21
+          ]
+        ],
+        "authoritativeCells": 8.0,
+        "renderedCells": 8.0,
+        "startWorld": 0.0,
+        "endWorld": 1.7763568394002505e-15,
+        "cornerErrorsWorld": [
+          8.881784197001252e-16,
+          8.881784197001252e-16,
+          1.7763568394002505e-15
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.086294,
+            "noLowMs": 1726.5415,
+            "fastLowMs": 21.4939,
+            "maxWorld": 0.041357,
+            "largest": [
+              {
+                "frame": 25,
+                "dtMs": 14.5654,
+                "world": 0.041357,
+                "foot": "footL",
+                "position": [
+                  4.727573,
+                  -2.15
+                ],
+                "yaw": 87.923
+              },
+              {
+                "frame": 177,
+                "dtMs": 6.9285,
+                "world": 0.014437,
+                "foot": "footL",
+                "position": [
+                  7.103364,
+                  2.15
+                ],
+                "yaw": 87.275
+              },
+              {
+                "frame": 174,
+                "dtMs": 11.9968,
+                "world": 0.008821,
+                "foot": "footL",
+                "position": [
+                  6.918548,
+                  2.15
+                ],
+                "yaw": 83.926
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.182361,
+            "noLowMs": 1480.11,
+            "fastLowMs": 51.4429,
+            "maxWorld": 0.061225,
+            "largest": [
+              {
+                "frame": 26,
+                "dtMs": 8.9548,
+                "world": 0.061225,
+                "foot": "footL",
+                "position": [
+                  4.78766,
+                  -2.15
+                ],
+                "yaw": 88.4
+              },
+              {
+                "frame": 25,
+                "dtMs": 14.5654,
+                "world": 0.041357,
+                "foot": "footL",
+                "position": [
+                  4.727573,
+                  -2.15
+                ],
+                "yaw": 87.923
+              },
+              {
+                "frame": 157,
+                "dtMs": 12.2213,
+                "world": 0.02446,
+                "foot": "footR",
+                "position": [
+                  6.45,
+                  1.939707
+                ],
+                "yaw": 36.169
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.301904,
+            "noLowMs": 1101.4163,
+            "fastLowMs": 93.3617,
+            "maxWorld": 0.061225,
+            "largest": [
+              {
+                "frame": 26,
+                "dtMs": 8.9548,
+                "world": 0.061225,
+                "foot": "footL",
+                "position": [
+                  4.78766,
+                  -2.15
+                ],
+                "yaw": 88.4
+              },
+              {
+                "frame": 25,
+                "dtMs": 14.5654,
+                "world": 0.041357,
+                "foot": "footL",
+                "position": [
+                  4.727573,
+                  -2.15
+                ],
+                "yaw": 87.923
+              },
+              {
+                "frame": 27,
+                "dtMs": 6.2029,
+                "world": 0.033782,
+                "foot": "footL",
+                "position": [
+                  4.824858,
+                  -2.15
+                ],
+                "yaw": 88.638
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.326989,
+            "noLowMs": 872.592,
+            "fastLowMs": 101.8527,
+            "maxWorld": 0.061225,
+            "largest": [
+              {
+                "frame": 26,
+                "dtMs": 8.9548,
+                "world": 0.061225,
+                "foot": "footL",
+                "position": [
+                  4.78766,
+                  -2.15
+                ],
+                "yaw": 88.4
+              },
+              {
+                "frame": 25,
+                "dtMs": 14.5654,
+                "world": 0.041357,
+                "foot": "footL",
+                "position": [
+                  4.727573,
+                  -2.15
+                ],
+                "yaw": 87.923
+              },
+              {
+                "frame": 27,
+                "dtMs": 6.2029,
+                "world": 0.033782,
+                "foot": "footL",
+                "position": [
+                  4.824858,
+                  -2.15
+                ],
+                "yaw": 88.638
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 1.23174,
+            "noLowMs": 500.0327,
+            "fastLowMs": 284.4603,
+            "maxWorld": 0.129187,
+            "largest": [
+              {
+                "frame": 187,
+                "dtMs": 15.2922,
+                "world": 0.129187,
+                "foot": "footR",
+                "position": [
+                  7.607148,
+                  2.15
+                ],
+                "yaw": 89.693
+              },
+              {
+                "frame": 235,
+                "dtMs": 11.3894,
+                "world": 0.071623,
+                "foot": "footR",
+                "position": [
+                  9.938993,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 109,
+                "dtMs": 12.2237,
+                "world": 0.070084,
+                "foot": "footL",
+                "position": [
+                  6.45,
+                  -0.280167
+                ],
+                "yaw": 0.014
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 2.007378,
+            "noLowMs": 317.6005,
+            "fastLowMs": 443.8607,
+            "maxWorld": 0.144803,
+            "largest": [
+              {
+                "frame": 310,
+                "dtMs": 15.0249,
+                "world": 0.144803,
+                "foot": "footL",
+                "position": [
+                  13.55447,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 187,
+                "dtMs": 15.2922,
+                "world": 0.129187,
+                "foot": "footR",
+                "position": [
+                  7.607148,
+                  2.15
+                ],
+                "yaw": 89.693
+              },
+              {
+                "frame": 210,
+                "dtMs": 11.5428,
+                "world": 0.074233,
+                "foot": "footL",
+                "position": [
+                  8.681524,
+                  2.15
+                ],
+                "yaw": 89.997
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 3.397198,
+            "noLowMs": 0,
+            "fastLowMs": 761.4612,
+            "maxWorld": 0.144803,
+            "largest": [
+              {
+                "frame": 310,
+                "dtMs": 15.0249,
+                "world": 0.144803,
+                "foot": "footL",
+                "position": [
+                  13.55447,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 187,
+                "dtMs": 15.2922,
+                "world": 0.129187,
+                "foot": "footR",
+                "position": [
+                  7.607148,
+                  2.15
+                ],
+                "yaw": 89.693
+              },
+              {
+                "frame": 257,
+                "dtMs": 10.1704,
+                "world": 0.106817,
+                "foot": "footR",
+                "position": [
+                  11.05325,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          }
+        }
+      },
+      "paladin": {
+        "sha256": "0a7c67d06c0a5637a6de760569942ed4fea508483b1d79ba4b705f59265a214d",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              3,
+              1
+            ],
+            4
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            6
+          ],
+          [
+            [
+              2,
+              2
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            13
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            17
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            19
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            21
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            24
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            26
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            28
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              3,
+              1
+            ],
+            4
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            6
+          ],
+          [
+            [
+              2,
+              2
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          [
+            [
+              2.5,
+              3.0
+            ],
+            12
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            13
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            15
+          ],
+          [
+            [
+              5,
+              3
+            ],
+            17
+          ],
+          [
+            [
+              6,
+              3
+            ],
+            19
+          ],
+          [
+            [
+              7,
+              3
+            ],
+            21
+          ],
+          [
+            [
+              7.5,
+              3.0
+            ],
+            23
+          ],
+          [
+            [
+              8,
+              3
+            ],
+            24
+          ],
+          [
+            [
+              9,
+              3
+            ],
+            26
+          ],
+          [
+            [
+              9,
+              4
+            ],
+            28
+          ]
+        ],
+        "authoritativeCells": 11.0,
+        "renderedCells": 11.0,
+        "startWorld": 0.0,
+        "endWorld": 1.7763568394002505e-15,
+        "cornerErrorsWorld": [
+          0.0,
+          0.0,
+          1.7763568394002505e-15
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0.0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.370426,
+            "noLowMs": 2284.7219,
+            "fastLowMs": 196.0291,
+            "maxWorld": 0.032345,
+            "largest": [
+              {
+                "frame": 170,
+                "dtMs": 16.7125,
+                "world": 0.032345,
+                "foot": "footR",
+                "position": [
+                  0.0,
+                  2.15
+                ],
+                "yaw": 48.193
+              },
+              {
+                "frame": 490,
+                "dtMs": 10.8149,
+                "world": 0.026481,
+                "foot": "footL",
+                "position": [
+                  15.05,
+                  2.185473
+                ],
+                "yaw": 37.102
+              },
+              {
+                "frame": 168,
+                "dtMs": 10.9175,
+                "world": 0.025201,
+                "foot": "footR",
+                "position": [
+                  0.0,
+                  2.093248
+                ],
+                "yaw": 42.705
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.410387,
+            "noLowMs": 1911.5354,
+            "fastLowMs": 215.4508,
+            "maxWorld": 0.032345,
+            "largest": [
+              {
+                "frame": 170,
+                "dtMs": 16.7125,
+                "world": 0.032345,
+                "foot": "footR",
+                "position": [
+                  0.0,
+                  2.15
+                ],
+                "yaw": 48.193
+              },
+              {
+                "frame": 490,
+                "dtMs": 10.8149,
+                "world": 0.026481,
+                "foot": "footL",
+                "position": [
+                  15.05,
+                  2.185473
+                ],
+                "yaw": 37.102
+              },
+              {
+                "frame": 168,
+                "dtMs": 10.9175,
+                "world": 0.025201,
+                "foot": "footR",
+                "position": [
+                  0.0,
+                  2.093248
+                ],
+                "yaw": 42.705
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.460183,
+            "noLowMs": 1382.1321,
+            "fastLowMs": 226.5773,
+            "maxWorld": 0.03718,
+            "largest": [
+              {
+                "frame": 27,
+                "dtMs": 11.1265,
+                "world": 0.03718,
+                "foot": "footR",
+                "position": [
+                  1.972868,
+                  -2.15
+                ],
+                "yaw": 311.599
+              },
+              {
+                "frame": 170,
+                "dtMs": 16.7125,
+                "world": 0.032345,
+                "foot": "footR",
+                "position": [
+                  0.0,
+                  2.15
+                ],
+                "yaw": 48.193
+              },
+              {
+                "frame": 490,
+                "dtMs": 10.8149,
+                "world": 0.026481,
+                "foot": "footL",
+                "position": [
+                  15.05,
+                  2.185473
+                ],
+                "yaw": 37.102
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.544932,
+            "noLowMs": 1116.5049,
+            "fastLowMs": 237.3962,
+            "maxWorld": 0.03718,
+            "largest": [
+              {
+                "frame": 27,
+                "dtMs": 11.1265,
+                "world": 0.03718,
+                "foot": "footR",
+                "position": [
+                  1.972868,
+                  -2.15
+                ],
+                "yaw": 311.599
+              },
+              {
+                "frame": 170,
+                "dtMs": 16.7125,
+                "world": 0.032345,
+                "foot": "footR",
+                "position": [
+                  0.0,
+                  2.15
+                ],
+                "yaw": 48.193
+              },
+              {
+                "frame": 490,
+                "dtMs": 10.8149,
+                "world": 0.026481,
+                "foot": "footL",
+                "position": [
+                  15.05,
+                  2.185473
+                ],
+                "yaw": 37.102
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 2.55387,
+            "noLowMs": 634.1569,
+            "fastLowMs": 652.4236,
+            "maxWorld": 0.12539,
+            "largest": [
+              {
+                "frame": 36,
+                "dtMs": 16.4035,
+                "world": 0.12539,
+                "foot": "footL",
+                "position": [
+                  1.531456,
+                  -2.15
+                ],
+                "yaw": 277.391
+              },
+              {
+                "frame": 126,
+                "dtMs": 8.5298,
+                "world": 0.100275,
+                "foot": "footL",
+                "position": [
+                  0.0,
+                  0.30809
+                ],
+                "yaw": -0.001
+              },
+              {
+                "frame": 320,
+                "dtMs": 14.9177,
+                "world": 0.086641,
+                "foot": "footR",
+                "position": [
+                  7.369906,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 3.782971,
+            "noLowMs": 354.5588,
+            "fastLowMs": 932.0217,
+            "maxWorld": 0.12539,
+            "largest": [
+              {
+                "frame": 36,
+                "dtMs": 16.4035,
+                "world": 0.12539,
+                "foot": "footL",
+                "position": [
+                  1.531456,
+                  -2.15
+                ],
+                "yaw": 277.391
+              },
+              {
+                "frame": 126,
+                "dtMs": 8.5298,
+                "world": 0.100275,
+                "foot": "footL",
+                "position": [
+                  0.0,
+                  0.30809
+                ],
+                "yaw": -0.001
+              },
+              {
+                "frame": 320,
+                "dtMs": 14.9177,
+                "world": 0.086641,
+                "foot": "footR",
+                "position": [
+                  7.369906,
+                  2.15
+                ],
+                "yaw": 90.0
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 5.625118,
+            "noLowMs": 22.3347,
+            "fastLowMs": 1264.2458,
+            "maxWorld": 0.148722,
+            "largest": [
+              {
+                "frame": 407,
+                "dtMs": 15.3686,
+                "world": 0.148722,
+                "foot": "footL",
+                "position": [
+                  11.4117,
+                  2.15
+                ],
+                "yaw": 90.0
+              },
+              {
+                "frame": 145,
+                "dtMs": 8.482,
+                "world": 0.146784,
+                "foot": "footL",
+                "position": [
+                  0.0,
+                  1.27355
+                ],
+                "yaw": 3.718
+              },
+              {
+                "frame": 36,
+                "dtMs": 16.4035,
+                "world": 0.12539,
+                "foot": "footL",
+                "position": [
+                  1.531456,
+                  -2.15
+                ],
+                "yaw": 277.391
+              }
+            ]
+          }
+        }
+      },
+      "tactical": {
+        "sha256": "e3064e126988a49c6c2416e437ce3d31c39b21331fa0753a1ee40850e8da375b",
+        "passed": true,
+        "paidCells": [
+          [
+            [
+              7,
+              7
+            ],
+            141
+          ],
+          [
+            [
+              7,
+              8
+            ],
+            142
+          ],
+          [
+            [
+              6,
+              9
+            ],
+            143
+          ]
+        ],
+        "resolvedPoints": [
+          [
+            [
+              7,
+              7
+            ],
+            141
+          ],
+          [
+            [
+              7,
+              8
+            ],
+            142
+          ],
+          [
+            [
+              6,
+              9
+            ],
+            143
+          ]
+        ],
+        "authoritativeCells": 2.414214,
+        "renderedCells": 2.414214,
+        "startWorld": 0.0,
+        "endWorld": 1.7763568394002505e-15,
+        "cornerErrorsWorld": [
+          1.7763568394002505e-15
+        ],
+        "excessWorld": 0.0,
+        "framesOverPaid": 0,
+        "firstOffendingFrames": [],
+        "maxExcessOverPaid": 0.0,
+        "heightSensitivity": {
+          "0.005": {
+            "lowTotalWorld": 0.018993,
+            "noLowMs": 397.0464,
+            "fastLowMs": 0,
+            "maxWorld": 0.018993,
+            "largest": [
+              {
+                "frame": 12,
+                "dtMs": 26.5797,
+                "world": 0.018993,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  10.75968
+                ],
+                "yaw": 77.305
+              },
+              {
+                "frame": 13,
+                "dtMs": 7.2035,
+                "world": 0.0,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  10.81702
+                ],
+                "yaw": 65.985
+              },
+              {
+                "frame": 14,
+                "dtMs": 19.1701,
+                "world": 0.0,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  10.83495
+                ],
+                "yaw": 62.991
+              }
+            ]
+          },
+          "0.01": {
+            "lowTotalWorld": 0.025131,
+            "noLowMs": 307.4516,
+            "fastLowMs": 0,
+            "maxWorld": 0.018993,
+            "largest": [
+              {
+                "frame": 12,
+                "dtMs": 26.5797,
+                "world": 0.018993,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  10.75968
+                ],
+                "yaw": 77.305
+              },
+              {
+                "frame": 19,
+                "dtMs": 8.4475,
+                "world": 0.006138,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  11.02279
+                ],
+                "yaw": 42.576
+              },
+              {
+                "frame": 13,
+                "dtMs": 7.2035,
+                "world": 0.0,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  10.81702
+                ],
+                "yaw": 65.985
+              }
+            ]
+          },
+          "0.02": {
+            "lowTotalWorld": 0.063542,
+            "noLowMs": 233.1514,
+            "fastLowMs": 12.5784,
+            "maxWorld": 0.034945,
+            "largest": [
+              {
+                "frame": 20,
+                "dtMs": 12.5784,
+                "world": 0.034945,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  11.06313
+                ],
+                "yaw": 39.223
+              },
+              {
+                "frame": 12,
+                "dtMs": 26.5797,
+                "world": 0.018993,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  10.75968
+                ],
+                "yaw": 77.305
+              },
+              {
+                "frame": 19,
+                "dtMs": 8.4475,
+                "world": 0.006138,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  11.02279
+                ],
+                "yaw": 42.576
+              }
+            ]
+          },
+          "0.025": {
+            "lowTotalWorld": 0.099292,
+            "noLowMs": 197.6393,
+            "fastLowMs": 24.1032,
+            "maxWorld": 0.034945,
+            "largest": [
+              {
+                "frame": 20,
+                "dtMs": 12.5784,
+                "world": 0.034945,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  11.06313
+                ],
+                "yaw": 39.223
+              },
+              {
+                "frame": 66,
+                "dtMs": 11.5248,
+                "world": 0.033736,
+                "foot": "footL",
+                "position": [
+                  9.897269,
+                  13.75273
+                ],
+                "yaw": 315.494
+              },
+              {
+                "frame": 12,
+                "dtMs": 26.5797,
+                "world": 0.018993,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  10.75968
+                ],
+                "yaw": 77.305
+              }
+            ]
+          },
+          "0.04": {
+            "lowTotalWorld": 0.563954,
+            "noLowMs": 108.6779,
+            "fastLowMs": 91.3713,
+            "maxWorld": 0.108221,
+            "largest": [
+              {
+                "frame": 83,
+                "dtMs": 12.849,
+                "world": 0.108221,
+                "foot": "footL",
+                "position": [
+                  9.056336,
+                  14.59367
+                ],
+                "yaw": 323.355
+              },
+              {
+                "frame": 38,
+                "dtMs": 11.9659,
+                "world": 0.100733,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  12.26475
+                ],
+                "yaw": 356.835
+              },
+              {
+                "frame": 69,
+                "dtMs": 11.5043,
+                "world": 0.094884,
+                "foot": "footR",
+                "position": [
+                  9.748691,
+                  13.90131
+                ],
+                "yaw": 315.258
+              }
+            ]
+          },
+          "0.05": {
+            "lowTotalWorld": 0.828992,
+            "noLowMs": 72.6837,
+            "fastLowMs": 127.3655,
+            "maxWorld": 0.111477,
+            "largest": [
+              {
+                "frame": 54,
+                "dtMs": 12.5786,
+                "world": 0.111477,
+                "foot": "footL",
+                "position": [
+                  10.50029,
+                  13.14971
+                ],
+                "yaw": 321.971
+              },
+              {
+                "frame": 83,
+                "dtMs": 12.849,
+                "world": 0.108221,
+                "foot": "footL",
+                "position": [
+                  9.056336,
+                  14.59367
+                ],
+                "yaw": 323.355
+              },
+              {
+                "frame": 68,
+                "dtMs": 12.7577,
+                "world": 0.105207,
+                "foot": "footR",
+                "position": [
+                  9.799223,
+                  13.85078
+                ],
+                "yaw": 315.321
+              }
+            ]
+          },
+          "0.1": {
+            "lowTotalWorld": 1.149717,
+            "noLowMs": 0,
+            "fastLowMs": 200.0492,
+            "maxWorld": 0.111477,
+            "largest": [
+              {
+                "frame": 54,
+                "dtMs": 12.5786,
+                "world": 0.111477,
+                "foot": "footL",
+                "position": [
+                  10.50029,
+                  13.14971
+                ],
+                "yaw": 321.971
+              },
+              {
+                "frame": 22,
+                "dtMs": 12.4492,
+                "world": 0.110989,
+                "foot": "footR",
+                "position": [
+                  10.75,
+                  11.19123
+                ],
+                "yaw": 29.916
+              },
+              {
+                "frame": 53,
+                "dtMs": 11.9104,
+                "world": 0.099837,
+                "foot": "footR",
+                "position": [
+                  10.55056,
+                  13.09945
+                ],
+                "yaw": 323.69
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

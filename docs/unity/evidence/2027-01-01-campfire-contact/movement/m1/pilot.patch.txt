@@ -1,0 +1,75 @@
+diff --git a/engine/com.decennium.foundation/Laboratory/Unity/CampfireCharacterMotion.cs b/engine/com.decennium.foundation/Laboratory/Unity/CampfireCharacterMotion.cs
+index 1eb1b0c56a57fa905df1761dadfb6a8c616fe544..3e0c55a07db21a486b5e5f8d0b9c98a685a992cd 100644
+--- a/engine/com.decennium.foundation/Laboratory/Unity/CampfireCharacterMotion.cs
++++ b/engine/com.decennium.foundation/Laboratory/Unity/CampfireCharacterMotion.cs
+@@ -243,7 +243,9 @@ namespace Decennium.Foundation.Laboratory
+             private float Period
+             {
+                 get{
+-                    float full=thief?1.58f:dwarf?1.43f:cleric?1.48f:1.535f;
++                    // Keep a short flight at a jog. A longer aerial stride leaves
++                    // both boots travelling through most of a tight bend.
++                    float full=thief?1.24f:dwarf?1.15f:cleric?1.18f:1.21f;
+                     return Mathf.Lerp(Mathf.Lerp(.96f,full,runBlend),.906f,sneak);
+                 }
+             }
+@@ -259,7 +261,7 @@ namespace Decennium.Foundation.Laboratory
+             // of toe-off. A frozen local offset would still travel with the hip.
+             private Vector3 SupportFoot(ref BootContact boot,Vector3 foot,float side,float swing)
+             {
+-                bool support=swing==0||swing>=Mathf.Lerp(.90f,.86f,sneak);
++                bool support=swing==0||swing>=Mathf.Lerp(.865f,.845f,sneak);
+                 if(support&&!boot.grounded){
+                     boot.point=frame.TransformPoint(foot*unit);
+                     boot.anchored=true;
+@@ -280,7 +282,7 @@ namespace Decennium.Foundation.Laboratory
+ 
+             private Vector3 Step(ref BootContact boot,float side,float step,float lunge,float fallen,bool walking,float releaseStep,out Quaternion ankle)
+             {
+-                float contact=Mathf.Lerp(Mathf.Lerp(.49f,.436f,runBlend),.48f,sneak)/Period;
++                float contact=Mathf.Lerp(Mathf.Lerp(.49f,.393f,runBlend),.48f,sneak)/Period;
+                 float swing=Mathf.InverseLerp(contact,1,step);
+                 // A turn can carry the supporting heel across the body’s
+                 // centre line before nominal toe-off. Fold that leg earlier
+@@ -289,8 +291,8 @@ namespace Decennium.Foundation.Laboratory
+                 if(walking&&!landing){
+                     if(boot.grounded&&step<contact&&step>.075f&&boot.toeOff==0){
+                         var anchor=frame.InverseTransformPoint(boot.point)/unit;
+-                        if(anchor.z<(cleric?-.164f:-.18f)
+-                            ||anchor.z<-.047f&&side*anchor.x<.066f)
++                        if(anchor.z<-.208f
++                            ||anchor.z<-.064f&&side*anchor.x<.044f)
+                             boot.toeOff=step;
+                     }
+                     if(boot.toeOff>0){
+@@ -318,7 +320,7 @@ namespace Decennium.Foundation.Laboratory
+                 // Keep the toe near the ground and prolong double support when
+                 // creeping. The planted boot still tracks distance one-for-one.
+                 var run=new Vector3(side*(.085f+.014f*lift-.006f*sneak),
+-                    .06f+lift*Mathf.Lerp(.057f-.015f*sneak,dwarf?.132f:.148f,flight),Period*travel);
++                    .06f+lift*Mathf.Lerp(.057f-.015f*sneak,dwarf?.111f:.124f,flight),Period*travel);
+                 // Shorten the inside reach during the crossover. Keep each
+                 // knee on its own side while the supporting ankle stays planted.
+                 run.x+=Mathf.Clamp(run.z*stepDirection.x,-.05f,.05f);
+@@ -326,9 +328,9 @@ namespace Decennium.Foundation.Laboratory
+                 // Place the inside foot wider and closer to the hips on the
+                 // approach to a turn. Use the rendered turn, never a hidden
+                 // destination. Blend in during swing, before heel strike.
+-                float inside=Ease(side*body.Turn,.08f,.80f)*Ease(swing,.28f,.76f);
+-                run.x+=side*.075f*inside;
+-                run.z*=1-.22f*inside;
++                float inside=Ease(side*body.Turn,.045f,.48f)*Ease(swing,.25f,.72f);
++                run.x+=side*.092f*inside;
++                run.z*=1-.30f*inside;
+                 var foot=Vector3.Lerp(idle,run,stride);
+                 if(landing){
+                     // Finish the current swing, then transfer weight and bring
+@@ -598,7 +600,7 @@ namespace Decennium.Foundation.Laboratory
+                     .51f-crouch+.005f*breath-.025f*aim-.05f*hurt-.027f*work
+                         -(thief?.049f:.021f)*lunge-.017f*wind+.017f*restWeight*(dwarf?1:.32f),
+                     -.018f-.039f*wind+(thief?.163f:.121f)*lunge-.046f*hurt+.012f*cast-.019f*recoil);
+-                float suspension=Mathf.Lerp(.008f,thief?.016f:.018f,runBlend);
++                float suspension=Mathf.Lerp(.008f,thief?.013f:.014f,runBlend);
+                 pelvis.y=Mathf.Lerp(pelvis.y,(thief?.407f:.425f)+suspension*bob,stride);
+                 pelvis.x+=.022f*turn-.047f*pivot;
+                 pelvis.y-=.012f*Mathf.Abs(turn);

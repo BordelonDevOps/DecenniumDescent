@@ -1,0 +1,84 @@
+using System;
+using System.Diagnostics;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+public static class LateWindow {
+    static void Check(bool ok,string message){if(!ok)throw new InvalidOperationException(message);}
+    static string Hash(byte[] bytes)=>Convert.ToHexString(SHA256.HashData(bytes));
+    static readonly PropertyInfo FP=typeof(Command).GetProperty("Fingerprint",BindingFlags.NonPublic|BindingFlags.Instance);
+    static object Key(Command c)=>new{c.Actor,c.Id,c.ExpectedRevision,c.X,c.Y,c.Target,kind=c.Kind.ToString(),fingerprint=(string)FP.GetValue(c)};
+    static long Now()=>Stopwatch.GetTimestamp();
+    static long Us(long a,long b)=>(b-a)*1000000/Stopwatch.Frequency;
+    static long Alloc()=>GC.GetAllocatedBytesForCurrentThread();
+    static long Pause()=>GC.GetTotalPauseDuration().Ticks/10;
+    public static void Run(string output,string terminal,string prefix){
+        var final=new SnapshotCodec().Decode(File.ReadAllBytes(terminal));
+        var bytes=File.ReadAllBytes(prefix);
+        var game=new CampfireSourceSession(seed:1,saved:bytes);
+        Check(game.Capture().Revision==518&&bytes.SequenceEqual(game.Save()),"prefix");
+        var selection=final.Receipts.Take(518).Reverse().Where(x=>x.Principal=="camp.player")
+            .Select(CommandHistory.Read).First(x=>CampfireSourceScenario.Party.Contains(x.Actor)).Actor;
+        using var trace=new StreamWriter(Path.Combine(output,"details.jsonl"));
+        using var metrics=new StreamWriter(Path.Combine(output,"times.tsv"));
+        metrics.WriteLine("revision\tactor\tkind\tselection\tactive\tpending\tsubmitUs\tsubmitBytes\twarmUs\twarmBytes\toptionsUs\toptionsBytes\twarmOptions\tincomingUs\tincomingBytes\tgen0\tgen1\tgen2\tgcPauseUs");
+        int count=0;
+        foreach(var receipt in final.Receipts.Where(r=>r.Revision>518&&r.Revision<=552)){
+            var command=CommandHistory.Read(receipt);
+            bool enemy=receipt.Principal=="camp.enemies";
+            if(!enemy)selection=command.Actor;
+            // Pre-check only the party's already published options. Never prewarm an enemy.
+            long readT=Now(),readM=Alloc();
+            IReadOnlyList<Command> incoming=enemy?null:game.Options(command.Actor);
+            long readUs=enemy?0:Us(readT,Now()),readBytes=enemy?0:Alloc()-readM;
+            Check(enemy||incoming.Any(c=>c.MatchesReceipt(receipt)),"choice r"+receipt.Revision);
+            var warm=new List<(string actor,IReadOnlyList<Command> options)>();
+            long optionsUs=0,optionsBytes=0;
+            void Query(string actor){
+                long t=Now(),m=Alloc();
+                var options=game.Options(actor);
+                optionsUs+=Us(t,Now());
+                optionsBytes+=Alloc()-m;
+                warm.Add((actor,options));
+            }
+            int g0=GC.CollectionCount(0),g1=GC.CollectionCount(1),g2=GC.CollectionCount(2);
+            long pause=Pause(),t0=Now(),m0=Alloc();
+            CommandResult result=enemy?game.StepEnemy():game.SubmitPlayer(command);
+            long t1=Now(),m1=Alloc();
+            Check(result.Outcome==Outcome.Committed,"r"+receipt.Revision+" "+result.Code);
+            // Same in-combat WarmChoices sequence, enclosed by the two publication captures.
+            var state=game.Capture();
+            bool pending=CampfireSourceSession.HasPendingResponse(state);
+            string active=state.Encounter.CurrentActor;
+            if(CampfireCompletionProfile.IsSelected(state)&&!CampfireSourceSession.IsBattleFinished(state)){
+                if(pending){
+                    foreach(var actor in CampfireSourceScenario.Party)Query(actor);
+                }else{
+                    if(CampfireSourceScenario.Party.Contains(active))Query(active);
+                    if(selection!=active)Query(selection);
+                }
+            }
+            var notification=game.Capture();
+            long t2=Now(),m2=Alloc();
+            pause=Pause()-pause;
+            g0=GC.CollectionCount(0)-g0;g1=GC.CollectionCount(1)-g1;g2=GC.CollectionCount(2)-g2;
+            var row=state.Receipts.Last();
+            Check(notification.Revision==state.Revision&&state.Revision==receipt.Revision&&row.Principal==receipt.Principal
+                &&command.MatchesReceipt(row),"receipt divergence r"+receipt.Revision);
+            if(receipt.Revision==548)Check(command.Actor=="camp.deep-dwarf.06"&&command.Kind==CommandKind.EndRegularTurn
+                &&active=="camp.party.soldier"&&warm.Any(v=>v.actor==active),"r548 coverage");
+            var save=game.Save();
+            trace.WriteLine(JsonSerializer.Serialize(new {receipt.Revision,receipt.Principal,key=Key(command),selection,active,pending,
+                state.RandomState,incoming=incoming?.Select(Key).ToArray(),warm=warm.Select(x=>new {x.actor,options=x.options.Select(Key).ToArray()}).ToArray(),save=Hash(save)}));
+            metrics.WriteLine($"{receipt.Revision}\t{command.Actor}\t{command.Kind}\t{selection}\t{active}\t{pending}\t{Us(t0,t1)}\t{m1-m0}\t{Us(t1,t2)}\t{m2-m1}\t{optionsUs}\t{optionsBytes}\t{warm.Sum(x=>x.options.Count)}\t{readUs}\t{readBytes}\t{g0}\t{g1}\t{g2}\t{pause}");
+            count++;
+        }
+        Check(count==34,"window length");
+    }
+}
+

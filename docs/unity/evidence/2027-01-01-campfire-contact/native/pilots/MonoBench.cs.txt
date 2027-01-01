@@ -1,0 +1,80 @@
+using System;
+using System.IO;
+using System.Diagnostics;
+using System.Linq;
+using System.Reflection;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+public static class MonoBench
+{
+    static void Check(bool ok,string error){if(!ok)throw new Exception(error);}
+    static Func<long> alloc =typeof(GC).GetMethod("GetAllocatedBytesForCurrentThread",BindingFlags.Static|BindingFlags.Public) is MethodInfo m
+        ? (Func<long>)m.CreateDelegate(typeof(Func<long>)) : (Func<long>)(()=>0);
+    static StreamWriter log;
+    static string Hash(byte[] b){using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(b)).Replace("-","");}
+    static void Timed(string kind,int sample,long revision,int count,Action action){
+        long before=alloc(),tick=Stopwatch.GetTimestamp();
+        for(int i=0;i<count;i++)action();
+        long elapsed=Stopwatch.GetTimestamp()-tick,bytes=alloc()-before;
+        log.WriteLine($"{kind}\t{sample}\t{revision}\t{count}\t{elapsed*1000000/Stopwatch.Frequency}\t{bytes}");
+    }
+    public static void Main(string[] args){
+        var codec=new SnapshotCodec();
+        var bytes=File.ReadAllBytes(args[0]);
+        var s=codec.Decode(bytes);
+        Check(bytes.SequenceEqual(codec.Encode(s)),"input");
+        var terminal=codec.Decode(File.ReadAllBytes(args[1]));
+        using(log=new StreamWriter(args[2])){
+            log.WriteLine("kind\tsample\trevision\tcount\tus\tbytes");
+            Console.WriteLine(Environment.Version+" "+args[3]+" r"+s.Revision+" "+Hash(bytes));
+            int n=int.Parse(args[4]);
+            if(args[3]=="history"){
+                var commands=s.Receipts.Select(CommandHistory.Read).ToArray();
+                for(int r=0;r<=n;r++){
+                    Timed("read",r,s.Revision,8,()=>{foreach(var row in s.Receipts)CommandHistory.Read(row);});
+                    Timed("match",r,s.Revision,8,()=>{for(int j=0;j<commands.Length;j++)Check(commands[j].MatchesReceipt(s.Receipts[j]),"match");});
+                    Timed("validate",r,s.Revision,1,()=>Validation.Snapshot(s));
+                }
+            }else if(args[3]=="codec"){
+                var encode=(Func<Snapshot,byte[]>)typeof(SnapshotCodec).GetMethod("EncodeCanonical",BindingFlags.Instance|BindingFlags.NonPublic).CreateDelegate(typeof(Func<Snapshot,byte[]>),codec);
+                byte[] packed=null;Snapshot unpacked=null;
+                for(int r=0;r<=n;r++){
+                    Timed("canonical",r,s.Revision,4,()=>packed=encode(s));
+                    Check(packed.SequenceEqual(bytes),"canonical bytes");
+                    Timed("decode",r,s.Revision,1,()=>unpacked=codec.Decode(bytes));
+                    Check(encode(unpacked).SequenceEqual(bytes),"roundtrip");
+                    Timed("encode",r,s.Revision,1,()=>packed=codec.Encode(s));
+                    Check(packed.SequenceEqual(bytes),"encode bytes");
+                }
+            }else if(args[3]=="equipment"){
+                var rows=s.Actors.Select(a=>new {actor=a.Id,burden=PortableEquipmentRules.CarriedBurden(s,a.Id)}).ToArray();
+                for(int r=0;r<=n;r++)Timed("equipment",r,s.Revision,25,()=>{
+                    foreach(var row in rows){
+                        var current=PortableEquipmentRules.CarriedBurden(s,row.actor);
+                        Check(current.Pounds==row.burden.Pounds&&current.Load==row.burden.Load,"burden outcome");
+                    }
+                });
+            }else{
+                string[] trace=new string[n];
+                int index=0;
+                var g=new CampfireSourceSession(seed:1,saved:bytes);
+                Check(bytes.SequenceEqual(g.Save()),"strict start");
+                foreach(var r in terminal.Receipts.Where(x=>x.Revision>s.Revision).Take(n)){
+                    var c=CommandHistory.Read(r);
+                    IReadOnlyList<Command> options=null;
+                    Timed("options",1,r.Revision,1,()=>options=g.Options(c.Actor));
+                    Check(options.Any(x=>x.MatchesReceipt(r)),"choice r"+r.Revision);
+                    CommandResult result=null;
+                    Timed(r.Principal=="camp.enemies"?"enemy":"party",1,r.Revision,1,
+                        ()=>result=r.Principal=="camp.enemies"?g.StepEnemy():g.SubmitPlayer(c));
+                    Check(result.Outcome==Outcome.Committed&&c.MatchesReceipt(g.Capture().Receipts.Last()),"commit r"+r.Revision);
+                    trace[index++]=r.Revision+"\t"+c.Actor+"\t"+c.Kind+"\t"+Hash(g.Save());
+                }
+                File.WriteAllLines(args[2]+".trace",trace);
+            }
+            Check(bytes.SequenceEqual(codec.Encode(s)),"changed source");
+        }
+    }
+}

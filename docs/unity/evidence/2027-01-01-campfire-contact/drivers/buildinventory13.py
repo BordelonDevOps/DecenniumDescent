@@ -1,0 +1,16 @@
+from pathlib import Path
+r=Path(__file__).resolve().parent
+source=(r/'unityruns12.py').read_text()
+source=source.replace("base=snapshot(r/'unity-runs-k2.json')['runs']['k2']","base=snapshot(r/'unity-runs-l3.json')['runs']")
+source=source.replace("'j1','k2']+steps","'j1','k2','l3']+steps")
+source=source.replace("if re.fullmatch('l[0-9]+',src):","if re.fullmatch('m[0-9]+',src):").replace("r.parent/'footwork'","r.parent/'glide'")
+source=source.replace("if name=='k2':assert digest(files)==base['composedDigest'] and manifests==base['overlays']","if name in base:assert digest(files)==base[name]['composedDigest'] and manifests==base[name]['overlays']")
+source=source.replace("if name in ('k2','k2fight'):\n  assert sha(driver)==base['trials'][name]['hashes'][driver.name]","if name in base:\n  assert all(base[name]['sha256'][p.name]==sha(p)for p in fields),name")
+source=source.replace("for key in ('k2','k2fight')","for key in ('l3','l3fight')").replace("src='l'+str(n)","src='m'+str(n)").replace("for key in ('k2',candidate)","for key in ('l3',candidate)")
+source=source.replace("r'[a-z]+12\\.(py|ps1|inc)'","r'[a-z]+13\\.(py|ps1|inc)'")
+source=source.replace("r/('ordinary-'+candidate+'.json')]","r/('ordinary-'+candidate+'.json'),r/('contact-'+candidate+'.json'),r/('contact-'+candidate+'ordinary.json'),r/('contact-'+candidate+'fight.json'),r/'unity-runs-l3.json',r/'fractions12.ps1',r/'l3HeldSource/held.patch.txt',r/(candidate+'HeldSource')/'held.patch.txt']")
+source=source.replace("control='k2'","control='l3'").replace('K2 (Build11)','L3 (Build12)')
+source=source.replace('The Step driver uses the K2 timed procedure and adds four post-timing images of a Thief turn. K2fight completed both replay checks but failed the erroneous hit requirement. Clash preserves the timed loop, corrects the seed 1 miss check and verifies its command, damage and RNG during independent replay.','Both use the same drivers. Step checks normal routes, Escape, right click during queued Auto, interruptions and post-timing photos. Clash requires an exact r124 prepared miss, no bonus damage and a Bloodleech attempt, one Resume, two manual responses and 508 commits. Terminal save, strict replay and replay from fresh receipt commands plus StepEnemy decisions must match.')
+source=source.replace('L1 showed a 4.30-world excess on one paid tactical edge despite passing the endpoint checks. Retain this pilot as a failure.','Any new excess or missed corner greater than 0.001 is rejected independently of the driver endpoint check.')
+source=source.replace('These run after controls and CPU build tests.','The representative baseline comes from the retained L3 trial.')
+(r/'unityruns13.py').write_text(source)
