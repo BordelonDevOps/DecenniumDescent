@@ -24,7 +24,11 @@ namespace Decennium.Foundation
         // The private owning checkpoint is the only non-test caller in the gated friend assembly.
         // This compares existing validated state; it does not authenticate arbitrary input.
         internal bool MatchesValidatedPredecessor(Snapshot current, byte[] expectedCanonical)
-            => current != null && expectedCanonical != null && EncodeWithCapacityHint(current,expectedCanonical.Length).SequenceEqual(expectedCanonical);
+        {
+            if(current==null||expectedCanonical==null)return false;
+            var actual=EncodeWithCapacityHint(current,expectedCanonical.Length);
+            return actual.AsSpan().SequenceEqual(expectedCanonical);
+        }
 #endif
 
         // Scratch belongs to one continuation encode. WriteText still writes
@@ -44,12 +48,24 @@ namespace Decennium.Foundation
 
         private byte[] EncodeCanonical(Snapshot state) => EncodeWithCapacityHint(state,0);
 
+        private static bool InRevisionOrder(CommandReceipt[] receipts)
+        {
+            for(int i=1;i<receipts.Length;i++)
+                if(receipts[i-1].Revision>receipts[i].Revision)return false;
+            return true;
+        }
+
         private byte[] EncodeWithCapacityHint(Snapshot state,long sizeHint)
         {
             byte[] payload;
             bool continuationJournal=CampfireContinuationProfile.IsSelected(state);
             // The comparison size is only a bounded initial capacity. A mismatch
             // must still be fully encoded and compared, including a larger result.
+            // A fresh journal has no comparison hint. Estimate space from the
+            // roster and history to avoid repeated buffer growth in longer fights.
+            // No estimate sets a limit or changes how many bytes are written.
+            if(continuationJournal&&sizeHint==0)
+                sizeHint=2L*CombatJournalStream.SegmentBytes+320L*state.Receipts.Length;
             int capacity=continuationJournal
                 ? (int)Math.Max(CombatJournalStream.SegmentBytes,Math.Min(sizeHint,8L*CombatJournalStream.SegmentBytes))
                 : 0;
@@ -66,7 +82,12 @@ namespace Decennium.Foundation
                 foreach (var o in state.Objects.OrderBy(x => x.Id, StringComparer.Ordinal))
                 { WriteText(writer, o.Id); writer.Write(o.X); writer.Write(o.Y); writer.Write(o.Opened); }
                 writer.Write(state.Receipts.Length);
-                foreach (var r in state.Receipts.OrderBy(x => x.Revision))
+                // Normal journal append and restore already produce this stable
+                // order. Preserve the canonical sort for any out-of-order input.
+                var receipts=continuationJournal&&InRevisionOrder(state.Receipts)
+                    ? (System.Collections.Generic.IEnumerable<CommandReceipt>)state.Receipts
+                    : state.Receipts.OrderBy(x => x.Revision);
+                foreach (var r in receipts)
                 { WriteText(writer, r.Principal); WriteText(writer, r.Id); WriteText(writer, r.Fingerprint); writer.Write(r.Revision); }
                 if (state.SchemaVersion >= Snapshot.WorkSchema)
                 {
@@ -321,7 +342,7 @@ namespace Decennium.Foundation
         {
             if (data == null) throw new InvalidDataException("Invalid save length.");
             using (var input = new MemoryStream(data, false))
-                if (CombatJournalStream.HasMarker(input)) return DecodeContinuation(input);
+                if (CombatJournalStream.HasMarker(input)) return ReadContinuation(input,data);
             if (data.Length < 40 || data.Length > ConditionMaxBytes) throw new InvalidDataException("Invalid save length.");
             int length = data.Length - 32;
             using (var hash = SHA256.Create())
@@ -330,7 +351,9 @@ namespace Decennium.Foundation
                 return DecodePayload(stream, false);
         }
 
-        internal Snapshot DecodeContinuation(Stream source)
+        internal Snapshot DecodeContinuation(Stream source) => ReadContinuation(source,null);
+
+        private Snapshot ReadContinuation(Stream source,byte[] original)
         {
             Snapshot state;
             long decodedLength;
@@ -343,14 +366,20 @@ namespace Decennium.Foundation
             var canonical = EncodeWithCapacityHint(state,decodedLength);
             if (source.Length != canonical.Length)
                 throw new InvalidDataException("Noncanonical continuation length.");
+            // Decode(byte[]) already owns the exact range read by its private
+            // MemoryStream. Compare all bytes directly after full reconstruction.
+            if(original!=null){
+                if(!original.AsSpan().SequenceEqual(canonical))
+                    throw new InvalidDataException("Noncanonical continuation.");
+                return state;
+            }
             source.Position = 0;
             var buffer = new byte[CombatJournalStream.SegmentBytes];
             for (int offset = 0; offset < canonical.Length; ) {
                 int count = source.Read(buffer, 0, Math.Min(buffer.Length, canonical.Length - offset));
                 if (count == 0) throw new InvalidDataException("Incomplete continuation.");
-                for (int i = 0; i < count; i++)
-                    if (buffer[i] != canonical[offset + i])
-                        throw new InvalidDataException("Noncanonical continuation.");
+                if(!buffer.AsSpan(0,count).SequenceEqual(canonical.AsSpan(offset,count)))
+                    throw new InvalidDataException("Noncanonical continuation.");
                 offset += count;
             }
             return state;

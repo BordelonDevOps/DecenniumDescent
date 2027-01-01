@@ -211,8 +211,9 @@ namespace Decennium.Foundation.Laboratory
             initiativeSnapshot=modern&&encounter!=null?s:null;
             timeline.style.display=modern&&encounter!=null?DisplayStyle.Flex:DisplayStyle.None;
             if(!modern||encounter==null){timeline.Clear();return;}
-            // Recheck visibility and order every time. Only retain the common
-            // prefix. Removed slots cannot focus a former contact.
+            // Recheck disclosure on this snapshot. Keep visible actor buttons
+            // attached through a rotation, including any current pointer state.
+            // The click handler still requires a live slot and current sight.
             int visible=0;
             var order=encounter.Order;
             int start=0;
@@ -222,9 +223,13 @@ namespace Decennium.Foundation.Laboratory
                 if(!CampfireTacticalWorld.CanDisplayActor(s,actor))continue;
                 var life=(actor==FrontlineImpactTarget||actor==InterposingActor?PendingVitals??s:s).Lives.Single(x=>x.ActorId==actor);
                 bool enemy=CampfireSourceScenario.Enemies.Contains(actor);
-                if(visible<timeline.childCount&&timeline[visible].name!="initiative-"+actor)
-                    while(timeline.childCount>visible)timeline.RemoveAt(timeline.childCount-1);
-                var slot=visible<timeline.childCount?(Button)timeline[visible]:InitiativeSlot(actor,enemy);
+                string key="initiative-"+actor;
+                // An ordinary turn advance moves the former leader to the end.
+                if(visible==0&&timeline.childCount>1&&timeline[1].name==key)timeline[0].BringToFront();
+                int index=visible;
+                while(index<timeline.childCount&&timeline[index].name!=key)index++;
+                var slot=index<timeline.childCount?(Button)timeline[index]:InitiativeSlot(actor,enemy);
+                if(index>visible)slot.PlaceBehind(timeline[visible]);
                 visible++;
                 slot.EnableInClassList("current",actor==encounter.CurrentActor);
                 slot.EnableInClassList("responding",actor==responseActor);

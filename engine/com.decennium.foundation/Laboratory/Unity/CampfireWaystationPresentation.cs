@@ -52,30 +52,14 @@ namespace Decennium.Foundation.Laboratory
             return true;
         }
         internal static bool TryPresentedPosition(Snapshot snapshot,string actorId,out Vector3 position)
-            =>TryPresentedPosition(snapshot,actorId,out position,null);
-
-        private static bool TryPresentedPosition(Snapshot snapshot,string actorId,out Vector3 position,
-            Dictionary<string,IReadOnlyList<ObservationKnownLocation>> locations)
         {
             position=Vector3.zero;
-            if(snapshot==null)return false;
-            if(!CampfireApproachProfile.IsSelected(snapshot)||CampfireSourceScenario.Party.Contains(actorId)){
-                if(!CanDisplayActor(snapshot,actorId))return false;
-                position=Position(snapshot,actorId);return true;
-            }
-            if(!CampfireApproachProfile.IsLocal(snapshot,actorId))return false;
-            foreach(string observer in CampfireSourceScenario.Party){
-                if(!CampfireApproachProfile.IsLocal(snapshot,observer)||!ObservationRules.CanSee(snapshot,observer,actorId))continue;
-                // This map belongs to one Synchronize call. Known locations alone
-                // never authorize showing an enemy. Require direct sight above.
-                if(locations==null||!locations.TryGetValue(observer,out var rows)){
-                    rows=ObservationRules.KnownLocations(snapshot,observer);
-                    locations?.Add(observer,rows);
-                }
-                var known=rows.FirstOrDefault(x=>x.ActorId==actorId);
-                if(known!=null){position=Position(known.X,known.Y);return true;}
-            }
-            return false;
+            // CanDisplayActor requires a local party observer with current direct
+            // sight for every approach enemy. This is the same exact resolver
+            // used by KnownLocations for DirectSight. Never use remembered cells.
+            if(!CanDisplayActor(snapshot,actorId))return false;
+            position=Position(snapshot,actorId);
+            return true;
         }
         private static bool MapCell(Snapshot s,int x,int y)=>CampfireApproachProfile.IsSelected(s)
             ?x>=0&&y>=0&&x<CampfireApproachProfile.Width&&y<CampfireApproachProfile.Height:x>=0&&y>=0&&x<5&&y<5;

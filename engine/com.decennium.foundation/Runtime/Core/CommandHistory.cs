@@ -8,6 +8,11 @@ namespace Decennium.Foundation
     /// source eligibility or state validation; callers still replay through their selected policy.</summary>
     public static class CommandHistory
     {
+        // The set contains only enum constants. Repeated validation need not box
+        // each historical value or perform a reflection lookup on the Unity host.
+        private static readonly System.Collections.Generic.HashSet<CommandKind> DefinedKinds =
+            new System.Collections.Generic.HashSet<CommandKind>((CommandKind[])Enum.GetValues(typeof(CommandKind)));
+
         public static Command Read(CommandReceipt receipt)
         {
             if (receipt == null || !Validation.ValidId(receipt.Id) || !Validation.ValidId(receipt.Principal)
@@ -25,7 +30,7 @@ namespace Decennium.Foundation
             long Long(string value) => long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out long n)
                 ? n : throw new ArgumentException("Invalid receipt quantity.");
             var kind = (CommandKind)Int(p[0]);
-            if (!Enum.IsDefined(typeof(CommandKind), kind) || !Validation.ValidId(p[1]) || p[2] != "" && !Validation.ValidId(p[2]))
+            if (!DefinedKinds.Contains(kind) || !Validation.ValidId(p[1]) || p[2] != "" && !Validation.ValidId(p[2]))
                 throw new ArgumentException("Invalid receipt identity or command kind.");
             InventoryRequest inventory = null; CombatRequest combat = null; CharacterAdvancementRequest advancement=null; RangedRequest ranged=null;
             SuppressionFireRequest suppression=null;

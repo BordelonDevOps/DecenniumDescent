@@ -1449,14 +1449,15 @@ namespace Decennium.Foundation.Laboratory
             selectedHealth.value=(float)life.Hp/life.MaximumHp*100;selectedHealth.title=life.Hp+" / "+life.MaximumHp+" HP";HoverTarget(hoveredTarget);
             var interval=s.WorldIntervals.SingleOrDefault(x=>x.ActorId==selected);
             var bonus=s.BonusActions.SingleOrDefault(x=>x.ActorId==selected);
-            resourceRow.Clear();
-            Badge("Action",interval!=null&&!interval.ActionSpent);
-            if(selected==CampfireOverwatchProfile.OwnerId&&s.Encounter==null&&CampfireCoordination.OverwatchPlan(s)!=null){
-                var mark=Text(resourceRow,"◆ Held","resource");
+            bool reserved=selected==CampfireOverwatchProfile.OwnerId&&s.Encounter==null&&CampfireCoordination.OverwatchPlan(s)!=null;
+            if(resourceRow.childCount!=3||reserved!=(resourceRow[1].name=="watch-reserved"))resourceRow.Clear();
+            Badge(0,"Action",interval!=null&&!interval.ActionSpent);
+            if(reserved){
+                var mark=resourceRow.childCount>1?(Label)resourceRow[1]:Text(resourceRow,"◆ Held","resource");
                 mark.name="watch-reserved";mark.style.color=new Color(1,.82f,.4f);
                 mark.tooltip="First Bonus Action reserved for Overwatch.";
-            }else Badge("Bonus",bonus!=null&&bonus.Available);
-            Badge("Reaction",interval!=null&&interval.ReactionAvailable);
+            }else Badge(1,"Bonus",bonus!=null&&bonus.Available);
+            Badge(2,"Reaction",interval!=null&&interval.ReactionAvailable);
             var resonance=s.ResonancePools.SingleOrDefault(x=>x.ActorId==selected);resourceDetails.text=resonance==null?"":resonance.Current+" RP";
             resourceDetails.tooltip="Resonance points";
             var conviction=s.CampfireResources.SingleOrDefault(x=>x.ActorId==selected&&x.ResourceId=="cleric.conviction");
@@ -1518,7 +1519,7 @@ namespace Decennium.Foundation.Laboratory
                 stateLabel.EnableInClassList("condition-visible",member.Dead||member.Hp==0||member.Prone||id==active||id==selected||id==responseActor);
             }
             if(thiefPlan.style.display==DisplayStyle.Flex||soldierDefense.style.display==DisplayStyle.Flex)paladinDefense.style.display=DisplayStyle.None;
-            var scroll=actions.scrollOffset;actions.Clear();endTurn.Clear();
+            var scroll=actions.scrollOffset;actions.Clear();
             var shown=AwaitingInterpose?Enumerable.Empty<Command>():responseActor!=null?(responseActor==selected?options.Where(IsResponse):Enumerable.Empty<Command>()):options.Where(c=>c.Kind!=CommandKind.EndRegularTurn&&c.Kind!=CommandKind.EndFixedEncounter);
             if(responseActor==null&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance))shown=options.Where(c=>c.Kind==CommandKind.SelectCombatStance);
             // All actions explicitly rebuilds its list from current options. Avoid
@@ -1587,14 +1588,22 @@ namespace Decennium.Foundation.Laboratory
             if(options.Count==0&&responseActor==null)Text(actions,life.Hp==0?"This companion cannot act right now.":"No available actions. Select another companion or wait for the enemy turn.","empty-state");
             var ending=options.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);
             var finish=options.FirstOrDefault(c=>c.Kind==CommandKind.EndFixedEncounter);
+            // Only the passive status label can survive a publication. A button
+            // always captures the exact option for this revision.
+            var waiting=endTurn.childCount==1?endTurn[0] as Label:null;
+            if(finish!=null||ending!=null||waiting==null)endTurn.Clear();
             if(finish!=null)AddButton(endTurn,"Finish fight",()=>Execute(finish),"primary-action").name="finish-fight";
             else if(ending!=null){
                 var end=AddButton(endTurn,"End turn\nSPACE",()=>Execute(ending),"primary-action");
                 if(ending.Actor==CampfireSourceRosterContent.Cleric&&s.SourceChant?.Active==true&&SourceChantRules.ReadyToMaintain(s))
                     end.tooltip="Ending the turn without sustaining will stop Sacred Chant.";
             }
-            else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN"
-                :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?(!partyAuto&&RememberedOption()!=null?"READYING":"CHOOSE\nSTANCE"):"WAITING","turn-waiting");
+            else{
+                var caption=responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN"
+                    :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?(!partyAuto&&RememberedOption()!=null?"READYING":"CHOOSE\nSTANCE"):"WAITING";
+                if(waiting==null)Text(endTurn,caption,"turn-waiting");
+                else waiting.text=caption;
+            }
             if(AwaitingInterpose)contextPanel.style.display=DisplayStyle.None;
             else if(shieldChoice)ShowContext("Cleric’s Shield   /   "+Name(s.SourceWard.PendingTarget));
             else if(riderChoice)ShowContext("Overwatch   /   Choose an effect");
@@ -1671,8 +1680,14 @@ namespace Decennium.Foundation.Laboratory
             if(canRepeat)AddButton(buttons,"Repeat seed",RepeatEncounter).name="result-repeat";
             AddButton(buttons,"New ambush",RestartEncounter,"result-restart").name="result-restart";
         }
-        private void Badge(string text,bool available)
-        {var badge=Text(resourceRow,(available?"◆ ":"◇ ")+text,"resource");badge.EnableInClassList("spent",!available);badge.tooltip=text+(available?" available":" spent or unavailable");}
+        private void Badge(int index,string text,bool available)
+        {
+            string caption=(available?"◆ ":"◇ ")+text;
+            var badge=index<resourceRow.childCount?(Label)resourceRow[index]:Text(resourceRow,caption,"resource");
+            badge.text=caption;
+            badge.EnableInClassList("spent",!available);
+            badge.tooltip=text+(available?" available":" spent or unavailable");
+        }
         private static string ChantSaveRoll(SourceChantState chant)
             =>"d20 "+chant.SaveRoll+" "+SignedRoll(chant.SaveModifier)+" vs DC "+chant.SaveDc;
         private static string ChantInterruption(SourceChantState chant)
@@ -1821,7 +1836,10 @@ namespace Decennium.Foundation.Laboratory
             RecordSpellAttack(after,forecast,submittedShot);
             RecordCommanderChanges(before,after);
             foreach(var life in after.Lives){
-                var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);if(old==null||!CampfireTacticalWorld.CanDisplayActor(after,life.ActorId)
+                var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);
+                if(old==null||old.Hp==life.Hp&&(settled==null||old.TemporaryHp<=life.TemporaryHp)
+                    &&(old.Dead||!life.Dead))continue;
+                if(!CampfireTacticalWorld.CanDisplayActor(after,life.ActorId)
                     ||!CampfireTacticalWorld.CanDisplayActor(before,life.ActorId))continue;
                 if(old.Hp!=life.Hp){
                     var mercy=after.MercyHealing?.FirstOrDefault(x=>x.Revision==after.Revision&&x.ProducerTargetId==life.ActorId

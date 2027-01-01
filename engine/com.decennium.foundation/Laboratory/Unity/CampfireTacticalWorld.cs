@@ -490,12 +490,11 @@ namespace Decennium.Foundation.Laboratory
             if(selection!=view.SelectedActor)ClearPointerPreview();
             EnsureEnvironment(s);UpdateFireOutline(s);
             bool reaction=CampfireSourceSession.HasPendingResponse(s);
-            var locations=new Dictionary<string,IReadOnlyList<ObservationKnownLocation>>();
             for(int i=0;i<10;i++)
             {
                 string id=i<4?CampfireSourceScenario.Party[i]:CampfireSourceScenario.Enemies[i-4];
                 var life=s.Lives.Single(a=>a.ActorId==id);
-                bool presented=TryPresentedPosition(s,id,out Vector3 presentedPosition,locations);
+                bool presented=TryPresentedPosition(s,id,out Vector3 presentedPosition);
                 bool scouted=!presented&&TryScoutedPosition(s,id,out presentedPosition);
                 bool created=false;
                 if(!bodies.TryGetValue(id,out var body))
@@ -599,7 +598,7 @@ namespace Decennium.Foundation.Laboratory
         {
             var flag=companion?body.SelectionFlag:body.HealthFlag;
             bool visible=CampfireApproachProfile.IsSelected(s)&&presented&&!life.Dead
-                &&(companion?body.Id==view.SelectedActor:CanDisplayActor(s,body.Id));
+                &&(!companion||body.Id==view.SelectedActor);
             if(!visible){
                 if(flag!=null)flag.gameObject.SetActive(false);
                 body.Label.transform.localPosition=Vector3.up*2.15f;

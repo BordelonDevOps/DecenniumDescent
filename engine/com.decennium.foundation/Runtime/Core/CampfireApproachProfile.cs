@@ -205,7 +205,7 @@ namespace Decennium.Foundation
             }
         }
         private static void Check(bool valid,string reason){if(!valid)throw new ArgumentException(reason);}
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
             Check((s.SourceApproach!=null)==selected&&(!SelectedFingerprint(s.ContentFingerprint)||selected),"Approach profile/envelope mismatch.");
@@ -213,8 +213,18 @@ namespace Decennium.Foundation
             var a=s.SourceApproach;
             Check(s.TestOnly&&s.SchemaVersion==Snapshot.SharedCharacterAdvancementSchema&&s.WorldSchedule!=null
                 &&s.WorldSchedule.Order.OrderBy(x=>x,StringComparer.Ordinal).SequenceEqual(Actors.OrderBy(x=>x,StringComparer.Ordinal)),"Approach calendar/roster mismatch.");
+            // The common journal is ordered and dense. Prove uniqueness for
+            // this pass before indexing. Retain the original lookup otherwise.
+            bool dense=CampfireCompletionProfile.IsSelected(s);
+            for(int i=0;dense&&i<s.Receipts.Length;i++)dense=s.Receipts[i].Revision==i+1L;
             Command Receipt(string id,long revision)
-            {var r=s.Receipts.SingleOrDefault(x=>x.Id==id&&x.Revision==revision);Check(r!=null&&revision<=s.Revision,"Approach cause lacks its actual receipt.");return CommandHistory.Read(r);}
+            {
+                var r=dense&&revision>0&&revision<=s.Receipts.Length
+                    ?s.Receipts[(int)revision-1]
+                    :s.Receipts.SingleOrDefault(x=>x.Id==id&&x.Revision==revision);
+                Check(r!=null&&r.Id==id&&r.Revision==revision&&revision<=s.Revision,"Approach cause lacks its actual receipt.");
+                return reader.Read(r);
+            }
             void At(RuleTime at){Check(at>=default(RuleTime)&&at<=s.RuleClock,"Approach event is outside the actual clock.");}
             Check((a.Phase==CampfireApproachPhase.SecuredPreparation)==(a.BeginRevision==0),"Approach phase lacks its begin cause.");
             if(a.BeginRevision!=0){var c=Receipt(a.BeginCommandId,a.BeginRevision);Check(c.Kind==CommandKind.BeginCampfireApproach&&c.Target==SceneId,"Invalid actual approach begin.");At(a.BeganAt.Value);}

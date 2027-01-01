@@ -71,7 +71,20 @@ namespace Decennium.Foundation
     {
         public string Principal, Id, Fingerprint;
         public long Revision;
-        public CommandReceipt Copy() => (CommandReceipt)MemberwiseClone();
+        public CommandReceipt Copy() => new CommandReceipt {
+            Principal = Principal, Id = Id, Fingerprint = Fingerprint, Revision = Revision
+        };
+
+        // History rows are mutable. Every copy must own its own rows even if
+        // the immutable text is shared. Reserve the exact size for an append.
+        internal static CommandReceipt[] CopyRows(CommandReceipt[] source, CommandReceipt append = null)
+        {
+            if (source == null) throw new ArgumentNullException(nameof(source));
+            var rows = new CommandReceipt[checked(source.Length + (append == null ? 0 : 1))];
+            for (int i = 0; i < source.Length; ++i) rows[i] = source[i].Copy();
+            if (append != null) rows[source.Length] = append;
+            return rows;
+        }
     }
     public sealed class Snapshot
     {
@@ -673,7 +686,7 @@ namespace Decennium.Foundation
             Revision = Revision, Clock = Clock, RandomState = RandomState,
             Actors = Actors.Select(x => x.Copy()).ToArray(),
             Objects = Objects.Select(x => x.Copy()).ToArray(),
-            Receipts = Receipts.Select(x => x.Copy()).ToArray()
+            Receipts = CommandReceipt.CopyRows(Receipts)
         };
     }
 
@@ -847,7 +860,7 @@ namespace Decennium.Foundation
             RouteMappingWorkRequest routeMappingWork = null, IntimidatingPresenceRequest intimidatingPresence = null,
             HealingRiteRequest healingRite = null, SpellCastRequest spellCast = null, GuidanceChoice guidance = null,
             SanctuaryResponseRequest sanctuaryResponse = null, DivineInvocationRequest divineInvocation = null, ConsecrateRequest consecrate = null, MercySelectionRequest mercySelection = null, LayOnHandsRequest layOnHands = null, MercifulSmiteRequest mercifulSmite = null, SmiteHealingRequest smiteHealing = null, SourcePoisonApplyRequest poisonApply = null, CampfireOpeningRequest campfireOpening = null, CampfireInitiativeTieRequest campfireInitiativeTie = null)
-        { if(!Enum.IsDefined(typeof(OverwatchRider),overwatchRider))throw new ArgumentException("Invalid Overwatch rider selection.");
+        { if(overwatchRider != OverwatchRider.None && !Enum.IsDefined(typeof(OverwatchRider),overwatchRider))throw new ArgumentException("Invalid Overwatch rider selection.");
             Id = id; Actor = actor; ExpectedRevision = revision; Kind = kind; Target = target; X = x; Y = y; Inventory = inventory; Combat = combat; Advancement=advancement; Ranged=ranged; OverwatchRider=overwatchRider; SuppressionFire=suppressionFire;DefensiveFormation=defensiveFormation; ExpeditionAssignment=expeditionAssignment;HarvestSelection=harvestSelection;MiningSelection=miningSelection;ProspectingExposure=prospectingExposure;RouteMappingWork=routeMappingWork; IntimidatingPresence=intimidatingPresence; HealingRite=healingRite;
             SpellCast = spellCast; Guidance = guidance; SanctuaryResponse = sanctuaryResponse; DivineInvocation = divineInvocation; consecrateRequest = consecrate; MercySelection = mercySelection; LayOnHands = layOnHands; MercifulSmite = mercifulSmite; SmiteHealing = smiteHealing; PoisonApply = poisonApply; CampfireOpening = campfireOpening; CampfireInitiativeTie = campfireInitiativeTie; }
         internal string Fingerprint => ((int)Kind).ToString(System.Globalization.CultureInfo.InvariantCulture)
@@ -1316,7 +1329,7 @@ namespace Decennium.Foundation
             CampfireMedicProfile.Validate(s,reader);
             CampfireBulwarkProfile.Validate(s,reader);
             CampfireDivineSmiteProfile.Validate(s, reader, sermonRevisions);
-            CampfireApproachProfile.Validate(s);
+            CampfireApproachProfile.Validate(s, reader);
             CampfireFeintProfile.Validate(s, reader);
             CampfireGuardianProfile.Validate(s, reader);
             CampfireProtectiveProfile.Validate(s, reader);
@@ -1912,7 +1925,7 @@ namespace Decennium.Foundation
             var submittedReceipt = new CommandReceipt {
                 Principal = authority.Principal, Id = command.Id, Fingerprint = command.Fingerprint, Revision = candidate.Revision
             };
-            candidate.Receipts = state.Receipts.Select(r => r.Copy()).Concat(new[] { submittedReceipt }).ToArray();
+            candidate.Receipts = CommandReceipt.CopyRows(state.Receipts, submittedReceipt);
             if (candidate.Clock < state.Clock || candidate.RuleClock < state.RuleClock) return RejectOriginV1("ClockReversal",1607,NativeAssessmentEnforcementStageV1.CommitValidation,command);
             IVerifiedCommandCheckpoint nextCheckpoint = null;
             try {
