@@ -1,0 +1,352 @@
+[
+  {
+    "test": "text",
+    "valid": 16,
+    "errors": [
+      "EncoderFallbackException",
+      "EncoderFallbackException",
+      "EncoderFallbackException",
+      "EncoderFallbackException",
+      "EncoderFallbackException",
+      "ArgumentNullException"
+    ],
+    "sha256": "A217AC527CB0C7353FF66CA35E0FDB2C43885FC4B1A44BBB342591B9736BDD55"
+  },
+  {
+    "test": "ReadText",
+    "shortReads": true,
+    "good": 10,
+    "pageCrossings": 5,
+    "errors": [
+      "InvalidDataException",
+      "InvalidDataException",
+      "DecoderFallbackException",
+      "DecoderFallbackException",
+      "DecoderFallbackException",
+      "EndOfStreamException",
+      "EndOfStreamException"
+    ]
+  },
+  {
+    "test": "framing",
+    "length": 0,
+    "sha256": "27C513E835F0332BD14E44AA897F305CC60C68E867A5C9BD58BD846C68FDCE27"
+  },
+  {
+    "test": "framing",
+    "length": 1,
+    "sha256": "5F4B2D161FAA976D3F50786BA84C3859C5E47306E5142419B54C2B65BA495C53"
+  },
+  {
+    "test": "framing",
+    "length": 39,
+    "sha256": "87B286A9D686B5EAC85F47D2F6DD9EB834E9EA0BBF694F417C8BD04D988F1650"
+  },
+  {
+    "test": "framing",
+    "length": 40,
+    "sha256": "1EF9034668A5E7C0392737EE5BE6F78FE0CBB5F39F9DE79464A297D3E01BF2EC"
+  },
+  {
+    "test": "framing",
+    "length": 65535,
+    "sha256": "979782CC77B630742520DD2118FE60EB38B7894601335BC818FB8747745397E9"
+  },
+  {
+    "test": "framing",
+    "length": 65536,
+    "sha256": "0968C5B1A705B1C4C350AAD9BDBEE5D03373BD41B46282002CD016662915EAC7"
+  },
+  {
+    "test": "framing",
+    "length": 65537,
+    "sha256": "F1806D8241D65AA9C3524D04F85A7ED7C7205EA11E65B5A9B4AE8F69E533D995"
+  },
+  {
+    "test": "framing",
+    "length": 131071,
+    "sha256": "F6CDC07C6E4BA8CB8FAC9FECD049C223965B5EC36131C807732D5FA1A7072F23"
+  },
+  {
+    "test": "framing",
+    "length": 131072,
+    "sha256": "76831FA785976B7343A5AAA2DDBE866602D2B6E2046C89B3BE53FBC464E7605B"
+  },
+  {
+    "test": "framing",
+    "length": 131073,
+    "sha256": "050B6B8F0EA18255CFF6D7BEF863E8A1AF46F94CF506C16BEDD35CBAE5AAF202"
+  },
+  {
+    "test": "framing",
+    "length": 262177,
+    "sha256": "4067B0061FC68705ADD61FFAB2BF9FE3499976DD534449ABF41210D074C1EE98"
+  },
+  {
+    "test": "framing",
+    "length": 1048579,
+    "sha256": "4F816EDE9C0FACF3A3165CB586F099966A7CC72A4E4A4A3AB6EA219AAA9472BE"
+  },
+  {
+    "test": "framing",
+    "length": 6291457,
+    "sha256": "14AEE1AEA906A90FC818AFB3471690886F80ABFED89C248EC606013F1BDB3306"
+  },
+  {
+    "test": "reject",
+    "name": "marker",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "length",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "index",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "size",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "payload",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "digest",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "lastByte",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "dropped",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "dup",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "swapped",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "extra",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "truncate0",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "truncate1",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "truncate4",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "truncate11",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "truncate12",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "truncate13",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "truncate65587",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "truncate65588",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "truncate65589",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "truncate147921",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "reframed-0",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "reframed-4",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "reframed-8",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "reframed-11",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "reframed-12",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "inner-truncate",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "reject",
+    "name": "inner-trailing",
+    "failure": "InvalidDataException"
+  },
+  {
+    "test": "streamCompare",
+    "errors": [
+      "Incomplete continuation.",
+      "Noncanonical continuation.",
+      "Noncanonical continuation.",
+      "Noncanonical continuation.",
+      "Noncanonical continuation.",
+      "Noncanonical continuation."
+    ]
+  },
+  {
+    "test": "save",
+    "name": "opening.ddsave",
+    "revision": 124,
+    "receipts": 124,
+    "turns": 1,
+    "size": 147922,
+    "framed": true,
+    "sha256": "6658B7552015324FC8A84FAD4E932E66709D1CAFD1BA6E8F4B310A59441F870C"
+  },
+  {
+    "test": "order",
+    "name": "opening.ddsave",
+    "reversedPublic": "6658B7552015324FC8A84FAD4E932E66709D1CAFD1BA6E8F4B310A59441F870C",
+    "tiedCanonical": "86CE47C73CC005B41437F629B46509487E1D69335A090E789617F272ACD0F251"
+  },
+  {
+    "test": "save",
+    "name": "terminal.ddsave",
+    "revision": 632,
+    "receipts": 632,
+    "turns": 153,
+    "size": 303255,
+    "framed": true,
+    "sha256": "59B6F9653A9473C9145FC6EA162157C45331C00A10D63D910D210577606409A3"
+  },
+  {
+    "test": "order",
+    "name": "terminal.ddsave",
+    "reversedPublic": "ArgumentException Missing actual source encounter exit.",
+    "tiedCanonical": "6410F20BBA6686604894C3C0C9218CFB2337FE2996952F5A0AF05540104AC70C"
+  },
+  {
+    "test": "save",
+    "name": "seed14.terminal.ddsave",
+    "revision": 852,
+    "receipts": 852,
+    "turns": 330,
+    "size": 334635,
+    "framed": true,
+    "sha256": "EF0EAD64887D7B35AB8DB91D10A0769FD60245138BA00720077DE83C2195679C"
+  },
+  {
+    "test": "order",
+    "name": "seed14.terminal.ddsave",
+    "reversedPublic": "ArgumentException Missing actual source encounter exit.",
+    "tiedCanonical": "EB5905E46355B809360C3B1A28D97BD46B2245EA16668DD5A608F31A472AE2D3"
+  },
+  {
+    "test": "save",
+    "name": "proof9.ddsave",
+    "revision": 834,
+    "receipts": 834,
+    "turns": 284,
+    "size": 337664,
+    "framed": true,
+    "sha256": "809F1AC67448E4E2402A0965228E617D53C4573C5C66AE3937254DFB546FAD50"
+  },
+  {
+    "test": "order",
+    "name": "proof9.ddsave",
+    "reversedPublic": "ArgumentException Missing actual source encounter exit.",
+    "tiedCanonical": "EAF0B36C9F9CBEB823FE7CE6F236E50FA35A5F9E940FD82FACA3C21C79B347D5"
+  },
+  {
+    "test": "save",
+    "name": "historical9.ddsave",
+    "revision": 769,
+    "receipts": 769,
+    "turns": 254,
+    "size": 322657,
+    "framed": false,
+    "sha256": "051A874EB227D2181C3CB1895C65B55DA100637C1A8624E59D3BA77A845BC44D"
+  },
+  {
+    "test": "save",
+    "name": "long.ddsave",
+    "revision": 1079,
+    "receipts": 1079,
+    "turns": 513,
+    "size": 289557,
+    "framed": true,
+    "sha256": "D91FADA5C9F6DAC85D0B055235917C9611EB3198777D1A7C62C57F22A1C4858D"
+  },
+  {
+    "test": "order",
+    "name": "long.ddsave",
+    "reversedPublic": "D91FADA5C9F6DAC85D0B055235917C9611EB3198777D1A7C62C57F22A1C4858D",
+    "tiedCanonical": "E5543DE4FDE98369CE0B48FF8FEE0592FE85098FAF8747C631BF893BA42DE1ED"
+  },
+  {
+    "test": "save",
+    "name": "next.ddsave",
+    "revision": 1080,
+    "receipts": 1080,
+    "turns": 514,
+    "size": 289677,
+    "framed": true,
+    "sha256": "F39CF1802D4C3975A5706936A9124B0E2F51674063118184A47CD4E60A6E3254"
+  },
+  {
+    "test": "order",
+    "name": "next.ddsave",
+    "reversedPublic": "F39CF1802D4C3975A5706936A9124B0E2F51674063118184A47CD4E60A6E3254",
+    "tiedCanonical": "6961DDEE62E6B15573E3F6F8BFE50C0AE201B7AD12FAE05D79446F340B313151"
+  }
+]

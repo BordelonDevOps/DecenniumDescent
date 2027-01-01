@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using Assess=System.Func<Decennium.Foundation.Authority,Decennium.Foundation.Command,Decennium.Foundation.NativeCommandAssessmentV1>;
+public static class ClaimBoundary
+{
+    static readonly BindingFlags Instance=BindingFlags.Instance|BindingFlags.NonPublic;
+    static readonly string[] party=CampfireSourceScenario.Party.ToArray();
+    const string paladin=CampfireSourceRosterContent.Paladin;
+    const string cleric=CampfireSourceRosterContent.Cleric;
+    static readonly Authority grant=CampfireSourceScenario.PlayerAuthority();
+    static readonly SnapshotCodec codec=new();
+    static readonly List<object> proof=new();
+    static string Hash(byte[] b)=>Convert.ToHexString(SHA256.HashData(b));
+    static string Stamp(Simulation s)=>Hash(codec.Encode(s.Capture()));
+    static void Require(bool pass,string why){if(!pass)throw new InvalidOperationException(why);}
+    static Authority Give(string[] inventory,string[] actors=null,string principal="camp.player")
+        =>new Authority(principal,actors??party,false,true,inventory,party);
+    static object Detail(NativeCommandAssessmentV1 r)=>new{status=r.Status.ToString(),code=r.Constraint?.NativeCode,r.ObservedRevision,r.MatchingReceiptRevision,
+        r.InitialEligibility,r.CommitFeasibility,stage=r.NativeEnforcementStage?.ToString(),r.ProhibitedCallAttempts};
+    static (bool ok,string report) Read(Simulation sim,bool batch,Func<Snapshot,NativeReadContextV1,Assess,string> project) {
+        string method=batch?"TryReadCampfireOptionsV1":"TryReadCurrentV1";
+        var info=typeof(Simulation).GetMethod(method,Instance);
+        Require(info!=null&&info.IsAssembly,"Non-internal bridge "+method);
+        object[] args={project,null};
+        bool ok=(bool)info.MakeGenericMethod(typeof(string)).Invoke(sim,args);
+        return (ok,(string)args[1]);
+    }
+    // Run each group once under the original path and once under the new one.
+    static void Compare(Simulation sim,string name,Func<Snapshot,NativeReadContextV1,Assess,string> project,bool expected=true){
+        string before=Stamp(sim);
+        foreach(bool batch in new[]{false,true}) {
+            Exception probeFailed=null;var r=Read(sim,batch,(s,ctx,a)=>{try{return project(s,ctx,a);}catch(Exception ex){probeFailed=ex;throw;}}); if(probeFailed!=null && expected)throw new Exception(name+" "+probeFailed);
+            Require(Stamp(sim)==before,name+" owner mutation");
+            Require(r.ok==expected&&(expected||r.report==null),name+" outcome "+r.ok);
+            if(!batch)previous=r.report;
+            else {
+                Require(r.report==previous,name+" report diverged");
+                proof.Add(new{name,expected,unchangedSha256=before,report=r.report==null?null:JsonSerializer.Deserialize<object>(r.report)});
+                Console.WriteLine(name+" passed");
+            }
+        }
+    }
+    static string previous;
+    static string Assessments(Assess assess,params (string label,Authority auth,Command command,string code)[] cases){
+        var rows=new List<object>();
+        foreach(var c in cases){
+            var r=assess(c.auth,c.command);
+            string actual=r.Constraint?.NativeCode??r.Status.ToString();
+            if(c.code!=null)Require(actual==c.code,c.label+" got "+actual+" expected "+c.code);
+            if(c.code==null)Require(r.Status!=NativeAssessmentStatusV1.ProjectionUnavailable&&actual!="InventoryNotAuthorized",c.label+" failed "+actual);
+            if(r.Status==NativeAssessmentStatusV1.AlreadyCommitted)Require(r.MatchingReceiptRevision.HasValue&&!r.InitialEligibility.HasValue,c.label+" receipt");
+            else Require(!r.MatchingReceiptRevision.HasValue,c.label+" disclosed receipt");
+            rows.Add(new{c.label,kind=c.command.Kind.ToString(),result=Detail(r)});
+        }
+        return JsonSerializer.Serialize(rows);
+    }
+    private sealed class Projection:IReadStateProjectionV1 {
+        public ReadStateStampV1 Stamp{get;}
+        public Projection(ReadStateStampV1 stamp){Stamp=stamp;}
+    }
+    // Deliberately lacks the sealed policy's opt-in marker, on a real completion snapshot.
+    sealed class MutatingProvider:ICommandPolicy,ICommandInventoryClaims,IReadStateProjectionPolicyV1,ICommandAssessmentFactsPolicyV1
+    {
+        public readonly TestOnlySharedWorldPolicy Native=CampfireSourceScenario.CreateBastionPolicy();
+        public readonly List<Snapshot> seen=new();
+        public long revision;
+        public string ContentFingerprint=>Native.ContentFingerprint;
+        public bool TestOnly=>true;
+        public string ValidateState(Snapshot s)=>Native.ValidateState(s);
+        public string Resolve(Snapshot s,Command c)=>throw new InvalidOperationException("Probe cannot resolve gameplay.");
+        public IReadStateProjectionV1 CreateReadProjection(ReadStateStampV1 stamp,Snapshot s)=>new Projection(stamp);
+        public bool SupportsAssessment(CommandKind kind)=>true;
+        public bool RequiresVerifiedAssessment(CommandKind kind)=>false;
+        public NativeCommandAssessmentV1 AssessFacts(NativeReadContextV1 ctx,Snapshot s,Authority a,Command c){
+            Require(s.Revision==revision&&ctx.IsBoundTo(s),"Mutable provider escaped into owning read.");
+            return new NativeCommandAssessmentV1(s.Revision,true,true);
+        }
+        public IEnumerable<string> RequiredInventoryOwners(Snapshot s,Command c){
+            if(seen.Any(p=>ReferenceEquals(p,s))||s.Revision!=revision)throw new Exception("Shared invalid claims view.");
+            seen.Add(s);
+            s.Revision=987654321;
+            s.Actors[0].X=8484; if(s.Receipts.Length!=1||s.Receipts[0].Id!="claims.start")throw new Exception("Detached claims receipt mutated earlier."); s.Receipts[0].Id="poison.detached";
+            if(c.Id=="claims.argument")throw new ArgumentException();
+            if(c.Id=="claims.invalid")throw new InvalidOperationException();
+            if(c.Id=="claims.range")throw new OverflowException();
+            if(c.Id=="claims.unknown")throw new FormatException();
+            yield return paladin;
+            if(c.Id=="claims.deferred")throw new InvalidOperationException();
+            yield return cleric;
+        }
+    }
+    public static void Run(string dest){
+        var policy=CampfireSourceScenario.CreateBastionPolicy();
+        var initial=policy.Initial();
+        Require(CampfireCompletionProfile.IsSelected(initial),"Wrong completion profile.");
+        var marker=typeof(Simulation).Assembly.GetType("Decennium.Foundation.IReadOnlyCampfireClaimsV1",true);
+        Require(!marker.IsPublic&&policy.GetType().IsSealed&&marker.IsInstanceOfType(policy),"Unexpected claims marker.");
+        var sim=new Simulation(policy,initial,ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix);
+        var wrong=Give(party,party,CampfireSourceScenario.ApproachClockAuthority().Principal);
+        var revoked=Give(party,Array.Empty<string>());
+        var onlyPaladin=Give(new[]{paladin});
+        var onlyCleric=Give(new[]{cleric});
+        var empty=Give(Array.Empty<string>());
+        var start=new Command("claims.start",paladin,initial.Revision,CommandKind.BeginCampfireApproach,CampfireApproachProfile.SceneId);
+        Compare(sim,"fresh-grant-switch",(s,context,assess)=>Assessments(assess,
+            ("valid",grant,start,"Available"),("revoked",revoked,start,"NotAuthorized"),
+            ("wrong-principal",wrong,start,"NotAuthorized"),("restored",grant,start,"Available")));
+        var commit=sim.Execute(grant,start);
+        Require(commit.Outcome==Outcome.Committed,"Genuine approach not committed "+commit.Code);
+        var state=sim.Capture();
+        var stale=new Command("claims.stale",paladin,initial.Revision,start.Kind);
+        var changed=new Command(start.Id,paladin,state.Revision,start.Kind);
+        Compare(sim,"receipt-order",(s,context,assess)=>Assessments(assess,
+            ("duplicate",grant,start,"AlreadyCommitted"),("revoked-duplicate",revoked,start,"NotAuthorized"),
+            ("wrong-duplicate",wrong,start,"NotAuthorized"),("stale",grant,stale,"StaleRevision"),
+            ("revoked-stale",revoked,stale,"NotAuthorized"),("conflict",grant,changed,"CommandIdConflict"),
+            ("revoked-conflict",revoked,changed,"NotAuthorized"),("duplicate-again",grant,start,"AlreadyCommitted")));
+        var item=state.PortableEquipment.First(x=>x.OwnerId==cleric);
+        var attack=new Command("claims.hit",paladin,state.Revision,CommandKind.AttackMeleeWeapon,
+            combat:new CombatRequest("claims.turn",item.Id,weaponAbility:CharacterAbility.Strength,weaponGripHands:1));
+        var open=new Command("claims.open",paladin,state.Revision,CommandKind.DeclareCampfireOpening,campfireOpening:new CampfireOpeningRequest(attack));
+        var owners=CampfireApproachProfile.OpeningInventoryOwners(state,open).ToArray();
+        Require(owners.Contains(paladin)&&owners.Contains(cleric),"Missing paired inventory claims");
+        var handle=new Command("claims.handle",paladin,state.Revision,CommandKind.ReleaseMeleeGrip,item.Id);
+        Require(policy.RequiredInventoryOwners(state,handle).Contains(cleric),"Missing real owner claim.");
+        Compare(sim,"real-multi-owner-and-item",(s,ctx,a)=>Assessments(a,
+            ("missing-second",onlyPaladin,open,"InventoryNotAuthorized"),("missing-first",onlyCleric,open,"InventoryNotAuthorized"),
+            ("both-claims-reach-rules",grant,open,null),("item-absent",empty,handle,"InventoryNotAuthorized"),
+            ("actual-owner",onlyCleric,handle,null),("different-owner",onlyPaladin,handle,"InventoryNotAuthorized"),
+            ("actual-owner-again",onlyCleric,handle,null)));
+        Compare(sim,"hostile-capture-separate-from-claims",(s,ctx,a)=>{
+            s.PortableEquipment=Array.Empty<PortableEquipmentRecord>();
+            return Assessments(a,("owner-still-checked",empty,handle,"InventoryNotAuthorized"));
+        });
+        Assess leaked=null;
+        Compare(sim,"throwing-projector",(s,ctx,a)=>{leaked=a;a(empty,handle);throw new InvalidOperationException();},false);
+        string before=Stamp(sim);bool refused=false;
+        try{leaked(grant,start);}catch(InvalidOperationException){refused=true;}
+        Require(refused&&before==Stamp(sim),"Escaped read delegate remained usable.");
+        Compare(sim,"caught-reentry",(s,ctx,a)=>{try{sim.Capture();}catch(InvalidOperationException){}return "unexpected";},false);
+        Compare(sim,"fresh-scope-after-failures",(s,ctx,a)=>Assessments(a,("original",grant,start,"AlreadyCommitted")));
+        var mutable=new MutatingProvider();
+        var substrate=sim.Capture();mutable.revision=substrate.Revision;
+        Require(!marker.IsInstanceOfType(mutable)&&CampfireCompletionProfile.IsSelected(substrate),"Fallback setup failed.");
+        var fallback=new Simulation(mutable,substrate,ExecutionProfile.Laboratory);
+
+        Compare(fallback,"multi-owner-revocation-before-retry",(s,ctx,a)=>Assessments(a,
+            ("duplicate-with-both",grant,start,"AlreadyCommitted"),
+            ("missing-cleric-on-duplicate",onlyPaladin,start,"InventoryNotAuthorized"),
+            ("missing-paladin-on-duplicate",onlyCleric,start,"InventoryNotAuthorized"),
+            ("missing-cleric-on-conflict",onlyPaladin,changed,"InventoryNotAuthorized"),
+            ("missing-cleric-on-stale",onlyPaladin,stale,"InventoryNotAuthorized"),
+            ("conflict-with-both",grant,changed,"CommandIdConflict"),
+            ("stale-with-both",grant,stale,"StaleRevision"),
+            ("duplicate-with-both-again",grant,start,"AlreadyCommitted")));
+        Command Make(string id)=>new Command("claims."+id,paladin,substrate.Revision,CommandKind.BeginCampfireApproach,CampfireApproachProfile.SceneId);
+        Compare(fallback,"mutable-provider-with-throwing-iterator",(s,ctx,a)=> {
+            int prior=mutable.seen.Count;
+            var report=Assessments(a,
+                ("before",grant,Make("ok"),"Available"),("one",onlyPaladin,Make("one"),"InventoryNotAuthorized"),
+                ("other",onlyCleric,Make("two"),"InventoryNotAuthorized"),
+                ("argument",grant,Make("argument"),"InvalidInventoryClaims"),
+                ("invalid",grant,Make("invalid"),"InvalidInventoryClaims"),
+                ("range",grant,Make("range"),"InvalidInventoryClaims"),
+                ("deferred",grant,Make("deferred"),"InvalidInventoryClaims"),
+                ("unexpected",grant,Make("unknown"),"ProjectionUnavailable"),
+                ("after",grant,Make("ok"),"Available"));
+            Require(mutable.seen.Count==prior+9&&mutable.seen.All(x=>!ReferenceEquals(x,s))&&s.Revision==substrate.Revision,"Fallback view was shared.");
+            return report;
+        });
+        var result=new{status="PASS",owners,marker=marker.FullName,profile=state.ContentFingerprint,leakedDelegateRefused=refused,detachedProviderViews=mutable.seen.Count,proof};
+        File.WriteAllText(Path.Combine(dest,"claims.json"),JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
+    }
+}
+
+
+
+

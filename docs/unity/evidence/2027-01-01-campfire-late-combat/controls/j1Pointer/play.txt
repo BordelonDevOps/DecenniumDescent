@@ -1,0 +1,33 @@
+2027-01-01T16:36:51.1042113Z Unity 6000.3.28f1 isolated fresh project, empty save + cache, RelayHUDe7816b39
+2027-01-01T16:37:00.0436653Z Stage r22 sight=010000 legal target 
+2027-01-01T16:37:00.2115993Z Stage r24 sight=010000 legal target 
+2027-01-01T16:37:00.4304507Z Stage r27 sight=010000 legal target 
+2027-01-01T16:37:00.6004743Z Stage r29 sight=010000 legal target 
+2027-01-01T16:37:00.7747815Z Stage r31 sight=010000 legal target 
+2027-01-01T16:37:01.0569876Z Stage r34 sight=010000 legal target camp.deep-dwarf.02
+2027-01-01T16:37:01.3263241Z Potential change r36 camp.party.thief 3,5 -> 4,5 masks 010000 -> 110011
+2027-01-01T16:37:01.6477914Z r36 before mask 010000 order camp.party.thief,camp.party.soldier,camp.party.paladin,camp.deep-dwarf.02,camp.party.cleric
+2027-01-01T16:37:01.6497958Z PASS before actual order and current marker match public sight
+2027-01-01T16:37:01.7210381Z First slot=initiative-camp.party.thief down=1 up=0 click=1 implicitClickEvents=1 focused=camp.party.thief
+2027-01-01T16:37:01.7220372Z FAIL First single focus, matching actor, save unchanged
+2027-01-01T16:37:02.0672256Z r37 gain mask 110011 order camp.party.thief,camp.deep-dwarf.06,camp.party.soldier,camp.deep-dwarf.05,camp.party.paladin,camp.deep-dwarf.01,camp.deep-dwarf.02,camp.party.cleric
+2027-01-01T16:37:02.0677349Z PASS gain actual order and current marker match public sight
+2027-01-01T16:37:02.0827334Z Scout slot=initiative-camp.deep-dwarf.01 down=1 up=0 click=1 implicitClickEvents=1 focused=camp.deep-dwarf.01
+2027-01-01T16:37:02.0827334Z FAIL Scout single focus, matching actor, save unchanged
+2027-01-01T16:37:02.0847237Z PASS Positive stale-handler control while still attached
+2027-01-01T16:37:02.3251928Z r38 loss mask 010000 order camp.party.thief,camp.party.soldier,camp.party.paladin,camp.deep-dwarf.02,camp.party.cleric
+2027-01-01T16:37:02.3251928Z PASS loss actual order and current marker match public sight
+2027-01-01T16:37:02.3381833Z PASS Lost target removed and no longer visible
+2027-01-01T16:37:02.3511869Z PASS Retained detached callback rejects focus after sight loss
+2027-01-01T16:37:02.3511869Z PASS Retained party actor through sight change
+2027-01-01T16:37:02.3651887Z Before rotation slot=initiative-camp.party.thief down=1 up=0 click=1 implicitClickEvents=1 focused=camp.party.thief
+2027-01-01T16:37:02.3651887Z FAIL Before rotation single focus, matching actor, save unchanged
+2027-01-01T16:37:02.5469174Z r39 rotation mask 010000 order camp.party.soldier,camp.party.paladin,camp.deep-dwarf.02,camp.party.cleric,camp.party.thief
+2027-01-01T16:37:02.5469174Z PASS rotation actual order and current marker match public sight
+2027-01-01T16:37:02.5479175Z PASS Same button retained under turn rotation
+2027-01-01T16:37:02.5623910Z After rotation slot=initiative-camp.party.thief down=1 up=0 click=1 implicitClickEvents=1 focused=camp.party.thief
+2027-01-01T16:37:02.5634042Z FAIL After rotation single focus, matching actor, save unchanged
+2027-01-01T16:37:02.5764090Z New first slot slot=initiative-camp.party.soldier down=1 up=0 click=1 implicitClickEvents=1 focused=camp.party.soldier
+2027-01-01T16:37:02.5776805Z FAIL New first slot single focus, matching actor, save unchanged
+2027-01-01T16:37:02.5796738Z ERROR System.InvalidOperationException: One or more probe assertions failed: 5
+  at RelayProbe.Update () [0x0002d] in <scratch>/com.decennium.foundation\Laboratory\Unity\RelayProbe.cs:56 

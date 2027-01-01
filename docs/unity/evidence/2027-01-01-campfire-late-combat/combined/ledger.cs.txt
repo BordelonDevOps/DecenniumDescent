@@ -1,0 +1,172 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Linq;
+using System.Globalization;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+public static class LedgerCheck {
+    const BindingFlags Hidden=BindingFlags.NonPublic|BindingFlags.Static;
+    const BindingFlags Local=BindingFlags.NonPublic|BindingFlags.Instance;
+    static readonly SnapshotCodec codec=new();
+    static readonly List<object> proof=new();
+    static void Check(bool value,string name){if(!value)throw new InvalidOperationException(name);}
+    static string Hash(byte[] blob)=>Convert.ToHexString(SHA256.HashData(blob));
+    static object Invoke(MethodInfo m,object target,params object[] args){
+        try{return m.Invoke(target,args);}catch(TargetInvocationException e){throw e.InnerException;}
+    }
+    static string Outcome(Action task) {
+        try{task();return "accepted";}
+        catch(Exception e) when(e is ArgumentException||e is InvalidDataException||e is InvalidOperationException||e is NullReferenceException){
+            return e.GetType().Name+" "+e.Message;
+        }
+    }
+    static string Fingerprint(Command c)=>(string)typeof(Command).GetProperty("Fingerprint",Local).GetValue(c);
+    static string Fields(CommandReceipt row)=>JsonSerializer.Serialize(new{row.Principal,row.Id,row.Revision,row.Fingerprint});
+    static void Rows(Snapshot s){
+        var names=typeof(CommandReceipt).GetFields(BindingFlags.Public|BindingFlags.Instance).Select(f=>f.Name).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+        Check(names.SequenceEqual(new[]{"Fingerprint","Id","Principal","Revision"}),"Review new receipt fields");
+        var source=s.Receipts[0];
+        var initial=Fields(source);
+        void Damage(CommandReceipt r){r.Id="altered";r.Principal="other";r.Fingerprint="invalid";r.Revision=long.MaxValue;}
+        var clone=source.Copy();Check(Fields(clone)==initial&&!ReferenceEquals(clone,source),"row copy");
+        Damage(clone);Check(Fields(source)==initial,"source row changed");
+        var a=s.Copy();var b=s.Copy();
+        Check(!ReferenceEquals(a.Receipts,s.Receipts)&&!ReferenceEquals(a.Receipts,b.Receipts),"arrays alias");
+        for(int i=0;i<s.Receipts.Length;i++){
+            var x=s.Receipts[i];var y=a.Receipts[i];var z=b.Receipts[i];string expected=Fields(x);
+            Check(!ReferenceEquals(x,y)&&!ReferenceEquals(y,z)&&!ReferenceEquals(x,z)&&Fields(y)==expected&&Fields(z)==expected,"copy "+i);
+            Damage(y);Check(Fields(x)==expected&&Fields(z)==expected,"alias "+i);
+        }
+        var method=typeof(CommandReceipt).GetMethod("CopyRows",Hidden);
+        CommandReceipt[] Copy(CommandReceipt[] rows,CommandReceipt append=null){
+            if(method!=null)return (CommandReceipt[])Invoke(method,null,rows,append);
+            var originals=rows.Select(r=>r.Copy());return append==null?originals.ToArray():originals.Concat(new[]{append}).ToArray();
+        }
+        var append=s.Receipts.Last().Copy();
+        var repeated=Copy(new[]{source,source},append);
+        Check(repeated.Length==3&&!ReferenceEquals(repeated[0],repeated[1])&&ReferenceEquals(repeated[2],append),"append transfer");
+        Damage(repeated[0]);Check(Fields(source)==initial&&Fields(repeated[1])==initial,"repeated alias");
+        var committed=Copy(repeated);var end=Fields(committed.Last());Damage(append);
+        Check(Fields(committed.Last())==end,"committed receipt aliases append");
+        Check(Copy(Array.Empty<CommandReceipt>()).Length==0&&Copy(Array.Empty<CommandReceipt>(),source).Single()==source,"empty shape");
+        var malformed=s.Copy();malformed.Receipts=null;
+        var nullRows=Outcome(()=>malformed.Copy());
+        Check(nullRows.StartsWith("ArgumentNullException")&&nullRows.Contains("source"),"null array: "+nullRows);
+        malformed.Receipts=new CommandReceipt[]{null};
+        var nullRow=Outcome(()=>malformed.Copy());Check(nullRow.StartsWith("NullReferenceException"),"null row: "+nullRow);
+        proof.Add(new{test="isolation",checkedRows=s.Receipts.Length,names,nullRows,nullRow,repeatedSource=true,appendTransferred=true,commitDetached=true});
+    }
+    static void Enums(){
+        var defined=Enum.GetValues<CommandKind>().Select(x=>(int)x).Distinct().ToArray();
+        int[] Samples(int max)=>Enumerable.Range(-5,max+11).Concat(new[]{int.MinValue,int.MaxValue,65535,65536,-65536}).Distinct().ToArray();
+        var kinds=new List<object>();
+        foreach(int n in Samples(defined.Max())){
+            var kind=(CommandKind)n;
+            var c=new Command("probe.command","camp.party.paladin",0,kind);
+            var r=new CommandReceipt{Id=c.Id,Principal="camp.player",Fingerprint=Fingerprint(c),Revision=1};
+            Command parsed=null;
+            var status=Outcome(()=>parsed=CommandHistory.Read(r));
+            bool known=Enum.IsDefined(typeof(CommandKind),kind);
+            Check(known!=status.Contains("Invalid receipt identity or command kind."),"enum classification "+n+" "+status);
+            if(parsed!=null)Check((int)parsed.Kind==n&&parsed.MatchesReceipt(r),"enum identity");
+            kinds.Add(new{n,known,status});
+        }
+        var riders=new List<object>();
+        foreach(int n in Samples(Enum.GetValues<OverwatchRider>().Max(x=>(int)x))){
+            var rider=(OverwatchRider)n;
+            var status=Outcome(()=>new Command("probe.rider","camp.party.paladin",0,CommandKind.Move,overwatchRider:rider));
+            bool known=Enum.IsDefined(typeof(OverwatchRider),rider);
+            Check(known==(status=="accepted"),"rider "+n);
+            riders.Add(new{n,known,status});
+        }
+        proof.Add(new{test="enum",defined=defined.Length,kinds=kinds.Count,riders=riders.Count,
+            kindOutcomes=Hash(JsonSerializer.SerializeToUtf8Bytes(kinds)),riderOutcomes=Hash(JsonSerializer.SerializeToUtf8Bytes(riders))});
+    }
+    static void Approach(Snapshot original){
+        var validation=typeof(Snapshot).Assembly.GetType("Decennium.Foundation.Validation",true);
+        var type=validation.GetNestedType("ReceiptReader",BindingFlags.NonPublic);
+        var read=type.GetMethod("Read",Local);
+        var validate=typeof(CampfireApproachProfile).GetMethod("Validate",Hidden);
+        object Reader(Snapshot s)=>Activator.CreateInstance(type,Local,null,new object[]{s},null);
+        CommandReceipt Begin(Snapshot s)=>s.Receipts.Single(x=>x.Id==s.SourceApproach.BeginCommandId&&x.Revision==s.SourceApproach.BeginRevision);
+        var reader=Reader(original);
+        var real=Begin(original);
+        Command Parse(CommandReceipt r)=>(Command)Invoke(read,reader,r);
+        Check(Parse(real).MatchesReceipt(real),"actual cause");
+        foreach(var variant in new[]{"Id","Principal","Revision","Fingerprint"}){
+            var altered=real.Copy();Parse(altered);
+            if(variant=="Id")altered.Id="bad !";
+            if(variant=="Principal")altered.Principal="bad !";
+            if(variant=="Revision")altered.Revision++;
+            if(variant=="Fingerprint")altered.Fingerprint="0"+altered.Fingerprint;
+            string direct=Outcome(()=>CommandHistory.Read(altered));
+            var lookup=Outcome(()=>Parse(altered));
+            Check(lookup==direct&&direct!="accepted","invalid row cached "+variant);
+            Check(Parse(real).MatchesReceipt(real),"mutated row poisoned slot");
+            proof.Add(new{test="changed-row",variant,direct});
+        }
+        void CheckState(string name,Action<Snapshot,CommandReceipt> modify,bool valid){
+            var s=original.Copy();var cause=Begin(s);var own=Reader(s);
+            Invoke(read,own,cause);modify(s,cause);
+            var order=s.Receipts.Select(Fields).ToArray();
+            string check=Outcome(()=>{
+                if(validate.GetParameters().Length==1)Invoke(validate,null,s);else Invoke(validate,null,s,own);
+            });
+            Check((check=="accepted")==valid,name+" expected approach acceptance "+valid+" got "+check);
+            string serialized=null;
+            string encode=Outcome(()=>serialized=Hash(codec.Encode(s)));
+            Check(order.SequenceEqual(s.Receipts.Select(Fields)),name+" mutated during inspection");
+            proof.Add(new{test="approach",name,check,encode,serialized});
+        }
+        CheckState("dense",(_,r)=>{},true);
+        CheckState("reverse",(s,r)=>Array.Reverse(s.Receipts),true);
+        CheckState("swap",(s,r)=>(s.Receipts[0],s.Receipts[^1])=(s.Receipts[^1],s.Receipts[0]),true);
+        CheckState("wrongId",(s,r)=>r.Id="missing.begin",false);
+        CheckState("wrongPrincipal",(s,r)=>r.Principal="bad !",false);
+        CheckState("wrongRevision",(s,r)=>r.Revision=long.MaxValue,false);
+        CheckState("noncanonical",(s,r)=>r.Fingerprint="0"+r.Fingerprint,false);
+        CheckState("removed",(s,r)=>s.Receipts=s.Receipts.Where(x=>x!=r).ToArray(),false);
+        CheckState("duplicate",(s,r)=>s.Receipts=s.Receipts.Append(r.Copy()).ToArray(),false);
+        CheckState("reversedWrongId",(s,r)=>{Array.Reverse(s.Receipts);r.Id="different.id";},false);
+    }
+    static void Wire(Snapshot state,byte[] framed){
+        var stream=typeof(SnapshotCodec).Assembly.GetType("Decennium.Foundation.CombatJournalStream",true);
+        var pack=stream.GetMethod("Pack",Hidden).CreateDelegate<Func<byte[],int,byte[]>>();
+        var raw=new List<byte>();
+        for(int i=12;i<framed.Length;){int size=BitConverter.ToInt32(framed,i+4);raw.AddRange(framed.AsSpan(i+8,size).ToArray());i+=40+size;}
+        byte[] body=raw.ToArray();
+        Check(pack(body,body.Length).SequenceEqual(framed),"original frame mismatch");
+        byte[] Row(CommandReceipt row){
+            using var bytes=new MemoryStream();using var writer=new BinaryWriter(bytes);
+            foreach(var field in new[]{row.Principal,row.Id,row.Fingerprint}){var text=Encoding.UTF8.GetBytes(field);writer.Write(text.Length);writer.Write(text);}
+            writer.Write(row.Revision);return bytes.ToArray();
+        }
+        var a=Row(state.Receipts[0]);var b=Row(state.Receipts[1]);int offset=body.AsSpan().IndexOf(a.Concat(b).ToArray());
+        Check(offset>=0,"receipt prefix not found");
+        void Reject(string name,Action<byte[]> alter){
+            var changed=body.ToArray();alter(changed);
+            var packet=pack(changed,changed.Length);
+            string status=Outcome(()=>codec.Decode(packet));
+            Check(status.StartsWith("InvalidDataException"),name+" "+status);
+            proof.Add(new{test="reframed",name,status,packet=Hash(packet)});
+        }
+        Reject("reversed",x=>b.Concat(a).ToArray().CopyTo(x,offset));
+        Reject("duplicate",x=>BitConverter.GetBytes(1L).CopyTo(x,offset+a.Length+b.Length-8));
+        Reject("gap",x=>BitConverter.GetBytes(3L).CopyTo(x,offset+a.Length+b.Length-8));
+        Reject("bad-kind",x=>x[offset+a.Length-8-Encoding.UTF8.GetByteCount(state.Receipts[0].Fingerprint)]=(byte)'x');
+        Reject("changed-cause",x=>x[offset+8+Encoding.UTF8.GetByteCount(state.Receipts[0].Principal)]=(byte)'!');
+    }
+    public static void Run(string output,string path){
+        var bytes=File.ReadAllBytes(path);var s=codec.Decode(bytes);
+        Check(s.Receipts.Length>10&&s.SourceApproach.BeginRevision>0,"Need genuine approach");
+        Rows(s);Enums();Approach(s);Wire(s,bytes);
+        Check(codec.Encode(s).SequenceEqual(bytes),"Original state changed");
+        File.WriteAllText(Path.Combine(output,"ledger.json"),JsonSerializer.Serialize(new{status="PASS",fixture=Hash(bytes),revision=s.Revision,proof},new JsonSerializerOptions{WriteIndented=true}));
+        Console.WriteLine("Ledger PASS "+proof.Count+" checks");
+    }
+}

@@ -1,0 +1,82 @@
+{
+  "notes": [
+    "Both trials use fresh seed 1 in Play Mode. UI Toolkit pointer events target the picked button at the slot center, with actual generated ClickEvent and ActorFocusRequested observed. No physical mouse was used.",
+    "Trial one wrongly expected a captured PointerUp to arrive at an ancestor via trickle-down. It recorded no such arrivals in five checks. All five clicks and focus requests fired. Trial two places the pointer-up observer on the target button and drops the unused synthetic click fallback. No game code changed.",
+    "One isolated stale-callback invocation uses reflection, first on a visible target as a positive control, then on the same detached slot after real sight loss. The five pointer interactions are separate from this control."
+  ],
+  "initial": {
+    "hashes": {
+      "play.txt": "848830017d3177eb3cf9c7b39d45220234edf61713c219b2a6692c80c00113ca",
+      "PointerProbe.cs.txt": "3ca872aa709441084a219b146d9bf9a2770c557e677485ae195423a2a65975b0"
+    },
+    "passes": [
+      "PASS before actual order and current marker match public sight",
+      "PASS gain actual order and current marker match public sight",
+      "PASS Positive stale-handler control while still attached",
+      "PASS loss actual order and current marker match public sight",
+      "PASS Lost target removed and no longer visible",
+      "PASS Retained detached callback rejects focus after sight loss",
+      "PASS Retained party actor through sight change",
+      "PASS rotation actual order and current marker match public sight",
+      "PASS Same button retained under turn rotation"
+    ],
+    "failures": [
+      "FAIL First single focus, matching actor, save unchanged",
+      "FAIL Scout single focus, matching actor, save unchanged",
+      "FAIL Before rotation single focus, matching actor, save unchanged",
+      "FAIL After rotation single focus, matching actor, save unchanged",
+      "FAIL New first slot single focus, matching actor, save unchanged"
+    ],
+    "focus": [
+      "First slot=initiative-camp.party.thief down=1 up=0 click=1 implicitClickEvents=1 focused=camp.party.thief",
+      "Scout slot=initiative-camp.deep-dwarf.01 down=1 up=0 click=1 implicitClickEvents=1 focused=camp.deep-dwarf.01",
+      "Before rotation slot=initiative-camp.party.thief down=1 up=0 click=1 implicitClickEvents=1 focused=camp.party.thief",
+      "After rotation slot=initiative-camp.party.thief down=1 up=0 click=1 implicitClickEvents=1 focused=camp.party.thief",
+      "New first slot slot=initiative-camp.party.soldier down=1 up=0 click=1 implicitClickEvents=1 focused=camp.party.soldier"
+    ],
+    "order": [
+      "r36 before mask 010000 order camp.party.thief,camp.party.soldier,camp.party.paladin,camp.deep-dwarf.02,camp.party.cleric",
+      "r37 gain mask 110011 order camp.party.thief,camp.deep-dwarf.06,camp.party.soldier,camp.deep-dwarf.05,camp.party.paladin,camp.deep-dwarf.01,camp.deep-dwarf.02,camp.party.cleric",
+      "r38 loss mask 010000 order camp.party.thief,camp.party.soldier,camp.party.paladin,camp.deep-dwarf.02,camp.party.cleric",
+      "r39 rotation mask 010000 order camp.party.soldier,camp.party.paladin,camp.deep-dwarf.02,camp.party.cleric,camp.party.thief"
+    ],
+    "ended": false
+  },
+  "corrected": {
+    "hashes": {
+      "play.txt": "d6bc952e87847532ccbc3dc19680473f0f7c9745e8fb831e7b6e2131ad2c99be",
+      "PointerProbe.cs.txt": "1621bb1c6924d533a60766dbf900acf9332c8cdcdc5939e25431936c83db161c"
+    },
+    "passes": [
+      "PASS before actual order and current marker match public sight",
+      "PASS First single focus, matching actor, save unchanged",
+      "PASS gain actual order and current marker match public sight",
+      "PASS Scout single focus, matching actor, save unchanged",
+      "PASS Positive stale-handler control while still attached",
+      "PASS loss actual order and current marker match public sight",
+      "PASS Lost target removed and no longer visible",
+      "PASS Retained detached callback rejects focus after sight loss",
+      "PASS Retained party actor through sight change",
+      "PASS Before rotation single focus, matching actor, save unchanged",
+      "PASS rotation actual order and current marker match public sight",
+      "PASS Same button retained under turn rotation",
+      "PASS After rotation single focus, matching actor, save unchanged",
+      "PASS New first slot single focus, matching actor, save unchanged"
+    ],
+    "failures": [],
+    "focus": [
+      "First slot=initiative-camp.party.thief down=1 up=1 click=1 implicitClickEvents=1 focused=camp.party.thief",
+      "Scout slot=initiative-camp.deep-dwarf.01 down=1 up=1 click=1 implicitClickEvents=1 focused=camp.deep-dwarf.01",
+      "Before rotation slot=initiative-camp.party.thief down=1 up=1 click=1 implicitClickEvents=1 focused=camp.party.thief",
+      "After rotation slot=initiative-camp.party.thief down=1 up=1 click=1 implicitClickEvents=1 focused=camp.party.thief",
+      "New first slot slot=initiative-camp.party.soldier down=1 up=1 click=1 implicitClickEvents=1 focused=camp.party.soldier"
+    ],
+    "order": [
+      "r36 before mask 010000 order camp.party.thief,camp.party.soldier,camp.party.paladin,camp.deep-dwarf.02,camp.party.cleric",
+      "r37 gain mask 110011 order camp.party.thief,camp.deep-dwarf.06,camp.party.soldier,camp.deep-dwarf.05,camp.party.paladin,camp.deep-dwarf.01,camp.deep-dwarf.02,camp.party.cleric",
+      "r38 loss mask 010000 order camp.party.thief,camp.party.soldier,camp.party.paladin,camp.deep-dwarf.02,camp.party.cleric",
+      "r39 rotation mask 010000 order camp.party.soldier,camp.party.paladin,camp.deep-dwarf.02,camp.party.cleric,camp.party.thief"
+    ],
+    "ended": true
+  }
+}

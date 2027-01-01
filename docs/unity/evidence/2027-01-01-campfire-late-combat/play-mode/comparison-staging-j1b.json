@@ -1,0 +1,4567 @@
+{
+  "method": [
+    "Isolated Unity Editor Play Mode. Seed 1, fresh game, unmodified standard simulation callbacks, identical paid movement driver. Same runtime controls as the ordinary tests. Timing begins at MoveToCell after route preview. Each sample records the preceding interval.",
+    "The six ordinary routes are Thief, Soldier, second Thief, reverse Thief, Cleric and Paladin. Cold warm-up, cancellation and tactical cases are separate. Whole includes settling frames. In-motion covers first-to-last movement above .0001 cell. Early is request to first observed movement. Pubs are intervals ending at a changed presented revision. Categories overlap.",
+    "First translation and ankle movement are .01 world from initial pose. Prepayment guard uses .0001 world. Times in ms. Median is midpoint for even samples, p95 nearest rank. Small route count makes the timing samples descriptive."
+  ],
+  "groups": {
+    "Build08": {
+      "arms": [
+        "b09base",
+        "b09base2"
+      ],
+      "firstBusyMs": {
+        "n": 12,
+        "median": 1.421,
+        "p95": 6.3361,
+        "max": 6.3361,
+        "sum": 22.9566
+      },
+      "firstSubmissionMs": {
+        "n": 12,
+        "median": 102.055,
+        "p95": 174.6923,
+        "max": 174.6923,
+        "sum": 1327.0308
+      },
+      "firstPublishMs": {
+        "n": 12,
+        "median": 102.055,
+        "p95": 174.6923,
+        "max": 174.6923,
+        "sum": 1327.0308
+      },
+      "firstCellChangeMs": {
+        "n": 12,
+        "median": 263.6403,
+        "p95": 495.9288,
+        "max": 495.9288,
+        "sum": 3543.7355
+      },
+      "firstFootMotionMs": {
+        "n": 12,
+        "median": 117.3389,
+        "p95": 188.3776,
+        "max": 188.3776,
+        "sum": 1521.6924
+      },
+      "firstLocalFootMs": {
+        "n": 12,
+        "median": 224.8415,
+        "p95": 397.6521,
+        "max": 397.6521,
+        "sum": 2986.1839
+      },
+      "firstLiftMs": {
+        "n": 12,
+        "median": 238.6982,
+        "p95": 397.6521,
+        "max": 397.6521,
+        "sum": 3161.3519
+      },
+      "firstTranslationMs": {
+        "n": 12,
+        "median": 247.9384,
+        "p95": 404.4722,
+        "max": 404.4722,
+        "sum": 3390.0341
+      },
+      "firstToLastMotionMs": {
+        "n": 12,
+        "median": 5317.7877,
+        "p95": 6541.9404,
+        "max": 6541.9404,
+        "sum": 62785.8993
+      },
+      "totalStillMs": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "sum": 0.0
+      },
+      "maxStillMs": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "sum": 0.0
+      },
+      "peakFrameMs": {
+        "n": 12,
+        "median": 38.3773,
+        "p95": 90.3399,
+        "max": 90.3399,
+        "sum": 549.7318
+      },
+      "p95FrameMs": {
+        "n": 12,
+        "median": 16.8679,
+        "p95": 20.3351,
+        "max": 20.3351,
+        "sum": 210.3695
+      },
+      "whole": {
+        "dt": {
+          "n": 6362,
+          "median": 11.702,
+          "p95": 16.2634,
+          "max": 90.3399,
+          "sum": 75446.0461
+        },
+        "gt33": 34,
+        "gt50": 7,
+        "gt100": 0,
+        "gt250": 0
+      },
+      "pubs": {
+        "dt": {
+          "n": 198,
+          "median": 22.4224,
+          "p95": 36.561,
+          "max": 76.077,
+          "sum": 4836.9702
+        },
+        "gt33": 14,
+        "gt50": 3,
+        "gt100": 0,
+        "gt250": 0
+      },
+      "early": {
+        "dt": {
+          "n": 261,
+          "median": 10.8068,
+          "p95": 24.1083,
+          "max": 66.2539,
+          "sum": 3113.4065
+        },
+        "gt33": 7,
+        "gt50": 2,
+        "gt100": 0,
+        "gt250": 0
+      },
+      "inmotion": {
+        "dt": {
+          "n": 5306,
+          "median": 11.6502,
+          "p95": 17.1881,
+          "max": 90.3399,
+          "sum": 62785.8993
+        },
+        "gt33": 27,
+        "gt50": 5,
+        "gt100": 0,
+        "gt250": 0
+      },
+      "byRoute": {
+        "warm": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 368.5146,
+            "p95": 418.4539,
+            "max": 418.4539,
+            "sum": 737.0292
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 193.4697,
+            "p95": 214.7347,
+            "max": 214.7347,
+            "sum": 386.9393
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 412.6818,
+            "p95": 471.8726,
+            "max": 471.8726,
+            "sum": 825.3637
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 6521.7262,
+            "p95": 6526.7348,
+            "max": 6526.7348,
+            "sum": 13043.4523
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "thief": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 234.8451,
+            "p95": 242.6807,
+            "max": 242.6807,
+            "sum": 469.6901
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 117.4467,
+            "p95": 119.0495,
+            "max": 119.0495,
+            "sum": 234.8935
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 275.6672,
+            "p95": 287.5985,
+            "max": 287.5985,
+            "sum": 551.3345
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 6529.7136,
+            "p95": 6541.9404,
+            "max": 6541.9404,
+            "sum": 13059.4273
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "soldier": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 314.9438,
+            "p95": 397.6521,
+            "max": 397.6521,
+            "sum": 629.8876
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 118.6495,
+            "p95": 127.5664,
+            "max": 127.5664,
+            "sum": 237.299
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 379.7367,
+            "p95": 495.9288,
+            "max": 495.9288,
+            "sum": 759.4733
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 4454.878,
+            "p95": 4507.4318,
+            "max": 4507.4318,
+            "sum": 8909.7559
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "thief2": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 264.1542,
+            "p95": 313.1871,
+            "max": 313.1871,
+            "sum": 528.3084
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 147.5329,
+            "p95": 188.3776,
+            "max": 188.3776,
+            "sum": 295.0658
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 288.697,
+            "p95": 341.0098,
+            "max": 341.0098,
+            "sum": 577.3941
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 6521.2311,
+            "p95": 6523.4049,
+            "max": 6523.4049,
+            "sum": 13042.4622
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "reverse": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 399.4103,
+            "p95": 404.4722,
+            "max": 404.4722,
+            "sum": 798.8205
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 112.1011,
+            "p95": 112.9664,
+            "max": 112.9664,
+            "sum": 224.2022
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 256.495,
+            "p95": 256.6224,
+            "max": 256.6224,
+            "sum": 512.9899
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 3254.7643,
+            "p95": 3259.9484,
+            "max": 3259.9484,
+            "sum": 6509.5285
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "cleric": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 206.5677,
+            "p95": 211.5574,
+            "max": 211.5574,
+            "sum": 413.1353
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 111.8186,
+            "p95": 118.8338,
+            "max": 118.8338,
+            "sum": 223.6372
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 232.2264,
+            "p95": 238.2455,
+            "max": 238.2455,
+            "sum": 464.4529
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 4536.9655,
+            "p95": 4541.5575,
+            "max": 4541.5575,
+            "sum": 9073.931
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "paladin": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 275.0961,
+            "p95": 296.9961,
+            "max": 296.9961,
+            "sum": 550.1922
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 153.2973,
+            "p95": 180.3014,
+            "max": 180.3014,
+            "sum": 306.5947
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 339.0454,
+            "p95": 364.6908,
+            "max": 364.6908,
+            "sum": 678.0908
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 6095.3972,
+            "p95": 6096.7764,
+            "max": 6096.7764,
+            "sum": 12190.7944
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "stop": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 309.7819,
+            "p95": 348.3577,
+            "max": 348.3577,
+            "sum": 619.5638
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 126.1036,
+            "p95": 140.3169,
+            "max": 140.3169,
+            "sum": 252.2072
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 293.4261,
+            "p95": 331.3965,
+            "max": 331.3965,
+            "sum": 586.8522
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 928.3811,
+            "p95": 928.8266,
+            "max": 928.8266,
+            "sum": 1856.7623
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "tactical": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 157.4216,
+            "p95": 174.6831,
+            "max": 174.6831,
+            "sum": 314.8433
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 132.896,
+            "p95": 150.3513,
+            "max": 150.3513,
+            "sum": 265.792
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 188.6044,
+            "p95": 211.6886,
+            "max": 211.6886,
+            "sum": 377.2087
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 1121.811,
+            "p95": 1127.2839,
+            "max": 1127.2839,
+            "sum": 2243.622
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        }
+      }
+    },
+    "Build09": {
+      "arms": [
+        "j1",
+        "j1b"
+      ],
+      "firstBusyMs": {
+        "n": 12,
+        "median": 1.2443,
+        "p95": 2.5735,
+        "max": 2.5735,
+        "sum": 17.0416
+      },
+      "firstSubmissionMs": {
+        "n": 12,
+        "median": 85.916,
+        "p95": 212.321,
+        "max": 212.321,
+        "sum": 1165.9982
+      },
+      "firstPublishMs": {
+        "n": 12,
+        "median": 85.916,
+        "p95": 212.321,
+        "max": 212.321,
+        "sum": 1165.9982
+      },
+      "firstCellChangeMs": {
+        "n": 12,
+        "median": 219.3093,
+        "p95": 413.621,
+        "max": 413.621,
+        "sum": 2946.7098
+      },
+      "firstFootMotionMs": {
+        "n": 12,
+        "median": 98.5229,
+        "p95": 229.0722,
+        "max": 229.0722,
+        "sum": 1324.5675
+      },
+      "firstLocalFootMs": {
+        "n": 12,
+        "median": 199.3817,
+        "p95": 364.4628,
+        "max": 364.4628,
+        "sum": 2614.5353
+      },
+      "firstLiftMs": {
+        "n": 12,
+        "median": 214.9483,
+        "p95": 364.4628,
+        "max": 364.4628,
+        "sum": 2752.95
+      },
+      "firstTranslationMs": {
+        "n": 12,
+        "median": 210.288,
+        "p95": 375.2915,
+        "max": 375.2915,
+        "sum": 3012.83
+      },
+      "firstToLastMotionMs": {
+        "n": 12,
+        "median": 5315.1557,
+        "p95": 6535.9361,
+        "max": 6535.9361,
+        "sum": 63131.1912
+      },
+      "totalStillMs": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "sum": 0.0
+      },
+      "maxStillMs": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "sum": 0.0
+      },
+      "peakFrameMs": {
+        "n": 12,
+        "median": 34.5217,
+        "p95": 147.6485,
+        "max": 147.6485,
+        "sum": 548.4429
+      },
+      "p95FrameMs": {
+        "n": 12,
+        "median": 16.6587,
+        "p95": 22.0531,
+        "max": 22.0531,
+        "sum": 204.7529
+      },
+      "whole": {
+        "dt": {
+          "n": 6248,
+          "median": 11.884,
+          "p95": 16.4265,
+          "max": 147.6485,
+          "sum": 75395.9256
+        },
+        "gt33": 25,
+        "gt50": 8,
+        "gt100": 2,
+        "gt250": 0
+      },
+      "pubs": {
+        "dt": {
+          "n": 198,
+          "median": 19.2537,
+          "p95": 26.4192,
+          "max": 147.6485,
+          "sum": 4125.1915
+        },
+        "gt33": 2,
+        "gt50": 1,
+        "gt100": 1,
+        "gt250": 0
+      },
+      "early": {
+        "dt": {
+          "n": 238,
+          "median": 11.7709,
+          "p95": 18.5793,
+          "max": 41.5778,
+          "sum": 2738.9288
+        },
+        "gt33": 2,
+        "gt50": 0,
+        "gt100": 0,
+        "gt250": 0
+      },
+      "inmotion": {
+        "dt": {
+          "n": 5220,
+          "median": 11.8755,
+          "p95": 17.084,
+          "max": 147.6485,
+          "sum": 63131.1912
+        },
+        "gt33": 22,
+        "gt50": 8,
+        "gt100": 2,
+        "gt250": 0
+      },
+      "byRoute": {
+        "warm": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 321.2009,
+            "p95": 337.6198,
+            "max": 337.6198,
+            "sum": 642.4018
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 165.6666,
+            "p95": 172.321,
+            "max": 172.321,
+            "sum": 331.3331
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 347.8951,
+            "p95": 372.2662,
+            "max": 372.2662,
+            "sum": 695.7902
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 6524.0533,
+            "p95": 6524.1759,
+            "max": 6524.1759,
+            "sum": 13048.1066
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "thief": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 210.4483,
+            "p95": 220.3049,
+            "max": 220.3049,
+            "sum": 420.8966
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 99.2884,
+            "p95": 102.6004,
+            "max": 102.6004,
+            "sum": 198.5768
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 228.8048,
+            "p95": 238.5315,
+            "max": 238.5315,
+            "sum": 457.6096
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 6522.1173,
+            "p95": 6530.4738,
+            "max": 6530.4738,
+            "sum": 13044.2346
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "soldier": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 244.7518,
+            "p95": 285.0573,
+            "max": 285.0573,
+            "sum": 489.5035
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 107.1424,
+            "p95": 119.9234,
+            "max": 119.9234,
+            "sum": 214.2849
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 280.5028,
+            "p95": 315.2835,
+            "max": 315.2835,
+            "sum": 561.0057
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 4475.4467,
+            "p95": 4480.1914,
+            "max": 4480.1914,
+            "sum": 8950.8934
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "thief2": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 199.0797,
+            "p95": 203.73,
+            "max": 203.73,
+            "sum": 398.1595
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 98.7827,
+            "p95": 103.7595,
+            "max": 103.7595,
+            "sum": 197.5655
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 224.2808,
+            "p95": 233.9283,
+            "max": 233.9283,
+            "sum": 448.5616
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 6525.5051,
+            "p95": 6535.9361,
+            "max": 6535.9361,
+            "sum": 13051.0103
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "reverse": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 372.9943,
+            "p95": 375.2915,
+            "max": 375.2915,
+            "sum": 745.9887
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 94.5937,
+            "p95": 94.7093,
+            "max": 94.7093,
+            "sum": 189.1874
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 217.9949,
+            "p95": 219.5404,
+            "max": 219.5404,
+            "sum": 435.9898
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 3256.5094,
+            "p95": 3259.7457,
+            "max": 3259.7457,
+            "sum": 6513.0187
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "cleric": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 184.6863,
+            "p95": 191.8924,
+            "max": 191.8924,
+            "sum": 369.3726
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 97.4057,
+            "p95": 104.7728,
+            "max": 104.7728,
+            "sum": 194.8113
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 206.8962,
+            "p95": 214.6295,
+            "max": 214.6295,
+            "sum": 413.7924
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 4531.5957,
+            "p95": 4540.0851,
+            "max": 4540.0851,
+            "sum": 9063.1914
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "paladin": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 294.4546,
+            "p95": 372.7794,
+            "max": 372.7794,
+            "sum": 588.9091
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 165.0708,
+            "p95": 229.0722,
+            "max": 229.0722,
+            "sum": 330.1416
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 314.8754,
+            "p95": 413.621,
+            "max": 413.621,
+            "sum": 629.7507
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 6254.4214,
+            "p95": 6418.6164,
+            "max": 6418.6164,
+            "sum": 12508.8428
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "stop": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 285.4922,
+            "p95": 332.5196,
+            "max": 332.5196,
+            "sum": 570.9843
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 138.3602,
+            "p95": 173.2647,
+            "max": 173.2647,
+            "sum": 276.7204
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 269.2475,
+            "p95": 317.187,
+            "max": 317.187,
+            "sum": 538.495
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 932.3272,
+            "p95": 933.2042,
+            "max": 933.2042,
+            "sum": 1864.6543
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        },
+        "tactical": {
+          "firstTranslationMs": {
+            "n": 2,
+            "median": 133.5688,
+            "p95": 147.1098,
+            "max": 147.1098,
+            "sum": 267.1376
+          },
+          "firstFootMotionMs": {
+            "n": 2,
+            "median": 89.7152,
+            "p95": 90.0558,
+            "max": 90.0558,
+            "sum": 179.4304
+          },
+          "firstCellChangeMs": {
+            "n": 2,
+            "median": 139.9175,
+            "p95": 140.7203,
+            "max": 140.7203,
+            "sum": 279.835
+          },
+          "firstToLastMotionMs": {
+            "n": 2,
+            "median": 2187.1605,
+            "p95": 2199.0171,
+            "max": 2199.0171,
+            "sum": 4374.321
+          },
+          "totalStillMs": {
+            "n": 2,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "sum": 0.0
+          }
+        }
+      }
+    }
+  },
+  "runs": {
+    "b09base": {
+      "probe": "3daa0f3495e4a50af80907330ed6b1f45869f6eecc30ac58fb4a6cc0ed086c5e",
+      "stage": "54984b7c50e447506613701a75422ddd9f54d0c5407900b1f4b93ecf9b9d747a",
+      "play": "80188430d3bc5079b1defa3514719ec78a09ef11e8a2d739f47a563af46fb09d",
+      "report": "74ac9a0bf5f7b9849c8611228611422e106e70beb9fc6c0198b1933f8dc0c6f0",
+      "photos": 13,
+      "passCount": 30,
+      "matched": {
+        "warm": true,
+        "thief": true,
+        "soldier": true,
+        "thief2": true,
+        "reverse": true,
+        "cleric": true,
+        "paladin": true,
+        "stop": true,
+        "tactical": true
+      },
+      "routes": {
+        "warm": {
+          "firstBusyMs": 10.5983,
+          "firstSubmissionMs": 195.5863,
+          "firstPublishMs": 195.5863,
+          "firstCellChangeMs": 471.8726,
+          "firstFootMotionMs": 214.7347,
+          "firstLocalFootMs": 418.4539,
+          "firstLiftMs": 429.9613,
+          "firstTranslationMs": 418.4539,
+          "firstToLastMotionMs": 6526.7348,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 59.2547,
+          "p95FrameMs": 14.9754,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 56.277,
+            "firstPaidSignalMs": 394.7008,
+            "firstCommittedCellObservationMs": 394.7008,
+            "firstTranslationAt0001Ms": 394.7008,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 646,
+              "median": 11.6795,
+              "p95": 15.5517,
+              "max": 66.8326,
+              "sum": 7712.2215
+            },
+            "gt33": 4,
+            "gt50": 2,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 21.5947,
+              "p95": 66.8326,
+              "max": 66.8326,
+              "sum": 411.4801
+            },
+            "gt33": 1,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 548,
+              "median": 11.6818,
+              "p95": 14.9754,
+              "max": 59.2547,
+              "sum": 6526.7348
+            },
+            "gt33": 2,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 32,
+              "median": 8.9742,
+              "p95": 34.5986,
+              "max": 66.8326,
+              "sum": 384.1025
+            },
+            "gt33": 2,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "thief": {
+          "firstBusyMs": 1.2443,
+          "firstSubmissionMs": 106.045,
+          "firstPublishMs": 106.045,
+          "firstCellChangeMs": 287.5985,
+          "firstFootMotionMs": 119.0495,
+          "firstLocalFootMs": 242.6807,
+          "firstLiftMs": 256.7419,
+          "firstTranslationMs": 242.6807,
+          "firstToLastMotionMs": 6541.9404,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 90.3399,
+          "p95FrameMs": 19.6909,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 58.0474,
+            "firstPaidSignalMs": 219.2053,
+            "firstCommittedCellObservationMs": 219.2053,
+            "firstTranslationAt0001Ms": 219.2053,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 623,
+              "median": 11.7928,
+              "p95": 17.1041,
+              "max": 90.3399,
+              "sum": 7552.9935
+            },
+            "gt33": 5,
+            "gt50": 2,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 20.4515,
+              "p95": 41.648,
+              "max": 41.648,
+              "sum": 354.4347
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 539,
+              "median": 11.7347,
+              "p95": 19.6909,
+              "max": 90.3399,
+              "sum": 6541.9404
+            },
+            "gt33": 5,
+            "gt50": 2,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 22,
+              "median": 8.2937,
+              "p95": 21.8656,
+              "max": 28.0763,
+              "sum": 217.961
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "soldier": {
+          "firstBusyMs": 1.2515,
+          "firstSubmissionMs": 94.9935,
+          "firstPublishMs": 94.9935,
+          "firstCellChangeMs": 263.5445,
+          "firstFootMotionMs": 109.7326,
+          "firstLocalFootMs": 220.9782,
+          "firstLiftMs": 232.2355,
+          "firstTranslationMs": 232.2355,
+          "firstToLastMotionMs": 4507.4318,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 43.0417,
+          "p95FrameMs": 20.3351,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 45.5886,
+            "firstPaidSignalMs": 209.4535,
+            "firstCommittedCellObservationMs": 209.4535,
+            "firstTranslationAt0001Ms": 209.4535,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 473,
+              "median": 11.4626,
+              "p95": 19.8816,
+              "max": 43.0417,
+              "sum": 5506.5393
+            },
+            "gt33": 3,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 18,
+              "median": 22.8658,
+              "p95": 43.0417,
+              "max": 43.0417,
+              "sum": 450.4906
+            },
+            "gt33": 2,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 385,
+              "median": 11.4615,
+              "p95": 20.3351,
+              "max": 43.0417,
+              "sum": 4507.4318
+            },
+            "gt33": 3,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 20,
+              "median": 10.9975,
+              "p95": 20.0678,
+              "max": 20.6398,
+              "sum": 208.202
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "thief2": {
+          "firstBusyMs": 1.9815,
+          "firstSubmissionMs": 94.0115,
+          "firstPublishMs": 94.0115,
+          "firstCellChangeMs": 236.3843,
+          "firstFootMotionMs": 106.6882,
+          "firstLocalFootMs": 215.1213,
+          "firstLiftMs": 236.3843,
+          "firstTranslationMs": 215.1213,
+          "firstToLastMotionMs": 6519.0573,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 30.732,
+          "p95FrameMs": 18.3907,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 35.7319,
+            "firstPaidSignalMs": 190.9246,
+            "firstCommittedCellObservationMs": 190.9246,
+            "firstTranslationAt0001Ms": 190.9246,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 625,
+              "median": 11.8559,
+              "p95": 17.4938,
+              "max": 30.732,
+              "sum": 7506.4228
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 22.0615,
+              "p95": 30.732,
+              "max": 30.732,
+              "sum": 366.8688
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 545,
+              "median": 11.7636,
+              "p95": 18.3907,
+              "max": 30.732,
+              "sum": 6519.0573
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 17,
+              "median": 11.7175,
+              "p95": 19.9431,
+              "max": 19.9431,
+              "sum": 188.9431
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "reverse": {
+          "firstBusyMs": 1.1111,
+          "firstSubmissionMs": 97.4029,
+          "firstPublishMs": 97.4029,
+          "firstCellChangeMs": 256.3675,
+          "firstFootMotionMs": 111.2358,
+          "firstLocalFootMs": 222.6737,
+          "firstLiftMs": 235.24,
+          "firstTranslationMs": 404.4722,
+          "firstToLastMotionMs": 3259.9484,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 37.1414,
+          "p95FrameMs": 15.7309,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 24,
+            "posePriorToHudMs": 37.1044,
+            "firstPaidSignalMs": 210.6602,
+            "firstCommittedCellObservationMs": 210.6602,
+            "firstTranslationAt0001Ms": 368.2683,
+            "revisionAtTranslation": 24,
+            "paidAtTranslation": 24,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 362,
+              "median": 12.1236,
+              "p95": 15.8978,
+              "max": 37.1414,
+              "sum": 4416.4729
+            },
+            "gt33": 2,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 8,
+              "median": 21.5077,
+              "p95": 34.5243,
+              "max": 34.5243,
+              "sum": 194.4073
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 268,
+              "median": 12.0618,
+              "p95": 15.7309,
+              "max": 37.1414,
+              "sum": 3259.9484
+            },
+            "gt33": 2,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 31,
+              "median": 12.1686,
+              "p95": 21.0657,
+              "max": 21.1275,
+              "sum": 367.1572
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "cleric": {
+          "firstBusyMs": 1.5641,
+          "firstSubmissionMs": 93.1657,
+          "firstPublishMs": 93.1657,
+          "firstCellChangeMs": 226.2074,
+          "firstFootMotionMs": 104.8034,
+          "firstLocalFootMs": 201.5779,
+          "firstLiftMs": 226.2074,
+          "firstTranslationMs": 201.5779,
+          "firstToLastMotionMs": 4541.5575,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 37.8169,
+          "p95FrameMs": 20.2666,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 23.5696,
+            "firstPaidSignalMs": 189.7849,
+            "firstCommittedCellObservationMs": 189.7849,
+            "firstTranslationAt0001Ms": 189.7849,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 475,
+              "median": 11.4351,
+              "p95": 17.8884,
+              "max": 37.8169,
+              "sum": 5527.8824
+            },
+            "gt33": 3,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 17,
+              "median": 24.788,
+              "p95": 37.3373,
+              "max": 37.3373,
+              "sum": 438.7497
+            },
+            "gt33": 2,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 389,
+              "median": 11.4172,
+              "p95": 20.2666,
+              "max": 37.8169,
+              "sum": 4541.5575
+            },
+            "gt33": 3,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 17,
+              "median": 11.6377,
+              "p95": 20.1622,
+              "max": 20.1622,
+              "sum": 188.2208
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "paladin": {
+          "firstBusyMs": 1.3626,
+          "firstSubmissionMs": 150.2529,
+          "firstPublishMs": 150.2529,
+          "firstCellChangeMs": 364.6908,
+          "firstFootMotionMs": 180.3014,
+          "firstLocalFootMs": 284.4691,
+          "firstLiftMs": 284.4691,
+          "firstTranslationMs": 296.9961,
+          "firstToLastMotionMs": 6096.7764,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 38.1687,
+          "p95FrameMs": 17.5449,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 71.2125,
+            "firstPaidSignalMs": 277.2466,
+            "firstCommittedCellObservationMs": 277.2466,
+            "firstTranslationAt0001Ms": 277.2466,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 613,
+              "median": 11.591,
+              "p95": 17.2677,
+              "max": 38.1687,
+              "sum": 7167.9622
+            },
+            "gt33": 4,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 24,
+              "median": 21.0336,
+              "p95": 34.6793,
+              "max": 37.2194,
+              "sum": 541.3774
+            },
+            "gt33": 2,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 523,
+              "median": 11.6625,
+              "p95": 17.5449,
+              "max": 38.1687,
+              "sum": 6096.7764
+            },
+            "gt33": 2,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 20,
+              "median": 10.9044,
+              "p95": 34.6793,
+              "max": 35.4158,
+              "sum": 275.884
+            },
+            "gt33": 2,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "stop": {
+          "firstBusyMs": 1.5356,
+          "firstSubmissionMs": 125.3331,
+          "firstPublishMs": 125.3331,
+          "firstCellChangeMs": 331.3965,
+          "firstFootMotionMs": 140.3169,
+          "firstLocalFootMs": 348.3577,
+          "firstLiftMs": 368.3669,
+          "firstTranslationMs": 348.3577,
+          "firstToLastMotionMs": 928.8266,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 20.5854,
+          "p95FrameMs": 14.6873,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 0,
+            "firstPaidSignalMs": null,
+            "firstCommittedCellObservationMs": 331.3965,
+            "firstTranslationAt0001Ms": 340.7197,
+            "revisionAtTranslation": 8,
+            "paidAtTranslation": -1,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 173,
+              "median": 11.8909,
+              "p95": 14.9196,
+              "max": 32.3579,
+              "sum": 2058.9913
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 2,
+              "median": 23.9881,
+              "p95": 25.5049,
+              "max": 25.5049,
+              "sum": 47.9763
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 78,
+              "median": 11.806,
+              "p95": 14.6873,
+              "max": 20.5854,
+              "sum": 928.8266
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 31,
+              "median": 8.9414,
+              "p95": 25.5049,
+              "max": 32.3579,
+              "sum": 339.1841
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "tactical": {
+          "firstBusyMs": 3.3102,
+          "firstSubmissionMs": 165.5201,
+          "firstPublishMs": 165.5201,
+          "firstCellChangeMs": 165.5201,
+          "firstFootMotionMs": 115.4407,
+          "firstLocalFootMs": 123.8604,
+          "firstLiftMs": 123.8604,
+          "firstTranslationMs": 140.1602,
+          "firstToLastMotionMs": 1127.2839,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 25.3599,
+          "p95FrameMs": 16.2586,
+          "payment": {
+            "stagingRoute": false,
+            "firstCellRevision": 144,
+            "posePriorToHudMs": 32.9926,
+            "firstPaidSignalMs": 115.4407,
+            "firstCommittedCellObservationMs": 115.4407,
+            "firstTranslationAt0001Ms": 115.4407,
+            "revisionAtTranslation": 143,
+            "paidAtTranslation": 144,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 182,
+              "median": 11.9982,
+              "p95": 15.0342,
+              "max": 27.614,
+              "sum": 2129.8202
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 3,
+              "median": 23.1512,
+              "p95": 25.3599,
+              "max": 25.3599,
+              "sum": 70.7747
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 96,
+              "median": 12.0254,
+              "p95": 16.2586,
+              "max": 25.3599,
+              "sum": 1127.2839
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 12,
+              "median": 7.2718,
+              "p95": 27.614,
+              "max": 27.614,
+              "sum": 112.1305
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        }
+      },
+      "ordinary": {
+        "firstBusyMs": {
+          "n": 6,
+          "median": 1.3071,
+          "p95": 1.9815,
+          "max": 1.9815,
+          "sum": 8.5151
+        },
+        "firstSubmissionMs": {
+          "n": 6,
+          "median": 96.1982,
+          "p95": 150.2529,
+          "max": 150.2529,
+          "sum": 635.8715
+        },
+        "firstPublishMs": {
+          "n": 6,
+          "median": 96.1982,
+          "p95": 150.2529,
+          "max": 150.2529,
+          "sum": 635.8715
+        },
+        "firstCellChangeMs": {
+          "n": 6,
+          "median": 259.956,
+          "p95": 364.6908,
+          "max": 364.6908,
+          "sum": 1634.793
+        },
+        "firstFootMotionMs": {
+          "n": 6,
+          "median": 110.4842,
+          "p95": 180.3014,
+          "max": 180.3014,
+          "sum": 731.8109
+        },
+        "firstLocalFootMs": {
+          "n": 6,
+          "median": 221.8259,
+          "p95": 284.4691,
+          "max": 284.4691,
+          "sum": 1387.5009
+        },
+        "firstLiftMs": {
+          "n": 6,
+          "median": 235.8122,
+          "p95": 284.4691,
+          "max": 284.4691,
+          "sum": 1471.2782
+        },
+        "firstTranslationMs": {
+          "n": 6,
+          "median": 237.4581,
+          "p95": 404.4722,
+          "max": 404.4722,
+          "sum": 1593.0837
+        },
+        "firstToLastMotionMs": {
+          "n": 6,
+          "median": 5319.1669,
+          "p95": 6541.9404,
+          "max": 6541.9404,
+          "sum": 31466.7118
+        },
+        "totalStillMs": {
+          "n": 6,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "sum": 0.0
+        },
+        "maxStillMs": {
+          "n": 6,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "sum": 0.0
+        },
+        "peakFrameMs": {
+          "n": 6,
+          "median": 37.9928,
+          "p95": 90.3399,
+          "max": 90.3399,
+          "sum": 277.2406
+        },
+        "p95FrameMs": {
+          "n": 6,
+          "median": 19.0408,
+          "p95": 20.3351,
+          "max": 20.3351,
+          "sum": 111.9591
+        },
+        "wholeRouteFrames": {
+          "dt": {
+            "n": 3171,
+            "median": 11.7121,
+            "p95": 17.344,
+            "max": 90.3399,
+            "sum": 37678.2731
+          },
+          "gt33": 17,
+          "gt50": 2,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "publishFrames": {
+          "dt": {
+            "n": 99,
+            "median": 21.8656,
+            "p95": 36.561,
+            "max": 43.0417,
+            "sum": 2346.3285
+          },
+          "gt33": 8,
+          "gt50": 0,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "beforeMotion": {
+          "dt": {
+            "n": 127,
+            "median": 11.0899,
+            "p95": 21.0657,
+            "max": 35.4158,
+            "sum": 1446.3681
+          },
+          "gt33": 2,
+          "gt50": 0,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "duringMotion": {
+          "dt": {
+            "n": 2649,
+            "median": 11.6878,
+            "p95": 19.0223,
+            "max": 90.3399,
+            "sum": 31466.7118
+          },
+          "gt33": 15,
+          "gt50": 2,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "prepayFailures": [],
+        "maxPrecommitDrift": 0.0
+      }
+    },
+    "b09base2": {
+      "probe": "3daa0f3495e4a50af80907330ed6b1f45869f6eecc30ac58fb4a6cc0ed086c5e",
+      "stage": "54984b7c50e447506613701a75422ddd9f54d0c5407900b1f4b93ecf9b9d747a",
+      "play": "57f576f76efd9d0a4b73776a137e38c1afcfad04d26bd8fac2c21c35d76721d4",
+      "report": "3bd2a7006c00f26664d182345bb24119a1deb38b3018dcc39ae32a90651b08e7",
+      "photos": 13,
+      "passCount": 30,
+      "matched": {
+        "warm": true,
+        "thief": true,
+        "soldier": true,
+        "thief2": true,
+        "reverse": true,
+        "cleric": true,
+        "paladin": true,
+        "stop": true,
+        "tactical": true
+      },
+      "routes": {
+        "warm": {
+          "firstBusyMs": 8.9603,
+          "firstSubmissionMs": 158.1639,
+          "firstPublishMs": 158.1639,
+          "firstCellChangeMs": 353.4911,
+          "firstFootMotionMs": 172.2046,
+          "firstLocalFootMs": 318.5753,
+          "firstLiftMs": 330.277,
+          "firstTranslationMs": 318.5753,
+          "firstToLastMotionMs": 6516.7175,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 47.2478,
+          "p95FrameMs": 15.6469,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 46.0642,
+            "firstPaidSignalMs": 295.6912,
+            "firstCommittedCellObservationMs": 295.6912,
+            "firstTranslationAt0001Ms": 295.6912,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 641,
+              "median": 11.6476,
+              "p95": 15.3483,
+              "max": 55.4044,
+              "sum": 7603.6155
+            },
+            "gt33": 3,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 22.5054,
+              "p95": 55.4044,
+              "max": 55.4044,
+              "sum": 427.3933
+            },
+            "gt33": 2,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 550,
+              "median": 11.594,
+              "p95": 15.6469,
+              "max": 47.2478,
+              "sum": 6516.7175
+            },
+            "gt33": 2,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 25,
+              "median": 7.6129,
+              "p95": 31.5695,
+              "max": 55.4044,
+              "sum": 286.7309
+            },
+            "gt33": 1,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "thief": {
+          "firstBusyMs": 1.1952,
+          "firstSubmissionMs": 100.652,
+          "firstPublishMs": 100.652,
+          "firstCellChangeMs": 263.736,
+          "firstFootMotionMs": 115.844,
+          "firstLocalFootMs": 227.0094,
+          "firstLiftMs": 239.1509,
+          "firstTranslationMs": 227.0094,
+          "firstToLastMotionMs": 6517.4869,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 56.9247,
+          "p95FrameMs": 14.5781,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 45.8503,
+            "firstPaidSignalMs": 203.6197,
+            "firstCommittedCellObservationMs": 203.6197,
+            "firstTranslationAt0001Ms": 203.6197,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 644,
+              "median": 11.6527,
+              "p95": 14.2821,
+              "max": 56.9247,
+              "sum": 7518.3734
+            },
+            "gt33": 3,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 22.3938,
+              "p95": 56.9247,
+              "max": 56.9247,
+              "sum": 414.3711
+            },
+            "gt33": 2,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 558,
+              "median": 11.5986,
+              "p95": 14.5781,
+              "max": 56.9247,
+              "sum": 6517.4869
+            },
+            "gt33": 3,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 20,
+              "median": 8.6037,
+              "p95": 15.192,
+              "max": 22.7491,
+              "sum": 202.4245
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "soldier": {
+          "firstBusyMs": 1.4794,
+          "firstSubmissionMs": 103.4581,
+          "firstPublishMs": 103.4581,
+          "firstCellChangeMs": 495.9288,
+          "firstFootMotionMs": 127.5664,
+          "firstLocalFootMs": 397.6521,
+          "firstLiftMs": 397.6521,
+          "firstTranslationMs": 397.6521,
+          "firstToLastMotionMs": 4402.3241,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 76.077,
+          "p95FrameMs": 15.8849,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 29.9685,
+            "firstPaidSignalMs": 397.6521,
+            "firstCommittedCellObservationMs": 397.6521,
+            "firstTranslationAt0001Ms": 397.6521,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 476,
+              "median": 11.3079,
+              "p95": 19.9242,
+              "max": 76.077,
+              "sum": 5601.3923
+            },
+            "gt33": 5,
+            "gt50": 4,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 18,
+              "median": 22.8077,
+              "p95": 76.077,
+              "max": 76.077,
+              "sum": 497.9883
+            },
+            "gt33": 2,
+            "gt50": 2,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 381,
+              "median": 11.2997,
+              "p95": 15.8849,
+              "max": 76.077,
+              "sum": 4402.3241
+            },
+            "gt33": 2,
+            "gt50": 2,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 25,
+              "median": 7.8717,
+              "p95": 64.958,
+              "max": 66.2539,
+              "sum": 396.1727
+            },
+            "gt33": 3,
+            "gt50": 2,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "thief2": {
+          "firstBusyMs": 1.326,
+          "firstSubmissionMs": 174.6923,
+          "firstPublishMs": 174.6923,
+          "firstCellChangeMs": 341.0098,
+          "firstFootMotionMs": 188.3776,
+          "firstLocalFootMs": 300.3326,
+          "firstLiftMs": 341.0098,
+          "firstTranslationMs": 313.1871,
+          "firstToLastMotionMs": 6523.4049,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 38.5859,
+          "p95FrameMs": 15.8558,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 45.7581,
+            "firstPaidSignalMs": 277.1446,
+            "firstCommittedCellObservationMs": 277.1446,
+            "firstTranslationAt0001Ms": 277.1446,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 631,
+              "median": 11.9611,
+              "p95": 15.7383,
+              "max": 38.5859,
+              "sum": 7595.6923
+            },
+            "gt33": 3,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 27.0788,
+              "p95": 31.143,
+              "max": 31.143,
+              "sum": 431.5314
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 541,
+              "median": 11.8818,
+              "p95": 15.8558,
+              "max": 38.5859,
+              "sum": 6523.4049
+            },
+            "gt33": 2,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 25,
+              "median": 8.8309,
+              "p95": 23.7538,
+              "max": 36.6368,
+              "sum": 275.8186
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "reverse": {
+          "firstBusyMs": 1.7102,
+          "firstSubmissionMs": 95.5618,
+          "firstPublishMs": 95.5618,
+          "firstCellChangeMs": 256.6224,
+          "firstFootMotionMs": 112.9664,
+          "firstLocalFootMs": 221.1776,
+          "firstLiftMs": 233.0615,
+          "firstTranslationMs": 394.3483,
+          "firstToLastMotionMs": 3249.5801,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 23.8225,
+          "p95FrameMs": 16.1312,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 24,
+            "posePriorToHudMs": 36.7688,
+            "firstPaidSignalMs": 208.7432,
+            "firstCommittedCellObservationMs": 208.7432,
+            "firstTranslationAt0001Ms": 356.8685,
+            "revisionAtTranslation": 24,
+            "paidAtTranslation": 24,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 358,
+              "median": 12.3133,
+              "p95": 16.0331,
+              "max": 23.8225,
+              "sum": 4409.5132
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 8,
+              "median": 22.1099,
+              "p95": 23.8225,
+              "max": 23.8225,
+              "sum": 178.972
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 262,
+              "median": 12.3679,
+              "p95": 16.1312,
+              "max": 23.8225,
+              "sum": 3249.5801
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 31,
+              "median": 12.1813,
+              "p95": 22.2274,
+              "max": 23.5609,
+              "sum": 367.7986
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "cleric": {
+          "firstBusyMs": 2.3946,
+          "firstSubmissionMs": 103.5409,
+          "firstPublishMs": 103.5409,
+          "firstCellChangeMs": 238.2455,
+          "firstFootMotionMs": 118.8338,
+          "firstLocalFootMs": 211.5574,
+          "firstLiftMs": 238.2455,
+          "firstTranslationMs": 211.5574,
+          "firstToLastMotionMs": 4532.3735,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 37.0841,
+          "p95FrameMs": 16.1909,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 23.1137,
+            "firstPaidSignalMs": 199.7147,
+            "firstCommittedCellObservationMs": 199.7147,
+            "firstTranslationAt0001Ms": 199.7147,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 473,
+              "median": 11.6425,
+              "p95": 15.5764,
+              "max": 37.0841,
+              "sum": 5523.7121
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 17,
+              "median": 24.8825,
+              "p95": 27.5576,
+              "max": 27.5576,
+              "sum": 420.0116
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 388,
+              "median": 11.4994,
+              "p95": 16.1909,
+              "max": 37.0841,
+              "sum": 4532.3735
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 19,
+              "median": 8.7063,
+              "p95": 26.8088,
+              "max": 26.8088,
+              "sum": 197.3201
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "paladin": {
+          "firstBusyMs": 6.3361,
+          "firstSubmissionMs": 113.2542,
+          "firstPublishMs": 113.2542,
+          "firstCellChangeMs": 313.4,
+          "firstFootMotionMs": 126.2933,
+          "firstLocalFootMs": 240.9539,
+          "firstLiftMs": 240.9539,
+          "firstTranslationMs": 253.1961,
+          "firstToLastMotionMs": 6094.018,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 39.997,
+          "p95FrameMs": 19.7695,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 62.1082,
+            "firstPaidSignalMs": 233.84,
+            "firstCommittedCellObservationMs": 233.84,
+            "firstTranslationAt0001Ms": 233.84,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 609,
+              "median": 11.4893,
+              "p95": 19.7695,
+              "max": 39.997,
+              "sum": 7119.0897
+            },
+            "gt33": 5,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 24,
+              "median": 20.9802,
+              "p95": 34.4489,
+              "max": 39.997,
+              "sum": 547.7673
+            },
+            "gt33": 2,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 527,
+              "median": 11.4723,
+              "p95": 19.7695,
+              "max": 39.997,
+              "sum": 6094.018
+            },
+            "gt33": 4,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 14,
+              "median": 11.6212,
+              "p95": 39.3548,
+              "max": 39.3548,
+              "sum": 227.5039
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "stop": {
+          "firstBusyMs": 1.4153,
+          "firstSubmissionMs": 98.5817,
+          "firstPublishMs": 98.5817,
+          "firstCellChangeMs": 255.4557,
+          "firstFootMotionMs": 111.8903,
+          "firstLocalFootMs": 271.2061,
+          "firstLiftMs": 290.2132,
+          "firstTranslationMs": 271.2061,
+          "firstToLastMotionMs": 927.9357,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 12.1142,
+          "p95FrameMs": 11.8596,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 0,
+            "firstPaidSignalMs": null,
+            "firstCommittedCellObservationMs": 255.4557,
+            "firstTranslationAt0001Ms": 263.6579,
+            "revisionAtTranslation": 8,
+            "paidAtTranslation": -1,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 174,
+              "median": 11.4854,
+              "p95": 12.0487,
+              "max": 28.1206,
+              "sum": 1990.2392
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 2,
+              "median": 21.5666,
+              "p95": 21.6054,
+              "max": 21.6054,
+              "sum": 43.1332
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 82,
+              "median": 11.4493,
+              "p95": 11.8596,
+              "max": 12.1142,
+              "sum": 927.9357
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 23,
+              "median": 9.3329,
+              "p95": 21.6054,
+              "max": 28.1206,
+              "sum": 262.2426
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "tactical": {
+          "firstBusyMs": 7.7954,
+          "firstSubmissionMs": 211.6886,
+          "firstPublishMs": 211.6886,
+          "firstCellChangeMs": 211.6886,
+          "firstFootMotionMs": 150.3513,
+          "firstLocalFootMs": 158.4391,
+          "firstLiftMs": 158.4391,
+          "firstTranslationMs": 174.6831,
+          "firstToLastMotionMs": 1116.3381,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 28.5848,
+          "p95FrameMs": 16.6086,
+          "payment": {
+            "stagingRoute": false,
+            "firstCellRevision": 144,
+            "posePriorToHudMs": 41.9523,
+            "firstPaidSignalMs": 150.3513,
+            "firstCommittedCellObservationMs": 150.3513,
+            "firstTranslationAt0001Ms": 150.3513,
+            "revisionAtTranslation": 143,
+            "paidAtTranslation": 144,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 184,
+              "median": 11.5201,
+              "p95": 20.897,
+              "max": 53.2549,
+              "sum": 2170.6486
+            },
+            "gt33": 2,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 3,
+              "median": 26.2548,
+              "p95": 28.5848,
+              "max": 28.5848,
+              "sum": 76.8984
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 98,
+              "median": 11.7582,
+              "p95": 16.6086,
+              "max": 28.5848,
+              "sum": 1116.3381
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 12,
+              "median": 7.8408,
+              "p95": 31.7611,
+              "max": 31.7611,
+              "sum": 142.5559
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        }
+      },
+      "ordinary": {
+        "firstBusyMs": {
+          "n": 6,
+          "median": 1.5948,
+          "p95": 6.3361,
+          "max": 6.3361,
+          "sum": 14.4415
+        },
+        "firstSubmissionMs": {
+          "n": 6,
+          "median": 103.4995,
+          "p95": 174.6923,
+          "max": 174.6923,
+          "sum": 691.1593
+        },
+        "firstPublishMs": {
+          "n": 6,
+          "median": 103.4995,
+          "p95": 174.6923,
+          "max": 174.6923,
+          "sum": 691.1593
+        },
+        "firstCellChangeMs": {
+          "n": 6,
+          "median": 288.568,
+          "p95": 495.9288,
+          "max": 495.9288,
+          "sum": 1908.9425
+        },
+        "firstFootMotionMs": {
+          "n": 6,
+          "median": 122.5635,
+          "p95": 188.3776,
+          "max": 188.3776,
+          "sum": 789.8815
+        },
+        "firstLocalFootMs": {
+          "n": 6,
+          "median": 233.9817,
+          "p95": 397.6521,
+          "max": 397.6521,
+          "sum": 1598.683
+        },
+        "firstLiftMs": {
+          "n": 6,
+          "median": 240.0524,
+          "p95": 397.6521,
+          "max": 397.6521,
+          "sum": 1690.0737
+        },
+        "firstTranslationMs": {
+          "n": 6,
+          "median": 283.1916,
+          "p95": 397.6521,
+          "max": 397.6521,
+          "sum": 1796.9504
+        },
+        "firstToLastMotionMs": {
+          "n": 6,
+          "median": 5313.1957,
+          "p95": 6523.4049,
+          "max": 6523.4049,
+          "sum": 31319.1875
+        },
+        "totalStillMs": {
+          "n": 6,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "sum": 0.0
+        },
+        "maxStillMs": {
+          "n": 6,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "sum": 0.0
+        },
+        "peakFrameMs": {
+          "n": 6,
+          "median": 39.2914,
+          "p95": 76.077,
+          "max": 76.077,
+          "sum": 272.4912
+        },
+        "p95FrameMs": {
+          "n": 6,
+          "median": 16.0081,
+          "p95": 19.7695,
+          "max": 19.7695,
+          "sum": 98.4104
+        },
+        "wholeRouteFrames": {
+          "dt": {
+            "n": 3191,
+            "median": 11.6824,
+            "p95": 15.6958,
+            "max": 76.077,
+            "sum": 37767.773
+          },
+          "gt33": 17,
+          "gt50": 5,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "publishFrames": {
+          "dt": {
+            "n": 99,
+            "median": 22.9284,
+            "p95": 39.997,
+            "max": 76.077,
+            "sum": 2490.6417
+          },
+          "gt33": 6,
+          "gt50": 3,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "beforeMotion": {
+          "dt": {
+            "n": 134,
+            "median": 9.729,
+            "p95": 26.8088,
+            "max": 66.2539,
+            "sum": 1667.0384
+          },
+          "gt33": 5,
+          "gt50": 2,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "duringMotion": {
+          "dt": {
+            "n": 2657,
+            "median": 11.6261,
+            "p95": 15.8849,
+            "max": 76.077,
+            "sum": 31319.1875
+          },
+          "gt33": 12,
+          "gt50": 3,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "prepayFailures": [],
+        "maxPrecommitDrift": 0.0
+      }
+    },
+    "j1": {
+      "probe": "3daa0f3495e4a50af80907330ed6b1f45869f6eecc30ac58fb4a6cc0ed086c5e",
+      "stage": "54984b7c50e447506613701a75422ddd9f54d0c5407900b1f4b93ecf9b9d747a",
+      "play": "4679aaffd439ec5c5698cda0a920efaf7b8d5da380e53ee0738cd2071ab998b4",
+      "report": "45c24758b4273e31d80641bbd05f098aa2c303a08b02b59e8e8008299cf2700f",
+      "photos": 13,
+      "passCount": 30,
+      "matched": {
+        "warm": true,
+        "thief": true,
+        "soldier": true,
+        "thief2": true,
+        "reverse": true,
+        "cleric": true,
+        "paladin": true,
+        "stop": true,
+        "tactical": true
+      },
+      "routes": {
+        "warm": {
+          "firstBusyMs": 9.0616,
+          "firstSubmissionMs": 157.5182,
+          "firstPublishMs": 157.5182,
+          "firstCellChangeMs": 372.2662,
+          "firstFootMotionMs": 172.321,
+          "firstLocalFootMs": 325.5016,
+          "firstLiftMs": 347.616,
+          "firstTranslationMs": 337.6198,
+          "firstToLastMotionMs": 6524.1759,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 33.5336,
+          "p95FrameMs": 16.1393,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 43.015,
+            "firstPaidSignalMs": 317.0432,
+            "firstCommittedCellObservationMs": 317.0432,
+            "firstTranslationAt0001Ms": 317.0432,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 645,
+              "median": 11.7288,
+              "p95": 15.9213,
+              "max": 54.0982,
+              "sum": 7637.7546
+            },
+            "gt33": 2,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 20.1915,
+              "p95": 54.0982,
+              "max": 54.0982,
+              "sum": 369.9811
+            },
+            "gt33": 1,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 552,
+              "median": 11.7115,
+              "p95": 16.1393,
+              "max": 33.5336,
+              "sum": 6524.1759
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 27,
+              "median": 7.8277,
+              "p95": 32.482,
+              "max": 54.0982,
+              "sum": 307.9816
+            },
+            "gt33": 1,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "thief": {
+          "firstBusyMs": 1.086,
+          "firstSubmissionMs": 82.8788,
+          "firstPublishMs": 82.8788,
+          "firstCellChangeMs": 219.0781,
+          "firstFootMotionMs": 95.9764,
+          "firstLocalFootMs": 200.5917,
+          "firstLiftMs": 219.0781,
+          "firstTranslationMs": 200.5917,
+          "firstToLastMotionMs": 6530.4738,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 40.7094,
+          "p95FrameMs": 15.6003,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 34.011,
+            "firstPaidSignalMs": 177.923,
+            "firstCommittedCellObservationMs": 177.923,
+            "firstTranslationAt0001Ms": 177.923,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 628,
+              "median": 11.9152,
+              "p95": 15.0617,
+              "max": 40.7094,
+              "sum": 7504.8938
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 22.1542,
+              "p95": 26.4865,
+              "max": 26.4865,
+              "sum": 359.4112
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 548,
+              "median": 11.8145,
+              "p95": 15.6003,
+              "max": 40.7094,
+              "sum": 6530.4738
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 17,
+              "median": 10.8547,
+              "p95": 18.1899,
+              "max": 18.1899,
+              "sum": 176.837
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "soldier": {
+          "firstBusyMs": 1.1102,
+          "firstSubmissionMs": 82.0867,
+          "firstPublishMs": 82.0867,
+          "firstCellChangeMs": 245.7222,
+          "firstFootMotionMs": 94.3615,
+          "firstLocalFootMs": 204.4462,
+          "firstLiftMs": 215.873,
+          "firstTranslationMs": 204.4462,
+          "firstToLastMotionMs": 4480.1914,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 33.3326,
+          "p95FrameMs": 15.8902,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 46.2224,
+            "firstPaidSignalMs": 193.1248,
+            "firstCommittedCellObservationMs": 193.1248,
+            "firstTranslationAt0001Ms": 193.1248,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 467,
+              "median": 11.6307,
+              "p95": 15.2941,
+              "max": 33.3326,
+              "sum": 5469.7184
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 18,
+              "median": 18.7969,
+              "p95": 20.8532,
+              "max": 20.8532,
+              "sum": 341.5208
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 381,
+              "median": 11.68,
+              "p95": 15.8902,
+              "max": 33.3326,
+              "sum": 4480.1914
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 17,
+              "median": 11.7373,
+              "p95": 18.6095,
+              "max": 18.6095,
+              "sum": 192.0146
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "thief2": {
+          "firstBusyMs": 1.2808,
+          "firstSubmissionMs": 91.7822,
+          "firstPublishMs": 91.7822,
+          "firstCellChangeMs": 233.9283,
+          "firstFootMotionMs": 103.7595,
+          "firstLocalFootMs": 203.73,
+          "firstLiftMs": 215.2632,
+          "firstTranslationMs": 203.73,
+          "firstToLastMotionMs": 6515.0742,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 31.0176,
+          "p95FrameMs": 14.7945,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 46.2765,
+            "firstPaidSignalMs": 180.3139,
+            "firstCommittedCellObservationMs": 180.3139,
+            "firstTranslationAt0001Ms": 180.3139,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 626,
+              "median": 11.9632,
+              "p95": 14.0572,
+              "max": 31.0176,
+              "sum": 7493.6278
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 19.6784,
+              "p95": 21.2585,
+              "max": 21.2585,
+              "sum": 314.9313
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 546,
+              "median": 11.8834,
+              "p95": 14.7945,
+              "max": 31.0176,
+              "sum": 6515.0742
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 16,
+              "median": 11.8997,
+              "p95": 18.56,
+              "max": 18.56,
+              "sum": 179.0331
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "reverse": {
+          "firstBusyMs": 1.0159,
+          "firstSubmissionMs": 82.7678,
+          "firstPublishMs": 82.7678,
+          "firstCellChangeMs": 216.4494,
+          "firstFootMotionMs": 94.7093,
+          "firstLocalFootMs": 185.9779,
+          "firstLiftMs": 198.2925,
+          "firstTranslationMs": 370.6972,
+          "firstToLastMotionMs": 3253.273,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 42.3106,
+          "p95FrameMs": 22.0531,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 24,
+            "posePriorToHudMs": 36.9575,
+            "firstPaidSignalMs": 173.6083,
+            "firstCommittedCellObservationMs": 173.6083,
+            "firstTranslationAt0001Ms": 333.5312,
+            "revisionAtTranslation": 24,
+            "paidAtTranslation": 24,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 351,
+              "median": 12.2619,
+              "p95": 18.8042,
+              "max": 42.3106,
+              "sum": 4386.1286
+            },
+            "gt33": 5,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 8,
+              "median": 19.8768,
+              "p95": 25.751,
+              "max": 25.751,
+              "sum": 165.8907
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 259,
+              "median": 12.212,
+              "p95": 22.0531,
+              "max": 42.3106,
+              "sum": 3253.273
+            },
+            "gt33": 5,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 29,
+              "median": 12.2222,
+              "p95": 18.1569,
+              "max": 18.5793,
+              "sum": 344.9444
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "cleric": {
+          "firstBusyMs": 2.268,
+          "firstSubmissionMs": 92.7457,
+          "firstPublishMs": 92.7457,
+          "firstCellChangeMs": 214.6295,
+          "firstFootMotionMs": 104.7728,
+          "firstLocalFootMs": 191.8924,
+          "firstLiftMs": 191.8924,
+          "firstTranslationMs": 191.8924,
+          "firstToLastMotionMs": 4540.0851,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 38.7588,
+          "p95FrameMs": 16.6656,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 24.5127,
+            "firstPaidSignalMs": 180.2495,
+            "firstCommittedCellObservationMs": 180.2495,
+            "firstTranslationAt0001Ms": 180.2495,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 468,
+              "median": 11.6286,
+              "p95": 16.0726,
+              "max": 38.7588,
+              "sum": 5505.9043
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 17,
+              "median": 21.0464,
+              "p95": 28.9866,
+              "max": 28.9866,
+              "sum": 372.4176
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 384,
+              "median": 11.655,
+              "p95": 16.6656,
+              "max": 38.7588,
+              "sum": 4540.0851
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 16,
+              "median": 11.7379,
+              "p95": 20.112,
+              "max": 20.112,
+              "sum": 177.9815
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "paladin": {
+          "firstBusyMs": 1.3304,
+          "firstSubmissionMs": 212.321,
+          "firstPublishMs": 212.321,
+          "firstCellChangeMs": 413.621,
+          "firstFootMotionMs": 229.0722,
+          "firstLocalFootMs": 364.4628,
+          "firstLiftMs": 364.4628,
+          "firstTranslationMs": 372.7794,
+          "firstToLastMotionMs": 6090.2264,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 32.7573,
+          "p95FrameMs": 16.6517,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 44.5564,
+            "firstPaidSignalMs": 355.6197,
+            "firstCommittedCellObservationMs": 355.6197,
+            "firstTranslationAt0001Ms": 355.6197,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 611,
+              "median": 11.6739,
+              "p95": 16.7512,
+              "max": 41.5778,
+              "sum": 7241.4687
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 24,
+              "median": 19.9783,
+              "p95": 21.8833,
+              "max": 21.8905,
+              "sum": 476.4739
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 517,
+              "median": 11.7069,
+              "p95": 16.6517,
+              "max": 32.7573,
+              "sum": 6090.2264
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 27,
+              "median": 10.9336,
+              "p95": 22.5116,
+              "max": 41.5778,
+              "sum": 354.2893
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "stop": {
+          "firstBusyMs": 1.6763,
+          "firstSubmissionMs": 129.2846,
+          "firstPublishMs": 129.2846,
+          "firstCellChangeMs": 317.187,
+          "firstFootMotionMs": 173.2647,
+          "firstLocalFootMs": 332.5196,
+          "firstLiftMs": 355.4141,
+          "firstTranslationMs": 332.5196,
+          "firstToLastMotionMs": 931.4501,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 12.7898,
+          "p95FrameMs": 12.4795,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 0,
+            "firstPaidSignalMs": null,
+            "firstCommittedCellObservationMs": 317.187,
+            "firstTranslationAt0001Ms": 325.9474,
+            "revisionAtTranslation": 8,
+            "paidAtTranslation": -1,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 174,
+              "median": 11.7541,
+              "p95": 12.6317,
+              "max": 43.9801,
+              "sum": 2052.0644
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 2,
+              "median": 24.6095,
+              "p95": 30.6399,
+              "max": 30.6399,
+              "sum": 49.2191
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 80,
+              "median": 11.6652,
+              "p95": 12.4795,
+              "max": 12.7898,
+              "sum": 931.4501
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 27,
+              "median": 8.7604,
+              "p95": 30.6399,
+              "max": 43.9801,
+              "sum": 324.2711
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "tactical": {
+          "firstBusyMs": 2.9272,
+          "firstSubmissionMs": 139.1147,
+          "firstPublishMs": 139.1147,
+          "firstCellChangeMs": 139.1147,
+          "firstFootMotionMs": 89.3746,
+          "firstLocalFootMs": 101.0956,
+          "firstLiftMs": 139.1147,
+          "firstTranslationMs": 147.1098,
+          "firstToLastMotionMs": 2199.0171,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 38.0191,
+          "p95FrameMs": 15.3849,
+          "payment": {
+            "stagingRoute": false,
+            "firstCellRevision": 144,
+            "posePriorToHudMs": 19.2115,
+            "firstPaidSignalMs": 89.3746,
+            "firstCommittedCellObservationMs": 89.3746,
+            "firstTranslationAt0001Ms": 89.3746,
+            "revisionAtTranslation": 143,
+            "paidAtTranslation": 144,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 266,
+              "median": 12.1871,
+              "p95": 13.4056,
+              "max": 38.0191,
+              "sum": 3195.3414
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 3,
+              "median": 21.0246,
+              "p95": 38.0191,
+              "max": 38.0191,
+              "sum": 78.9626
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 180,
+              "median": 12.199,
+              "p95": 15.3849,
+              "max": 38.0191,
+              "sum": 2199.0171
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 12,
+              "median": 6.8976,
+              "p95": 13.0047,
+              "max": 13.0047,
+              "sum": 86.4474
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        }
+      },
+      "ordinary": {
+        "firstBusyMs": {
+          "n": 6,
+          "median": 1.1955,
+          "p95": 2.268,
+          "max": 2.268,
+          "sum": 8.0913
+        },
+        "firstSubmissionMs": {
+          "n": 6,
+          "median": 87.3305,
+          "p95": 212.321,
+          "max": 212.321,
+          "sum": 644.5822
+        },
+        "firstPublishMs": {
+          "n": 6,
+          "median": 87.3305,
+          "p95": 212.321,
+          "max": 212.321,
+          "sum": 644.5822
+        },
+        "firstCellChangeMs": {
+          "n": 6,
+          "median": 226.5032,
+          "p95": 413.621,
+          "max": 413.621,
+          "sum": 1543.4285
+        },
+        "firstFootMotionMs": {
+          "n": 6,
+          "median": 99.868,
+          "p95": 229.0722,
+          "max": 229.0722,
+          "sum": 722.6517
+        },
+        "firstLocalFootMs": {
+          "n": 6,
+          "median": 202.1608,
+          "p95": 364.4628,
+          "max": 364.4628,
+          "sum": 1351.101
+        },
+        "firstLiftMs": {
+          "n": 6,
+          "median": 215.5681,
+          "p95": 364.4628,
+          "max": 364.4628,
+          "sum": 1404.862
+        },
+        "firstTranslationMs": {
+          "n": 6,
+          "median": 204.0881,
+          "p95": 372.7794,
+          "max": 372.7794,
+          "sum": 1544.1369
+        },
+        "firstToLastMotionMs": {
+          "n": 6,
+          "median": 5315.1557,
+          "p95": 6530.4738,
+          "max": 6530.4738,
+          "sum": 31409.3239
+        },
+        "totalStillMs": {
+          "n": 6,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "sum": 0.0
+        },
+        "maxStillMs": {
+          "n": 6,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "sum": 0.0
+        },
+        "peakFrameMs": {
+          "n": 6,
+          "median": 36.0457,
+          "p95": 42.3106,
+          "max": 42.3106,
+          "sum": 218.8863
+        },
+        "p95FrameMs": {
+          "n": 6,
+          "median": 16.2709,
+          "p95": 22.0531,
+          "max": 22.0531,
+          "sum": 101.6554
+        },
+        "wholeRouteFrames": {
+          "dt": {
+            "n": 3151,
+            "median": 11.8311,
+            "p95": 15.8791,
+            "max": 42.3106,
+            "sum": 37601.7416
+          },
+          "gt33": 9,
+          "gt50": 0,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "publishFrames": {
+          "dt": {
+            "n": 99,
+            "median": 20.112,
+            "p95": 25.751,
+            "max": 28.9866,
+            "sum": 2030.6455
+          },
+          "gt33": 0,
+          "gt50": 0,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "beforeMotion": {
+          "dt": {
+            "n": 122,
+            "median": 11.8128,
+            "p95": 18.5793,
+            "max": 41.5778,
+            "sum": 1425.0999
+          },
+          "gt33": 1,
+          "gt50": 0,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "duringMotion": {
+          "dt": {
+            "n": 2635,
+            "median": 11.8,
+            "p95": 16.3089,
+            "max": 42.3106,
+            "sum": 31409.3239
+          },
+          "gt33": 8,
+          "gt50": 0,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "prepayFailures": [],
+        "maxPrecommitDrift": 0.0
+      }
+    },
+    "j1b": {
+      "probe": "3daa0f3495e4a50af80907330ed6b1f45869f6eecc30ac58fb4a6cc0ed086c5e",
+      "stage": "54984b7c50e447506613701a75422ddd9f54d0c5407900b1f4b93ecf9b9d747a",
+      "play": "bc86800899600119a84e9517a0362bde3b20c714d8a2d67ab340d7664e1cb5f9",
+      "report": "6907a07a74f200a1ce41c06020383268c64249a29d8073034b1c9d48de35116c",
+      "photos": 13,
+      "passCount": 30,
+      "matched": {
+        "warm": true,
+        "thief": true,
+        "soldier": true,
+        "thief2": true,
+        "reverse": true,
+        "cleric": true,
+        "paladin": true,
+        "stop": true,
+        "tactical": true
+      },
+      "routes": {
+        "warm": {
+          "firstBusyMs": 8.1176,
+          "firstSubmissionMs": 146.4844,
+          "firstPublishMs": 146.4844,
+          "firstCellChangeMs": 323.524,
+          "firstFootMotionMs": 159.0121,
+          "firstLocalFootMs": 304.782,
+          "firstLiftMs": 323.524,
+          "firstTranslationMs": 304.782,
+          "firstToLastMotionMs": 6523.9307,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 25.6763,
+          "p95FrameMs": 14.7384,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 34.2567,
+            "firstPaidSignalMs": 281.9191,
+            "firstCommittedCellObservationMs": 281.9191,
+            "firstTranslationAt0001Ms": 281.9191,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 628,
+              "median": 12.0413,
+              "p95": 14.5729,
+              "max": 51.4692,
+              "sum": 7590.1818
+            },
+            "gt33": 1,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 19.0157,
+              "p95": 51.4692,
+              "max": 51.4692,
+              "sum": 337.9941
+            },
+            "gt33": 1,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 539,
+              "median": 12.0294,
+              "p95": 14.7384,
+              "max": 25.6763,
+              "sum": 6523.9307
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 25,
+              "median": 8.0198,
+              "p95": 32.3606,
+              "max": 51.4692,
+              "sum": 273.8015
+            },
+            "gt33": 1,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "thief": {
+          "firstBusyMs": 1.6949,
+          "firstSubmissionMs": 90.3061,
+          "firstPublishMs": 90.3061,
+          "firstCellChangeMs": 238.5315,
+          "firstFootMotionMs": 102.6004,
+          "firstLocalFootMs": 220.3049,
+          "firstLiftMs": 238.5315,
+          "firstTranslationMs": 220.3049,
+          "firstToLastMotionMs": 6513.7608,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 34.9416,
+          "p95FrameMs": 15.5453,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 44.0453,
+            "firstPaidSignalMs": 187.9191,
+            "firstCommittedCellObservationMs": 187.9191,
+            "firstTranslationAt0001Ms": 187.9191,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 610,
+              "median": 12.2119,
+              "p95": 14.5741,
+              "max": 34.9416,
+              "sum": 7491.9048
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 18.8087,
+              "p95": 19.5598,
+              "max": 19.5598,
+              "sum": 299.4925
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 531,
+              "median": 12.1815,
+              "p95": 15.5453,
+              "max": 34.9416,
+              "sum": 6513.7608
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 17,
+              "median": 11.6595,
+              "p95": 17.8314,
+              "max": 17.8314,
+              "sum": 186.2242
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "soldier": {
+          "firstBusyMs": 1.1959,
+          "firstSubmissionMs": 98.6273,
+          "firstPublishMs": 98.6273,
+          "firstCellChangeMs": 315.2835,
+          "firstFootMotionMs": 119.9234,
+          "firstLocalFootMs": 285.0573,
+          "firstLiftMs": 297.2313,
+          "firstTranslationMs": 285.0573,
+          "firstToLastMotionMs": 4470.702,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 26.9849,
+          "p95FrameMs": 17.6844,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 35.45,
+            "firstPaidSignalMs": 273.6258,
+            "firstCommittedCellObservationMs": 273.6258,
+            "firstTranslationAt0001Ms": 273.6258,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 465,
+              "median": 11.7647,
+              "p95": 16.8591,
+              "max": 33.6214,
+              "sum": 5532.6966
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 18,
+              "median": 18.6134,
+              "p95": 22.6328,
+              "max": 22.6328,
+              "sum": 338.2447
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 373,
+              "median": 11.8445,
+              "p95": 17.6844,
+              "max": 26.9849,
+              "sum": 4470.702
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 24,
+              "median": 9.0625,
+              "p95": 22.6328,
+              "max": 33.6214,
+              "sum": 272.4299
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "thief2": {
+          "firstBusyMs": 1.3656,
+          "firstSubmissionMs": 81.7739,
+          "firstPublishMs": 81.7739,
+          "firstCellChangeMs": 214.6333,
+          "firstFootMotionMs": 93.806,
+          "firstLocalFootMs": 194.4295,
+          "firstLiftMs": 214.6333,
+          "firstTranslationMs": 194.4295,
+          "firstToLastMotionMs": 6535.9361,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 34.1017,
+          "p95FrameMs": 17.083,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 34.8538,
+            "firstPaidSignalMs": 171.1004,
+            "firstCommittedCellObservationMs": 171.1004,
+            "firstTranslationAt0001Ms": 171.1004,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 620,
+              "median": 11.9645,
+              "p95": 17.0654,
+              "max": 41.6735,
+              "sum": 7494.4568
+            },
+            "gt33": 3,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 16,
+              "median": 18.8479,
+              "p95": 26.8404,
+              "max": 26.8404,
+              "sum": 317.0847
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 541,
+              "median": 11.9107,
+              "p95": 17.083,
+              "max": 34.1017,
+              "sum": 6535.9361
+            },
+            "gt33": 2,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 15,
+              "median": 12.0043,
+              "p95": 18.2357,
+              "max": 18.2357,
+              "sum": 169.7348
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "reverse": {
+          "firstBusyMs": 0.9127,
+          "firstSubmissionMs": 82.7602,
+          "firstPublishMs": 82.7602,
+          "firstCellChangeMs": 219.5404,
+          "firstFootMotionMs": 94.4781,
+          "firstLocalFootMs": 187.9908,
+          "firstLiftMs": 200.3574,
+          "firstTranslationMs": 375.2915,
+          "firstToLastMotionMs": 3259.7457,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 32.132,
+          "p95FrameMs": 13.6185,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 24,
+            "posePriorToHudMs": 37.4763,
+            "firstPaidSignalMs": 175.1952,
+            "firstCommittedCellObservationMs": 175.1952,
+            "firstTranslationAt0001Ms": 337.072,
+            "revisionAtTranslation": 24,
+            "paidAtTranslation": 24,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 354,
+              "median": 12.4166,
+              "p95": 13.634,
+              "max": 32.132,
+              "sum": 4393.2397
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 8,
+              "median": 19.1087,
+              "p95": 19.8947,
+              "max": 19.8947,
+              "sum": 152.1073
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 262,
+              "median": 12.4166,
+              "p95": 13.6185,
+              "max": 32.132,
+              "sum": 3259.7457
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 28,
+              "median": 12.3848,
+              "p95": 17.8828,
+              "max": 19.183,
+              "sum": 336.1593
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "cleric": {
+          "firstBusyMs": 1.2077,
+          "firstSubmissionMs": 78.9953,
+          "firstPublishMs": 78.9953,
+          "firstCellChangeMs": 199.1629,
+          "firstFootMotionMs": 90.0385,
+          "firstLocalFootMs": 177.4802,
+          "firstLiftMs": 199.1629,
+          "firstTranslationMs": 177.4802,
+          "firstToLastMotionMs": 4523.1063,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 53.7479,
+          "p95FrameMs": 17.6355,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 23.0533,
+            "firstPaidSignalMs": 165.9569,
+            "firstCommittedCellObservationMs": 165.9569,
+            "firstTranslationAt0001Ms": 165.9569,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 466,
+              "median": 11.5959,
+              "p95": 16.2387,
+              "max": 53.7479,
+              "sum": 5480.9623
+            },
+            "gt33": 2,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 17,
+              "median": 20.2366,
+              "p95": 33.2802,
+              "max": 33.2802,
+              "sum": 372.118
+            },
+            "gt33": 1,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 382,
+              "median": 11.6511,
+              "p95": 17.6355,
+              "max": 53.7479,
+              "sum": 4523.1063
+            },
+            "gt33": 2,
+            "gt50": 1,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 15,
+              "median": 11.476,
+              "p95": 19.0433,
+              "max": 19.0433,
+              "sum": 164.7492
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "paladin": {
+          "firstBusyMs": 2.5735,
+          "firstSubmissionMs": 88.9532,
+          "firstPublishMs": 88.9532,
+          "firstCellChangeMs": 216.1297,
+          "firstFootMotionMs": 101.0694,
+          "firstLocalFootMs": 198.1716,
+          "firstLiftMs": 198.1716,
+          "firstTranslationMs": 216.1297,
+          "firstToLastMotionMs": 6418.6164,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 147.6485,
+          "p95FrameMs": 21.5308,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 22.2337,
+            "firstPaidSignalMs": 187.105,
+            "firstCommittedCellObservationMs": 187.105,
+            "firstTranslationAt0001Ms": 187.105,
+            "revisionAtTranslation": 7,
+            "paidAtTranslation": 8,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 582,
+              "median": 11.6573,
+              "p95": 19.9828,
+              "max": 147.6485,
+              "sum": 7400.9238
+            },
+            "gt33": 9,
+            "gt50": 7,
+            "gt100": 2,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 24,
+              "median": 19.2036,
+              "p95": 29.8721,
+              "max": 147.6485,
+              "sum": 615.4988
+            },
+            "gt33": 1,
+            "gt50": 1,
+            "gt100": 1,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 496,
+              "median": 11.6954,
+              "p95": 21.5308,
+              "max": 147.6485,
+              "sum": 6418.6164
+            },
+            "gt33": 9,
+            "gt50": 7,
+            "gt100": 2,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 17,
+              "median": 11.3884,
+              "p95": 17.6987,
+              "max": 17.6987,
+              "sum": 184.5315
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "stop": {
+          "firstBusyMs": 1.8532,
+          "firstSubmissionMs": 91.4566,
+          "firstPublishMs": 91.4566,
+          "firstCellChangeMs": 221.308,
+          "firstFootMotionMs": 103.4557,
+          "firstLocalFootMs": 238.4647,
+          "firstLiftMs": 261.3368,
+          "firstTranslationMs": 238.4647,
+          "firstToLastMotionMs": 933.2042,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 17.9334,
+          "p95FrameMs": 12.9984,
+          "payment": {
+            "stagingRoute": true,
+            "firstCellRevision": 8,
+            "posePriorToHudMs": 0,
+            "firstPaidSignalMs": null,
+            "firstCommittedCellObservationMs": 221.308,
+            "firstTranslationAt0001Ms": 230.0417,
+            "revisionAtTranslation": 8,
+            "paidAtTranslation": -1,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 163,
+              "median": 11.961,
+              "p95": 14.6623,
+              "max": 25.3628,
+              "sum": 1953.0412
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 2,
+              "median": 18.2863,
+              "p95": 18.4508,
+              "max": 18.4508,
+              "sum": 36.5727
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 78,
+              "median": 11.8628,
+              "p95": 12.9984,
+              "max": 17.9334,
+              "sum": 933.2042
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 20,
+              "median": 11.5524,
+              "p95": 18.4508,
+              "max": 25.3628,
+              "sum": 228.1885
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        },
+        "tactical": {
+          "firstBusyMs": 2.6602,
+          "firstSubmissionMs": 140.7203,
+          "firstPublishMs": 140.7203,
+          "firstCellChangeMs": 140.7203,
+          "firstFootMotionMs": 90.0558,
+          "firstLocalFootMs": 113.6927,
+          "firstLiftMs": 113.6927,
+          "firstTranslationMs": 120.0278,
+          "firstToLastMotionMs": 2175.3039,
+          "totalStillMs": 0,
+          "maxStillMs": 0,
+          "peakFrameMs": 23.6369,
+          "p95FrameMs": 16.0604,
+          "payment": {
+            "stagingRoute": false,
+            "firstCellRevision": 144,
+            "posePriorToHudMs": 39.4428,
+            "firstPaidSignalMs": 90.0558,
+            "firstCommittedCellObservationMs": 90.0558,
+            "firstTranslationAt0001Ms": 90.0558,
+            "revisionAtTranslation": 143,
+            "paidAtTranslation": 144,
+            "noTranslationBeforeCommittedCell": true,
+            "maximumPrecommitDrift": 0.0,
+            "staleGaps": []
+          },
+          "wholeRouteFrame": {
+            "dt": {
+              "n": 266,
+              "median": 12.1872,
+              "p95": 14.5074,
+              "max": 23.6369,
+              "sum": 3170.1179
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "publishFrame": {
+            "dt": {
+              "n": 3,
+              "median": 20.6925,
+              "p95": 22.8631,
+              "max": 22.8631,
+              "sum": 63.4955
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "duringMotion": {
+            "dt": {
+              "n": 180,
+              "median": 12.1607,
+              "p95": 16.0604,
+              "max": 23.6369,
+              "sum": 2175.3039
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "beforeMotion": {
+            "dt": {
+              "n": 12,
+              "median": 6.9109,
+              "p95": 13.172,
+              "max": 13.172,
+              "sum": 87.3956
+            },
+            "gt33": 0,
+            "gt50": 0,
+            "gt100": 0,
+            "gt250": 0
+          },
+          "gaps": []
+        }
+      },
+      "ordinary": {
+        "firstBusyMs": {
+          "n": 6,
+          "median": 1.2866,
+          "p95": 2.5735,
+          "max": 2.5735,
+          "sum": 8.9503
+        },
+        "firstSubmissionMs": {
+          "n": 6,
+          "median": 85.8567,
+          "p95": 98.6273,
+          "max": 98.6273,
+          "sum": 521.416
+        },
+        "firstPublishMs": {
+          "n": 6,
+          "median": 85.8567,
+          "p95": 98.6273,
+          "max": 98.6273,
+          "sum": 521.416
+        },
+        "firstCellChangeMs": {
+          "n": 6,
+          "median": 217.8351,
+          "p95": 315.2835,
+          "max": 315.2835,
+          "sum": 1403.2813
+        },
+        "firstFootMotionMs": {
+          "n": 6,
+          "median": 97.7738,
+          "p95": 119.9234,
+          "max": 119.9234,
+          "sum": 601.9158
+        },
+        "firstLocalFootMs": {
+          "n": 6,
+          "median": 196.3005,
+          "p95": 285.0573,
+          "max": 285.0573,
+          "sum": 1263.4343
+        },
+        "firstLiftMs": {
+          "n": 6,
+          "median": 207.4954,
+          "p95": 297.2313,
+          "max": 297.2313,
+          "sum": 1348.088
+        },
+        "firstTranslationMs": {
+          "n": 6,
+          "median": 218.2173,
+          "p95": 375.2915,
+          "max": 375.2915,
+          "sum": 1468.6931
+        },
+        "firstToLastMotionMs": {
+          "n": 6,
+          "median": 5470.8614,
+          "p95": 6535.9361,
+          "max": 6535.9361,
+          "sum": 31721.8673
+        },
+        "totalStillMs": {
+          "n": 6,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "sum": 0.0
+        },
+        "maxStillMs": {
+          "n": 6,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "sum": 0.0
+        },
+        "peakFrameMs": {
+          "n": 6,
+          "median": 34.5217,
+          "p95": 147.6485,
+          "max": 147.6485,
+          "sum": 329.5566
+        },
+        "p95FrameMs": {
+          "n": 6,
+          "median": 17.3592,
+          "p95": 21.5308,
+          "max": 21.5308,
+          "sum": 103.0975
+        },
+        "wholeRouteFrames": {
+          "dt": {
+            "n": 3097,
+            "median": 11.9363,
+            "p95": 17.2428,
+            "max": 147.6485,
+            "sum": 37794.184
+          },
+          "gt33": 16,
+          "gt50": 8,
+          "gt100": 2,
+          "gt250": 0
+        },
+        "publishFrames": {
+          "dt": {
+            "n": 99,
+            "median": 18.9736,
+            "p95": 27.3445,
+            "max": 147.6485,
+            "sum": 2094.546
+          },
+          "gt33": 2,
+          "gt50": 1,
+          "gt100": 1,
+          "gt250": 0
+        },
+        "beforeMotion": {
+          "dt": {
+            "n": 116,
+            "median": 11.7368,
+            "p95": 18.2357,
+            "max": 33.6214,
+            "sum": 1313.8289
+          },
+          "gt33": 1,
+          "gt50": 0,
+          "gt100": 0,
+          "gt250": 0
+        },
+        "duringMotion": {
+          "dt": {
+            "n": 2585,
+            "median": 11.9447,
+            "p95": 18.0522,
+            "max": 147.6485,
+            "sum": 31721.8673
+          },
+          "gt33": 14,
+          "gt50": 8,
+          "gt100": 2,
+          "gt250": 0
+        },
+        "prepayFailures": [],
+        "maxPrecommitDrift": 0.0
+      }
+    }
+  }
+}

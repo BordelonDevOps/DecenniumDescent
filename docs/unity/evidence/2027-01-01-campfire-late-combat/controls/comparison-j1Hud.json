@@ -1,0 +1,77 @@
+{
+  "notes": [
+    "Matched Play Mode views use the identical Build08 HUD driver on both builds.",
+    "Both trials use conditional aiming at r6, positive legal targeting at r122, and verify the held HP display during playback followed by the actual values at contact. The initiative strip and party portraits have different impact display contracts.",
+    "Each corrected probe starts fresh on seed 1. It checks four party selections and expanded/quick bars, legal Backstab cancellation and 44 consecutive matching command publications. It opens All Actions during mandatory responses. These are automated UI Toolkit submissions, not physical mouse tests."
+  ],
+  "arms": {
+    "s1Hud": {
+      "hashes": {
+        "play.txt": "df85319f0122a28dbb274ab354c8aa70beef3f1e3dc5b8690dffd6124d14660b",
+        "issues.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "views.tsv": "3515d50dbf52a6d475dc3ee5334a729d655d2185941ef09c9b37240690a57fcc",
+        "HudProbe.cs.txt": "1ba4a564e712563406f12434427429133c6f3b2ee0ba74713900c2209157cef7"
+      },
+      "completed": true,
+      "assertions": 18,
+      "issues": [],
+      "findings": [],
+      "views": 85,
+      "published": 45,
+      "impact": [
+        "Impact r126 camp.deep-dwarf.03 displayed 68 until contact then 68",
+        "Impact r132 camp.deep-dwarf.03 displayed 68 until contact then 54",
+        "Impact r143 camp.deep-dwarf.01 displayed 68 until contact then 47",
+        "Impact r158 camp.deep-dwarf.03 displayed 54 until contact then 36"
+      ],
+      "aim": [
+        "Conditional Backstab r6 legal=0 visible=0 targetMode=False hint= feedback=",
+        "PASS Conditional Backstab cancels without edits",
+        "Legal Backstab r122 legal=12 targetMode=True targetValid=True",
+        "PASS r122 valid dwarf Backstab aim and cancel preserves state"
+      ],
+      "summary": [
+        "PASS Before and after impact transitions 4",
+        "PASS No HUD projection mismatches, reported 0",
+        "PASS All actions menus 5 including pending 2, combat bar swaps 4, focus 9",
+        "PASS 44 matching published GUI actions from r124",
+        "END OF PROBE"
+      ]
+    },
+    "j1Hud": {
+      "hashes": {
+        "play.txt": "0d3b48ca4b696f95ae4dc9579cc698dfc3d1b493dae60cb455992714f1d4756f",
+        "issues.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "views.tsv": "3515d50dbf52a6d475dc3ee5334a729d655d2185941ef09c9b37240690a57fcc",
+        "HudProbe.cs.txt": "1ba4a564e712563406f12434427429133c6f3b2ee0ba74713900c2209157cef7"
+      },
+      "completed": true,
+      "assertions": 18,
+      "issues": [],
+      "findings": [],
+      "views": 85,
+      "published": 45,
+      "impact": [
+        "Impact r126 camp.deep-dwarf.03 displayed 68 until contact then 68",
+        "Impact r132 camp.deep-dwarf.03 displayed 68 until contact then 54",
+        "Impact r143 camp.deep-dwarf.01 displayed 68 until contact then 47",
+        "Impact r158 camp.deep-dwarf.03 displayed 54 until contact then 36"
+      ],
+      "aim": [
+        "Conditional Backstab r6 legal=0 visible=0 targetMode=False hint= feedback=",
+        "PASS Conditional Backstab cancels without edits",
+        "Legal Backstab r122 legal=12 targetMode=True targetValid=True",
+        "PASS r122 valid dwarf Backstab aim and cancel preserves state"
+      ],
+      "summary": [
+        "PASS Before and after impact transitions 4",
+        "PASS No HUD projection mismatches, reported 0",
+        "PASS All actions menus 5 including pending 2, combat bar swaps 4, focus 9",
+        "PASS 44 matching published GUI actions from r124",
+        "END OF PROBE"
+      ]
+    }
+  },
+  "correctedViewTraceEqual": true,
+  "sameCorrectedProbe": true
+}

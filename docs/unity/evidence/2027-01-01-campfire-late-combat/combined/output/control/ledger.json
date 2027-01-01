@@ -1,0 +1,150 @@
+{
+  "status": "PASS",
+  "fixture": "6658B7552015324FC8A84FAD4E932E66709D1CAFD1BA6E8F4B310A59441F870C",
+  "revision": 124,
+  "proof": [
+    {
+      "test": "isolation",
+      "checkedRows": 124,
+      "names": [
+        "Fingerprint",
+        "Id",
+        "Principal",
+        "Revision"
+      ],
+      "nullRows": "ArgumentNullException Value cannot be null. (Parameter \u0027source\u0027)",
+      "nullRow": "NullReferenceException Object reference not set to an instance of an object.",
+      "repeatedSource": true,
+      "appendTransferred": true,
+      "commitDetached": true
+    },
+    {
+      "test": "enum",
+      "defined": 245,
+      "kinds": 260,
+      "riders": 19,
+      "kindOutcomes": "1D268C93AC34CBF55A8ED660BE4B7882CEC4C6C5D1992578DE0025E760278CD0",
+      "riderOutcomes": "86016C3C78D3C40CD43276C23DF53CCD0B86587DDA4B4BDE60D9E21E8744A720"
+    },
+    {
+      "test": "changed-row",
+      "variant": "Id",
+      "direct": "ArgumentException Invalid command receipt."
+    },
+    {
+      "test": "changed-row",
+      "variant": "Principal",
+      "direct": "ArgumentException Invalid command receipt."
+    },
+    {
+      "test": "changed-row",
+      "variant": "Revision",
+      "direct": "ArgumentException Noncanonical or inconsistent command receipt."
+    },
+    {
+      "test": "changed-row",
+      "variant": "Fingerprint",
+      "direct": "ArgumentException Noncanonical or inconsistent command receipt."
+    },
+    {
+      "test": "approach",
+      "name": "dense",
+      "check": "accepted",
+      "encode": "accepted",
+      "serialized": "6658B7552015324FC8A84FAD4E932E66709D1CAFD1BA6E8F4B310A59441F870C"
+    },
+    {
+      "test": "approach",
+      "name": "reverse",
+      "check": "accepted",
+      "encode": "accepted",
+      "serialized": "6658B7552015324FC8A84FAD4E932E66709D1CAFD1BA6E8F4B310A59441F870C"
+    },
+    {
+      "test": "approach",
+      "name": "swap",
+      "check": "accepted",
+      "encode": "accepted",
+      "serialized": "6658B7552015324FC8A84FAD4E932E66709D1CAFD1BA6E8F4B310A59441F870C"
+    },
+    {
+      "test": "approach",
+      "name": "wrongId",
+      "check": "ArgumentException Approach cause lacks its actual receipt.",
+      "encode": "ArgumentException Approach cause lacks its actual receipt.",
+      "serialized": null
+    },
+    {
+      "test": "approach",
+      "name": "wrongPrincipal",
+      "check": "ArgumentException Invalid command receipt.",
+      "encode": "ArgumentException Invalid receipt.",
+      "serialized": null
+    },
+    {
+      "test": "approach",
+      "name": "wrongRevision",
+      "check": "ArgumentException Approach cause lacks its actual receipt.",
+      "encode": "ArgumentException Invalid receipt.",
+      "serialized": null
+    },
+    {
+      "test": "approach",
+      "name": "noncanonical",
+      "check": "ArgumentException Noncanonical or inconsistent command receipt.",
+      "encode": "ArgumentException Noncanonical or inconsistent command receipt.",
+      "serialized": null
+    },
+    {
+      "test": "approach",
+      "name": "removed",
+      "check": "ArgumentException Approach cause lacks its actual receipt.",
+      "encode": "ArgumentException Approach cause lacks its actual receipt.",
+      "serialized": null
+    },
+    {
+      "test": "approach",
+      "name": "duplicate",
+      "check": "InvalidOperationException Sequence contains more than one matching element",
+      "encode": "ArgumentException Duplicate receipt.",
+      "serialized": null
+    },
+    {
+      "test": "approach",
+      "name": "reversedWrongId",
+      "check": "ArgumentException Approach cause lacks its actual receipt.",
+      "encode": "ArgumentException Approach cause lacks its actual receipt.",
+      "serialized": null
+    },
+    {
+      "test": "reframed",
+      "name": "reversed",
+      "status": "InvalidDataException Noncanonical continuation receipt order.",
+      "packet": "B71579E3C6A6780FAB65D8706A65D1D851C3C891918702031D389E55D91D0F25"
+    },
+    {
+      "test": "reframed",
+      "name": "duplicate",
+      "status": "InvalidDataException Noncanonical continuation receipt order.",
+      "packet": "86CE47C73CC005B41437F629B46509487E1D69335A090E789617F272ACD0F251"
+    },
+    {
+      "test": "reframed",
+      "name": "gap",
+      "status": "InvalidDataException Noncanonical continuation receipt order.",
+      "packet": "D1E5A5BF6774AEF3F1696769B4FA365A4D987374A20D8B4FCCDF11847AF59DBC"
+    },
+    {
+      "test": "reframed",
+      "name": "bad-kind",
+      "status": "InvalidDataException Malformed save.",
+      "packet": "81A8453E5DD02E9D886D0F1E34EE5C62B2A42CE1255510C77E3796A1FBD039D4"
+    },
+    {
+      "test": "reframed",
+      "name": "changed-cause",
+      "status": "InvalidDataException Malformed save.",
+      "packet": "91D8264DEF635C3CBAC155BDE1145F8A3BF522B52A6F089135EFD429983B4360"
+    }
+  ]
+}

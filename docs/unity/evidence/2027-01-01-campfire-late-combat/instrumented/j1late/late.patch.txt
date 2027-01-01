@@ -1,0 +1,521 @@
+--- a/com.decennium.foundation/Laboratory/Model/CampfireSourceSession.cs
++++ b/com.decennium.foundation/Laboratory/Model/CampfireSourceSession.cs
+@@ -216,7 +216,7 @@
+         }
+ 
+         public IReadOnlyList<Command> Options(string actor)
+-        {
++        { using var __trialCost15=global::LateTrialMeter09.M(15);
+             lock(gate) {
+                 if(actor==null)return Array.Empty<Command>();
+                 Authority grant=CampfireSourceScenario.Party.Contains(actor)?player:enemies;
+@@ -256,7 +256,7 @@
+         }
+ 
+         public IReadOnlyList<CampfireActionCard> ActionCards(string actor)
+-        {
++        { using var __trialCost16=global::LateTrialMeter09.M(16);
+             lock(gate) {
+                 if(actor==null||!player.Controls(actor))return Array.Empty<CampfireActionCard>();
+                 Options(actor);
+@@ -285,7 +285,7 @@
+         }
+ 
+         public CommandResult SubmitPlayer(Command command)
+-        {
++        { using var __trialCost17=global::LateTrialMeter09.M(17);
+             if(command==null)throw new ArgumentNullException(nameof(command));
+             lock(gate) {
+                 if(!player.Controls(command.Actor)||!policy.SupportsCommand(command.Kind))
+@@ -297,7 +297,7 @@
+         }
+ 
+         public CommandResult StepEnemy()
+-        {
++        { using var __trialCost14=global::LateTrialMeter09.M(14);
+             lock(gate) {
+                 // Only the actual exit or an outstanding player decision stops automatic turns.
+                 var s=simulation.Capture();string actor=DecisionActor(s);
+@@ -333,7 +333,7 @@
+         }
+ 
+         private static Command Choose(Snapshot s,string actor,IReadOnlyList<Command> options)
+-        {
++        { using var __trialCost13=global::LateTrialMeter09.M(13);
+             if(s.SourceWard?.ShieldPending==true)return CampfirePartyGuide.CombatAction(s,actor,options);
+             if(s.SourceWard?.PendingRevision>0)return options.SingleOrDefault();
+             foreach(var kind in new[]{CommandKind.ResolveKnockout,CommandKind.RespondOpportunityAttack,CommandKind.RespondPress,
+--- a/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs
++++ b/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs
+@@ -1318,7 +1318,7 @@
+         public string ValidateState(Snapshot s) => ValidateState(s, () => ValidateCanonicalHistory(s));
+ 
+         private string ValidateState(Snapshot s, Func<string> verifyHistory)
+-        {
++        { using var __trialCost10=global::LateTrialMeter09.M(10);
+             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.PolicyValidation);
+             try {
+                 if(sourceCampfire)return ValidateSourceCampfire(s,verifyHistory);
+@@ -1593,7 +1593,7 @@
+         }
+ 
+         private bool ReplayReceipt(Snapshot replay, CommandReceipt receipt, PlanningPassage? passage = null, bool verifiedExecution = false)
+-        {
++        { using var __trialCost11=global::LateTrialMeter09.M(11);
+             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.HistoryReplay);
+             var command = CommandHistory.Read(receipt);
+             if (command.ExpectedRevision != replay.Revision || Resolve(replay, command, passage, verifiedExecution) != null) return false;
+--- a/com.decennium.foundation/Laboratory/Model/VerifiedSharedWorldCheckpoint.cs
++++ b/com.decennium.foundation/Laboratory/Model/VerifiedSharedWorldCheckpoint.cs
+@@ -174,7 +174,7 @@
+                 =>ResolveNextFailureV1(origin,predecessor,candidate,command)?.ForCommand(command);
+ 
+             private NativeResolutionFailureV1 ResolveNextFailureV1(VerifiedSimulationOrigin origin, Snapshot predecessor, Snapshot candidate, Command command)
+-            {
++            { using var __trialCost12=global::LateTrialMeter09.M(12);
+                 if (!Resolves(command))
+                     return policy.ResolveFailureV1(candidate, command);
+                 string failure = VerifyOwner(origin, predecessor);
+@@ -195,7 +195,7 @@
+ 
+             public string VerifyNext(VerifiedSimulationOrigin origin, Snapshot predecessor, Snapshot candidate,
+                 CommandReceipt submittedReceipt, out IVerifiedCommandCheckpoint successor)
+-            {
++            { using var __trialCost5=global::LateTrialMeter09.M(5);
+                 successor = null;
+                 string ownerFailure = VerifyOwner(origin, predecessor);
+                 if (ownerFailure != null) return ownerFailure;
+@@ -218,7 +218,7 @@
+ 
+             private string VerifyCanonicalTransition(Snapshot predecessor, Snapshot candidate, CommandReceipt submittedReceipt,
+                 out byte[] nextBytes, out PlanningPassage? nextPassage)
+-            {
++            { using var __trialCost6=global::LateTrialMeter09.M(6);
+                 nextBytes = null;
+                 nextPassage = null;
+                 var codec = new SnapshotCodec();
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireAbilityTargeting.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireAbilityTargeting.cs
+@@ -198,7 +198,7 @@
+ 
+         public void ClearWorldPointerHint(){if(worldPointerHint!=null)worldPointerHint.style.display=DisplayStyle.None;}
+         private void BuildMercyPicker(Command[] commands)
+-        {
++        { using var __trialCost38=global::LateTrialMeter09.M(38);
+             // This mandatory response owns the fixed banner, outside the action
+             // scroller. Every button submits an actual option at this revision.
+             responseBanner.Clear();
+@@ -603,7 +603,7 @@
+             RefreshAimHint();
+         }
+         private void RefreshTargeting()
+-        {
++        { using var __trialCost24=global::LateTrialMeter09.M(24);
+             if(!targetingKind.HasValue||targetingPanel==null)return;
+             if(approaching&&!PartyCanObserve(approachTarget)){CancelAbilityTargeting();return;}
+             if(aimRevision!=Revision){hasAim=false;aimActor=null;aimRevision=-1;}
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
+@@ -631,7 +631,7 @@
+         private CommandKind[] quickOrder;
+         private VisualElement quickRow;
+         private void RebuildAbilityBar()
+-        {
++        { using var __trialCost22=global::LateTrialMeter09.M(22);
+             HideAbilityTooltip();abilityTitle.text="AVAILABLE ACTIONS";
+             var controls=new[]{CommandKind.EndRegularTurn,CommandKind.EndFixedEncounter,CommandKind.AdvanceClock,CommandKind.BeginWorldStep,CommandKind.SuspendWorldStep,CommandKind.ResumeWorldStep,CommandKind.BeginCampfireApproach,CommandKind.ResolveCampfireInitiativeTie,CommandKind.CancelCampfireActivity,CommandKind.DiscardCampfireOpening};
+             var cards=session.ActionCards(selected).Where(c=>!controls.Contains(c.Kind)
+@@ -928,7 +928,7 @@
+         }
+         private void HideAbilityTooltip(){PreviewChantReach=false;if(abilityTooltip!=null)abilityTooltip.style.display=DisplayStyle.None;}
+         private static string AbilityTitle(CommandKind kind)
+-        {
++        { using var __trialCost47=global::LateTrialMeter09.M(47);
+             switch(kind){
+                 case CommandKind.AttackMeleeWeapon:return "Weapon attack";
+                 case CommandKind.AttackRepeatingCrossbow:return "Crossbow attack";
+@@ -1078,7 +1078,7 @@
+         // Exactly one submission may own the session. World and UI input remain gated
+         // until we have published its result. No Unity object is touched on the worker.
+         private static void WarmChoices(CampfireSourceSession owner,string selection,Snapshot state)
+-        {
++        { using var __trialCost19=global::LateTrialMeter09.M(19);
+             if(!CampfireCompletionProfile.IsSelected(state)||CampfireSourceSession.IsBattleFinished(state))return;
+             if(state.Encounter==null){owner.Options(selection);return;}
+             // Prime the same revision-bound, read-only projection Refresh requests. All
+@@ -1132,7 +1132,7 @@
+             double copied=Stamp();
+             CampfireAttackPreview forecast=null;
+             CommandResult Resolve()
+-            {
++            { using var __trialCost18=global::LateTrialMeter09.M(18);
+                 if(enemy)return owner.StepEnemy();
+                 if(command.ExpectedRevision==before.Revision&&Forecastable(command,before)){
+                     try{forecast=owner.PreviewAttack(command);}
+@@ -1155,7 +1155,7 @@
+                 &&before.InventoryCombat&&before.Encounter?.CurrentActor==selection
+                 &&!CampfireSourceSession.HasPendingResponse(before);
+             CommandResult ResolveAndPrepare()
+-            {
++            { using var __trialStart=global::LateTrialMeter09.Begin(0,before.Revision+1);
+                 var watch=measure?System.Diagnostics.Stopwatch.StartNew():null;
+                 var result=Resolve();
+                 if(measure){commandMs=watch.Elapsed.TotalMilliseconds;watch.Restart();}
+@@ -1190,7 +1190,7 @@
+                 return result;
+             }
+             void Publish(Func<CommandResult> read)
+-            {
++            { using var __trialStart=global::LateTrialMeter09.Begin(1,before.Revision+1);
+                 double resolved=Stamp();
+                 Command committedForPacing=null;
+                 try {
+@@ -1391,7 +1391,7 @@
+ 
+         private void Refresh(bool autoSelect=true)=>RefreshPublished(autoSelect,null);
+         private void RefreshPublished(bool autoSelect,Snapshot publishedState)
+-        {
++        { using var __trialCost20=global::LateTrialMeter09.M(20);
+             if(panel==null||session==null)return;
+             editingStance=false;
+             var s=publishedState??session.Capture();presentation=s;logRound=s.Encounter?.Round??0;string active=s.Encounter?.CurrentActor;
+@@ -1738,7 +1738,7 @@
+         }
+ 
+         private void RecordChanges(Snapshot before,Snapshot after,CampfireAttackPreview forecast,Command submittedShot)
+-        {
++        { using var __trialCost21=global::LateTrialMeter09.M(21);
+             // Results live permanently in the journal. Only the just-resolved shot
+             // belongs above the current action, even if the next action is a miss.
+             if(latestShotButton!=null)latestShotButton.style.display=DisplayStyle.None;
+@@ -1877,7 +1877,7 @@
+         private static int GroupOrder(string group)
+             =>group=="Response required"?0:group=="Choose a stance"?1:group=="Attacks"?2:group=="Abilities"?3:group=="Movement"?4:5;
+         private static string CommandLabel(Command c,Snapshot s)
+-        {
++        { using var __trialCost46=global::LateTrialMeter09.M(46);
+             if(c.Kind==CommandKind.BeginPoisonPreparation)return "Prepare three doses · 8h Watch";
+             if(c.Kind==CommandKind.InterruptPoisonPreparation)return "Interrupt poison Watch";
+             if(c.Kind==CommandKind.ApplyPreparedPoison)return "Apply "+CoatLabel(c,s)+" · Bonus Action";
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireApproachControls.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireApproachControls.cs
+@@ -36,7 +36,7 @@
+         }
+ 
+         private void RefreshApproachControls()
+-        {
++        { using var __trialCost25=global::LateTrialMeter09.M(25);
+             if(approachPanel==null)return;
+             var s=presentation;bool selectedProfile=CampfireApproachProfile.IsSelected(s);
+             bool pendingOpening=s.SourceApproach?.Opening?.Status==SourceOpeningIntentStatus.Pending;
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireAutoParty.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireAutoParty.cs
+@@ -43,7 +43,7 @@
+         }
+ 
+         private void RefreshOpeningHandoff()
+-        {
++        { using var __trialCost36=global::LateTrialMeter09.M(36);
+             if(!OpeningHandoff||partyAuto||partyStartQueued||partySwitch==null)return;
+             bool pending=OpeningNeedsPlayer;
+             partySwitch.text=pending?"Your opening":"Resume Auto";
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireBattleCamera.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireBattleCamera.cs
+@@ -49,7 +49,7 @@
+             }
+         }
+         private void PresentCommit(Snapshot before,Snapshot after)
+-        {
++        { using var __trialCost39=global::LateTrialMeter09.M(39);
+             RecordBolts(before,after);
+             if(before==null||after==null||!CampfireCompletionProfile.IsSelected(after)){
+                 combatFeedback?.Record(before,after);return;
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireHudLayout.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireHudLayout.cs
+@@ -36,7 +36,7 @@
+         }
+ 
+         private void RefreshPortraitFocus(string active,long hp,long maximum,bool dead)
+-        {
++        { using var __trialCost29=global::LateTrialMeter09.M(29);
+             bool acting=active==selected;bool responding=responseActor==selected;
+             selectedPortraitFrame.EnableInClassList("is-active-turn",acting);
+             selectedPortraitFrame.EnableInClassList("is-required-responder",responding);
+@@ -185,7 +185,7 @@
+         }
+ 
+         private void RefreshCampfireTrim()
+-        {
++        { using var __trialCost34=global::LateTrialMeter09.M(34);
+             foreach (var portrait in party.Children()){
+                 var chosen=portrait.ClassListContains("selected");
+                 bool acting=portrait.ClassListContains("active-turn");
+@@ -239,7 +239,7 @@
+         }
+ 
+         private void RefreshFieldJournal()
+-        {
++        { using var __trialCost28=global::LateTrialMeter09.M(28);
+             if(fieldEntries==null)return;
+             fieldJournalTitle.text=presentation?.Encounter==null?"FIELD JOURNAL":"ROUND "+presentation.Encounter.Round;
+             fieldJournalTitle.parent.EnableInClassList("quiet",history.Count<=1);
+@@ -361,7 +361,7 @@
+         }
+ 
+         private void RefreshMovementReadout()
+-        {
++        { using var __trialCost26=global::LateTrialMeter09.M(26);
+             if(movementReadout==null)return;
+             var interval=presentation.WorldIntervals.SingleOrDefault(x=>x.ActorId==selected);
+             if(interval==null){movementReadout.text="";return;}
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireInterpose.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireInterpose.cs
+@@ -10,7 +10,7 @@
+         private Label paladinDefense;
+         private const string InterposeHelp="Interpose once with an available Reaction. In this encounter, a Deep Dwarf’s Heavy Blow on an ally can redirect up to 3 damage to your HP, including on an opportunity attack. See both attacker and ally. Stay within 5 ft of the ally with a clear line of effect.";
+         private void RefreshPaladinDefense(Snapshot s)
+-        {
++        { using var __trialCost31=global::LateTrialMeter09.M(31);
+             const string paladin=CampfireSourceRosterContent.Paladin;
+             paladinDefense.style.display=DisplayStyle.None;
+             if(!s.InventoryCombat||s.Encounter==null||!CampfireProtectiveProfile.IsSelected(s))return;
+@@ -69,7 +69,7 @@
+         // A pending hit is still part of the game after Esc, inspection or restore.
+         // Rebuild from the currently offered commands only. Never retain the choice.
+         private void RefreshInterpose()
+-        {
++        { using var __trialCost35=global::LateTrialMeter09.M(35);
+             bool pending=AwaitingInterpose;
+             panel.EnableInClassList("interpose-pending",pending);
+             panel.EnableInClassList("interpose-impact",interposeVitalsHeld);
+--- a/com.decennium.foundation/Laboratory/Unity/CampfirePoisonSetup.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfirePoisonSetup.cs
+@@ -36,7 +36,7 @@
+ 
+         // The player owns the intent, never a dwarf's individual awareness.
+         private void RefreshThiefPlan(Snapshot s)
+-        {
++        { using var __trialCost33=global::LateTrialMeter09.M(33);
+             thiefPlan.style.display=DisplayStyle.None;
+             if(!CampfireShadeProfile.IsSelected(s)||selected!=CampfireSourceRosterContent.Thief
+                 ||s.Encounter==null||!s.InventoryCombat||!s.Lives.Any(l=>l.ActorId==selected&&!l.Dead&&l.Hp>0))return;
+@@ -118,7 +118,7 @@
+         }
+ 
+         private void RefreshPoisonState()
+-        {
++        { using var __trialCost41=global::LateTrialMeter09.M(41);
+             if(!ReferenceEquals(poisonOwner,session)){
+                 poisonOwner=session;
+                 skippedWatch=carryDoses=showDoses=false;
+@@ -203,7 +203,7 @@
+         }
+ 
+         private void RefreshPoisonTray()
+-        {
++        { using var __trialCost27=global::LateTrialMeter09.M(27);
+             if(poisonTray==null)return;
+             poisonTray.Clear();
+             poisonTray.style.display=DisplayStyle.None;
+--- a/com.decennium.foundation/Laboratory/Unity/CampfirePreparationWindow.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfirePreparationWindow.cs
+@@ -18,7 +18,7 @@
+         }
+ 
+         private void RefreshPreparationWindow()
+-        {
++        { using var __trialCost37=global::LateTrialMeter09.M(37);
+             if(!preparationWindowRequested)return;
+             if(!IsPreparing||responseActor!=null||IsTargeting){ClearPreparationWindow();return;}
+             BuildPreparationWindow();
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireSoldierFeedback.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireSoldierFeedback.cs
+@@ -159,7 +159,7 @@
+         }
+         private void Log(string text)=>Log(text,text);
+         private void Log(string compact,string detail)
+-        {
++        { using var __trialCost42=global::LateTrialMeter09.M(42);
+             if(string.IsNullOrWhiteSpace(compact))return;
+             history.Enqueue(compact);
+             while(history.Count>5)history.Dequeue();
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireSoldierReadiness.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireSoldierReadiness.cs
+@@ -23,7 +23,7 @@
+         }
+ 
+         private void RefreshSoldierDefense(Snapshot s)
+-        {
++        { using var __trialCost32=global::LateTrialMeter09.M(32);
+             soldierDefense.style.display=DisplayStyle.None;
+             const string soldier=CampfireSourceRosterContent.Soldier;
+             if(!CampfireSentinelProfile.IsSelected(s)||selected!=soldier||!s.InventoryCombat||s.Encounter==null)return;
+@@ -128,7 +128,7 @@
+         }
+ 
+         private void RefreshSoldierReadiness()
+-        {
++        { using var __trialCost30=global::LateTrialMeter09.M(30);
+             if(soldierReloadButton==null)return;
+             var weapon=SelectedCrossbow();bool visible=selected==CampfireSourceRosterContent.Soldier&&weapon!=null;
+             panel.EnableInClassList("soldier-selected",visible);
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireTurnControls.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireTurnControls.cs
+@@ -200,7 +200,7 @@
+         }
+ 
+         private void UpdateTurnControls(Snapshot s)
+-        {
++        { using var __trialCost23=global::LateTrialMeter09.M(23);
+             RefreshStanceControls(s);
+             bool modern=CampfireCompletionProfile.IsSelected(s);
+             var encounter=s.Encounter;
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireWaystationPresentation.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireWaystationPresentation.cs
+@@ -35,7 +35,7 @@
+             =>new Vector3(((float)((double)x.Numerator/x.Denominator)-2)*Cell,0,((float)((double)y.Numerator/y.Denominator)-2)*Cell);
+ 
+         public static bool CanDisplayActor(Snapshot snapshot,string actorId)
+-        {
++        { using var __trialCost40=global::LateTrialMeter09.M(40);
+             if(snapshot==null)return false;
+             if(!CampfireApproachProfile.IsSelected(snapshot))return true;
+             if(!CampfireApproachProfile.IsLocal(snapshot,actorId))return false;
+--- a/com.decennium.foundation/Runtime/Core/Simulation.cs
++++ b/com.decennium.foundation/Runtime/Core/Simulation.cs
+@@ -532,7 +532,7 @@
+         public HuntingTrapActionRecord[] HuntingTrapActions = Array.Empty<HuntingTrapActionRecord>();
+         public HuntingTrapTriggerRecord[] HuntingTrapTriggers = Array.Empty<HuntingTrapTriggerRecord>();
+         public HuntingTrapTetherRecord[] HuntingTrapTethers = Array.Empty<HuntingTrapTetherRecord>();
+-        public Snapshot Copy() => new Snapshot {
++        public Snapshot Copy(){ using var __trialCost0=global::LateTrialMeter09.M(0);return new Snapshot {
+             DyingCadences = DyingCadences.ToArray(), Structures = Structures.ToArray(), CraftingIncidents = CraftingIncidents.ToArray(),
+             WorldLifeMarkers = WorldLifeMarkers.ToArray(),
+             RepairWork = RepairWork.ToArray(), ManufacturingOrders = ManufacturingOrders.ToArray(), Trades = Trades.ToArray(), AlchemyDoses = AlchemyDoses.ToArray(), ManufacturingAdvance = ManufacturingAdvance,
+@@ -687,7 +687,7 @@
+             Actors = Actors.Select(x => x.Copy()).ToArray(),
+             Objects = Objects.Select(x => x.Copy()).ToArray(),
+             Receipts = CommandReceipt.CopyRows(Receipts)
+-        };
++        }; }
+     }
+ 
+     /// <summary>Selected perceived targets for the bounded Soldier Suppression Fire command.
+@@ -1187,7 +1187,7 @@
+         }
+ 
+         public static void Snapshot(Snapshot s)
+-        {
++        { using var __trialCost1=global::LateTrialMeter09.M(1);
+             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.SnapshotValidation);
+             if (s == null || !ValidId(s.ContentFingerprint) || s.Revision < 0 || s.Clock < 0 || s.RandomState == 0)
+                 throw new ArgumentException("Invalid snapshot header.");
+@@ -1473,7 +1473,7 @@
+         }
+ 
+         private void ValidateCandidateShape(Snapshot candidate)
+-        {
++        { using var __trialCost4=global::LateTrialMeter09.M(4);
+             Validation.Snapshot(candidate);
+             if (candidate.ContentFingerprint != policy.ContentFingerprint || candidate.TestOnly != policy.TestOnly)
+                 throw new ArgumentException("Content fingerprint or scope mismatch.");
+@@ -1489,7 +1489,7 @@
+             => AssessCommandAndAuthorityV1(authority, command)?.NativeCode;
+ 
+         private NativeCommandConstraintV1 AssessCommandAndAuthorityV1(Authority authority, Command command, Snapshot claimsView = null)
+-        {
++        { using var __trialCost3=global::LateTrialMeter09.M(3);
+             if (authority == null || command == null || !Validation.ValidId(command.Id)
+                 || !Validation.ValidId(command.Actor) || command.Target == null || command.Target.Length > 96
+                 || (command.Target.Length != 0 && !Validation.ValidId(command.Target)) || command.ExpectedRevision < 0
+@@ -1893,7 +1893,7 @@
+         }
+ 
+         public CommandResult Execute(Authority authority, Command command)
+-        {
++        { using var __trialCost2=global::LateTrialMeter09.M(2);
+             RequireOwnerEntryV1();
+             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
+             CommandReceipt previous = null;
+@@ -2003,3 +2003,52 @@
+         }
+     }
+ }
++
++// Isolated editor trial only. Not part of the simulation package.
++#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
++public static class LateTrialMeter09 {
++    const int Width=48;
++    public static volatile bool Active;
++    [System.ThreadStatic] static Batch live;
++    static readonly System.Collections.Concurrent.ConcurrentQueue<Batch> collected = new System.Collections.Concurrent.ConcurrentQueue<Batch>();
++    static readonly double factor=1000d/System.Diagnostics.Stopwatch.Frequency;
++    static long Tick()=>System.Diagnostics.Stopwatch.GetTimestamp();
++    public sealed class Batch:System.IDisposable {
++        internal long revision,begin,end;
++        internal int lane,depth;
++        internal long[] children=new long[128],inclusive=new long[Width],exclusive=new long[Width];
++        internal int[] count=new int[Width];
++        public void Dispose(){end=Tick();live=null;collected.Enqueue(this);}
++    }
++    public static Batch Begin(int lane,long rev){
++        if(!Active||live!=null)return null;
++        live=new Batch{lane=lane,revision=rev,begin=Tick()};return live;
++    }
++    public struct Section:System.IDisposable {
++        internal Batch owner;internal int key;internal long begin;
++        public void Dispose(){
++            if(owner==null)return;
++            var elapsed=Tick()-begin;var d=owner.depth--;
++            owner.children[d-1]+=elapsed;owner.inclusive[key]+=elapsed;
++            owner.exclusive[key]+=elapsed-owner.children[d];owner.count[key]++;
++        }
++    }
++    public static Section M(int key){
++        var b=live;
++        if(b==null)return default;
++        b.children[++b.depth]=0;
++        return new Section{owner=b,key=key,begin=Tick()};
++    }
++    public static void Save(string path){
++        Active=false;
++        using var fs=new System.IO.StreamWriter(System.IO.Path.Combine(path,"segments.tsv"));
++        fs.WriteLine("revision\tlane\tkey\tcalls\tinclusiveMs\texclusiveMs");
++        while(collected.TryDequeue(out var b)){
++            string prefix=b.revision+"\t"+(b.lane==0?"worker":"main")+"\t";
++            fs.WriteLine(prefix+"-1\t1\t"+((b.end-b.begin)*factor).ToString("F6")+"\t"+((b.end-b.begin-b.children[0])*factor).ToString("F6"));
++            for(int k=0;k<Width;k++)if(b.count[k]>0)
++                fs.WriteLine(prefix+k+"\t"+b.count[k]+"\t"+(b.inclusive[k]*factor).ToString("F6")+"\t"+(b.exclusive[k]*factor).ToString("F6"));
++        }
++    }
++}
++#endif
+--- a/com.decennium.foundation/Runtime/Persistence/SnapshotCodec.cs
++++ b/com.decennium.foundation/Runtime/Persistence/SnapshotCodec.cs
+@@ -15,7 +15,7 @@
+         private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
+         private const int Magic = 0x31464444; // DDF1, little endian. Checksum detects corruption, not tampering.
+         public byte[] Encode(Snapshot state)
+-        {
++        { using var __trialCost8=global::LateTrialMeter09.M(8);
+             Validation.Snapshot(state);
+             return EncodeCanonical(state);
+         }
+@@ -56,7 +56,7 @@
+         }
+ 
+         private byte[] EncodeWithCapacityHint(Snapshot state,long sizeHint)
+-        {
++        { using var __trialCost9=global::LateTrialMeter09.M(9);
+             byte[] payload;
+             bool continuationJournal=CampfireContinuationProfile.IsSelected(state);
+             // The comparison size is only a bounded initial capacity. A mismatch
+@@ -339,7 +339,7 @@
+             using (var hash = SHA256.Create()) return payload.Concat(hash.ComputeHash(payload)).ToArray();
+         }
+         public Snapshot Decode(byte[] data)
+-        {
++        { using var __trialCost7=global::LateTrialMeter09.M(7);
+             if (data == null) throw new InvalidDataException("Invalid save length.");
+             using (var input = new MemoryStream(data, false))
+                 if (CombatJournalStream.HasMarker(input)) return ReadContinuation(input,data);

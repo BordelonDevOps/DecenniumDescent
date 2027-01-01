@@ -1,0 +1,49 @@
+
+// Isolated editor trial only. Not part of the simulation package.
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+public static class LateTrialMeter09 {
+    const int Width=48;
+    public static volatile bool Active;
+    [System.ThreadStatic] static Batch live;
+    static readonly System.Collections.Concurrent.ConcurrentQueue<Batch> collected = new System.Collections.Concurrent.ConcurrentQueue<Batch>();
+    static readonly double factor=1000d/System.Diagnostics.Stopwatch.Frequency;
+    static long Tick()=>System.Diagnostics.Stopwatch.GetTimestamp();
+    public sealed class Batch:System.IDisposable {
+        internal long revision,begin,end;
+        internal int lane,depth;
+        internal long[] children=new long[128],inclusive=new long[Width],exclusive=new long[Width];
+        internal int[] count=new int[Width];
+        public void Dispose(){end=Tick();live=null;collected.Enqueue(this);}
+    }
+    public static Batch Begin(int lane,long rev){
+        if(!Active||live!=null)return null;
+        live=new Batch{lane=lane,revision=rev,begin=Tick()};return live;
+    }
+    public struct Section:System.IDisposable {
+        internal Batch owner;internal int key;internal long begin;
+        public void Dispose(){
+            if(owner==null)return;
+            var elapsed=Tick()-begin;var d=owner.depth--;
+            owner.children[d-1]+=elapsed;owner.inclusive[key]+=elapsed;
+            owner.exclusive[key]+=elapsed-owner.children[d];owner.count[key]++;
+        }
+    }
+    public static Section M(int key){
+        var b=live;
+        if(b==null)return default;
+        b.children[++b.depth]=0;
+        return new Section{owner=b,key=key,begin=Tick()};
+    }
+    public static void Save(string path){
+        Active=false;
+        using var fs=new System.IO.StreamWriter(System.IO.Path.Combine(path,"segments.tsv"));
+        fs.WriteLine("revision\tlane\tkey\tcalls\tinclusiveMs\texclusiveMs");
+        while(collected.TryDequeue(out var b)){
+            string prefix=b.revision+"\t"+(b.lane==0?"worker":"main")+"\t";
+            fs.WriteLine(prefix+"-1\t1\t"+((b.end-b.begin)*factor).ToString("F6")+"\t"+((b.end-b.begin-b.children[0])*factor).ToString("F6"));
+            for(int k=0;k<Width;k++)if(b.count[k]>0)
+                fs.WriteLine(prefix+k+"\t"+b.count[k]+"\t"+(b.inclusive[k]*factor).ToString("F6")+"\t"+(b.exclusive[k]*factor).ToString("F6"));
+        }
+    }
+}
+#endif

@@ -1,0 +1,131 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.IO;
+using System.Diagnostics;
+using Decennium.Foundation;
+namespace Decennium.Foundation.Laboratory {
+// Keep the arithmetic and both copies of the display logic. Only the Unity vector is replaced here.
+public readonly struct Vector3 {
+ public readonly float x,y,z;
+ public Vector3(float x,float y,float z){this.x=x;this.y=y;this.z=z;}
+ public static Vector3 zero=>default;
+}
+public static class Prior {
+ const float Cell=2.15f;
+        public static Vector3 Position(Snapshot snapshot,string actorId)
+        {
+            // ObservationGeometry.Position delegates to this public exact resolver.
+            var point=WorldPositionResolver.Position(snapshot,actorId);
+            return Position(point.X,point.Y);
+        }
+        private static Vector3 Position(RuleQuantity x,RuleQuantity y)
+            =>new Vector3(((float)((double)x.Numerator/x.Denominator)-2)*Cell,0,((float)((double)y.Numerator/y.Denominator)-2)*Cell);
+
+        public static bool CanDisplayActor(Snapshot snapshot,string actorId)
+        {
+            if(snapshot==null)return false;
+            if(!CampfireApproachProfile.IsSelected(snapshot))return true;
+            if(!CampfireApproachProfile.IsLocal(snapshot,actorId))return false;
+            return CampfireSourceScenario.Party.Contains(actorId)||CampfireSourceScenario.Party.Any(observer=>
+                CampfireApproachProfile.IsLocal(snapshot,observer)&&ObservationRules.CanSee(snapshot,observer,actorId));
+        }
+        // The scouting overlay is a fixed briefing, separate from party vision.
+        // Never use these positions for targeting, AI, route finding or combat FX.
+        internal static bool TryPresentedPosition(Snapshot snapshot,string actorId,out Vector3 position)
+            =>TryPresentedPosition(snapshot,actorId,out position,null);
+
+        internal static bool TryPresentedPosition(Snapshot snapshot,string actorId,out Vector3 position,
+            Dictionary<string,IReadOnlyList<ObservationKnownLocation>> locations)
+        {
+            position=Vector3.zero;
+            if(snapshot==null)return false;
+            if(!CampfireApproachProfile.IsSelected(snapshot)||CampfireSourceScenario.Party.Contains(actorId)){
+                if(!CanDisplayActor(snapshot,actorId))return false;
+                position=Position(snapshot,actorId);return true;
+            }
+            if(!CampfireApproachProfile.IsLocal(snapshot,actorId))return false;
+            foreach(string observer in CampfireSourceScenario.Party){
+                if(!CampfireApproachProfile.IsLocal(snapshot,observer)||!ObservationRules.CanSee(snapshot,observer,actorId))continue;
+                // This map belongs to one Synchronize call. Known locations alone
+                // never authorize showing an enemy. Require direct sight above.
+                if(locations==null||!locations.TryGetValue(observer,out var rows)){
+                    rows=ObservationRules.KnownLocations(snapshot,observer);
+                    locations?.Add(observer,rows);
+                }
+                var known=rows.FirstOrDefault(x=>x.ActorId==actorId);
+                if(known!=null){position=Position(known.X,known.Y);return true;}
+            }
+            return false;
+        }
+}
+public static class Next {
+ const float Cell=2.15f;
+        public static Vector3 Position(Snapshot snapshot,string actorId)
+        {
+            // ObservationGeometry.Position delegates to this public exact resolver.
+            var point=WorldPositionResolver.Position(snapshot,actorId);
+            return Position(point.X,point.Y);
+        }
+        private static Vector3 Position(RuleQuantity x,RuleQuantity y)
+            =>new Vector3(((float)((double)x.Numerator/x.Denominator)-2)*Cell,0,((float)((double)y.Numerator/y.Denominator)-2)*Cell);
+
+        public static bool CanDisplayActor(Snapshot snapshot,string actorId)
+        {
+            if(snapshot==null)return false;
+            if(!CampfireApproachProfile.IsSelected(snapshot))return true;
+            if(!CampfireApproachProfile.IsLocal(snapshot,actorId))return false;
+            return CampfireSourceScenario.Party.Contains(actorId)||CampfireSourceScenario.Party.Any(observer=>
+                CampfireApproachProfile.IsLocal(snapshot,observer)&&ObservationRules.CanSee(snapshot,observer,actorId));
+        }
+        // The scouting overlay is a fixed briefing, separate from party vision.
+        // Never use these positions for targeting, AI, route finding or combat FX.
+        internal static bool TryPresentedPosition(Snapshot snapshot,string actorId,out Vector3 position)
+        {
+            position=Vector3.zero;
+            // CanDisplayActor requires a local party observer with current direct
+            // sight for every approach enemy. This is the same exact resolver
+            // used by KnownLocations for DirectSight. Never use remembered cells.
+            if(!CanDisplayActor(snapshot,actorId))return false;
+            position=Position(snapshot,actorId);
+            return true;
+        }
+}
+
+public static class DirectCheck {
+ public static void Check(string root,string dest) {
+  using var report=new StreamWriter(dest);
+  report.WriteLine("save\trevision\tcount\tshown\thidden\tbaseBytes\tnewBytes\tbaseUs\tnewUs\tpriorBatchBytes\tpriorBatchUs");
+  foreach(string name in new[]{"s1/thief","s1/warm","s1/soldier","s1/thief2","s1/paladin","s1/cleric","s1/stop","s1/reverse","s1fight/opening","s1/tactical","b09basefight/terminal"}){
+   var codec=new SnapshotCodec();
+   var saved=File.ReadAllBytes(Path.Combine(root,name+".ddsave"));
+   var s=codec.Decode(saved);
+   var ids=CampfireSourceScenario.Party.Concat(CampfireSourceScenario.Enemies).ToArray();
+   int shown=0;var shownBatch=new Dictionary<string,IReadOnlyList<ObservationKnownLocation>>();
+   foreach(var id in ids){
+    bool a=Prior.TryPresentedPosition(s,id,out var x),b=Next.TryPresentedPosition(s,id,out var y);
+    if(Prior.TryPresentedPosition(s,id,out var prior,shownBatch)!=b||!prior.Equals(y)||a!=b||!x.Equals(y)||b!=Next.CanDisplayActor(s,id))throw new Exception(name+" "+id);
+    if(a)++shown;
+   }
+   long Cost(bool current,out long micros,bool batch=false){
+    long stamp=Stopwatch.GetTimestamp(),alloc=GC.GetAllocatedBytesForCurrentThread();
+    for(int k=0;k<5;k++){
+     var rows=batch?new Dictionary<string,IReadOnlyList<ObservationKnownLocation>>():null;
+     foreach(var id in ids){
+     if(current)Next.TryPresentedPosition(s,id,out _);
+     else Prior.TryPresentedPosition(s,id,out _,rows);
+     }
+    }
+    long amount=GC.GetAllocatedBytesForCurrentThread()-alloc;
+    micros=(Stopwatch.GetTimestamp()-stamp)*1000000/Stopwatch.Frequency;
+    return amount;
+   }
+   var priorBatch=Cost(false,out long batchTime,true);
+   var old=Cost(false,out long oldTime);
+   var replacement=Cost(true,out long newTime);
+   if(!saved.SequenceEqual(codec.Encode(s)))throw new Exception("Mutation "+name);
+   report.WriteLine($"{name}\t{s.Revision}\t{ids.Length}\t{shown}\t{ids.Length-shown}\t{old}\t{replacement}\t{oldTime}\t{newTime}\t{priorBatch}\t{batchTime}");
+  }
+ }
+}
+}
