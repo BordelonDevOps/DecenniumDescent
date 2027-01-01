@@ -1,0 +1,11 @@
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
+@@ -1115,7 +1115,7 @@
+                             var edge=before.WorldTraversals[0];
+                             if(publishedState.Actors.Any(x=>x.Id==selection&&x.X==edge.ToX&&x.Y==edge.ToY)
+                                 &&publishedState.Lives.Any(x=>x.ActorId==selection&&!x.Dead&&x.Hp>0))
+-                                System.Threading.Volatile.Write(ref paidStep,publishedState.Copy());
++                                {global::RelayProbe.BeforePayment();System.Threading.Volatile.Write(ref paidStep,publishedState.Copy());global::RelayProbe.AfterPayment();}
+                         }
+                         WarmChoices(owner,selection,publishedState);
+                         notificationState=owner.Capture();

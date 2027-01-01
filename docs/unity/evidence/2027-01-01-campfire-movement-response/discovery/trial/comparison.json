@@ -1,0 +1,187 @@
+{
+  "status": "PASS",
+  "scope": "Seed 1 headless C# fresh sessions using C7 setup and routes. One warm-up, then four routes per build. First actor Options call per committed revision timed, all party members verified. Same host, contention and JIT varied. Wall timings are diagnostic only. Allocations are calling-thread managed bytes only, not Unity latency.",
+  "sources": {
+    "base": "3dd7adbd83ffa26bae1af418bd0388bede1a1fe7",
+    "compiledFilesPerBuild": 610,
+    "changed": {
+      "com.decennium.foundation/Laboratory/Model/CampfireSourceSession.cs": {
+        "parent": "2348ce80ef31c141b9128091eef09cbbe0ab9728fa1066ef1e87e272e38d9219",
+        "candidate": "31941aec76988ed6b7b032f6e7b1b03602d627ab85e0e3039e4e3b970eea2da8"
+      },
+      "com.decennium.foundation/Laboratory/Model/SourceCampfireApproachOpening.cs": {
+        "parent": "f1ccf32abf89c915b57d34b78c939048a900ca736de5d766dd0a11e79b88531b",
+        "candidate": "bf1ba3768df6da7a17b2e7ac11d8b416c9e08fc2e85e208e1858101d5d821ba7"
+      }
+    },
+    "inventoryHashes": {
+      "parent": "83e4a70b419ae3fa55a2a7a99be30012b9b8af52c6064b00d7e18017558d9ead",
+      "candidate": "f90d39e7616648e456ee0106cf87cd1bc314a67b86e9cd2033779dcef106187b"
+    }
+  },
+  "traces": {
+    "parent1": {
+      "sha256": "8a4cbfc674b2be435c2518943e72bea166b2af3ea0b49ae47ad3b17a5d063ff1",
+      "bytes": 6671373
+    },
+    "candidate1": {
+      "sha256": "8a4cbfc674b2be435c2518943e72bea166b2af3ea0b49ae47ad3b17a5d063ff1",
+      "bytes": 6671373
+    }
+  },
+  "statesPerBuild": 103,
+  "actorReadsPerBuild": 412,
+  "orderedOptionCountPerBuild": 8411,
+  "orderedCardCountPerBuild": 6472,
+  "commitsPerBuild": 99,
+  "stepsPerBuild": 35,
+  "saveReadPurity": true,
+  "endpointReloadOptionParity": true,
+  "matchesUnityC7": {
+    "thief": {
+      "route": "thief",
+      "revision": 22,
+      "save": "2ED2FA64786123728EB959E2C941F3E5808253E445550E1DF37E93F5CA82A46A",
+      "command": null
+    },
+    "soldier": {
+      "route": "soldier",
+      "revision": 24,
+      "save": "404D8BA7D70A8F7085B0CCB24AC53A9554EC5ED50452EFB02578325FA4610DFE",
+      "command": null
+    },
+    "cleric": {
+      "route": "cleric",
+      "revision": 23,
+      "save": "4B22A8AD29FA9980FF003CD912988F31F5C0585F9C60752E93FE8A84C58DD657",
+      "command": null
+    },
+    "paladin": {
+      "route": "paladin",
+      "revision": 30,
+      "save": "3000C269EE5597B2C878A765BBFE6E9BB4518577971297E32D3E16743F32676E",
+      "command": null
+    }
+  },
+  "allPostSetup": {
+    "parent1": {
+      "count": 75,
+      "allocatedBytes": 278989096,
+      "medianAllocatedBytes": 2921208,
+      "medianWallUs": 39144,
+      "maxWallUs": 1271113
+    },
+    "candidate1": {
+      "count": 75,
+      "allocatedBytes": 268034840,
+      "medianAllocatedBytes": 2922320,
+      "medianWallUs": 36357,
+      "maxWallUs": 493767
+    },
+    "allocationReductionPercent": 3.93
+  },
+  "inTransitAfterBegin": {
+    "parent1": {
+      "count": 35,
+      "allocatedBytes": 93290088,
+      "medianAllocatedBytes": 2661064,
+      "medianWallUs": 28515,
+      "maxWallUs": 231299
+    },
+    "candidate1": {
+      "count": 35,
+      "allocatedBytes": 93261320,
+      "medianAllocatedBytes": 2659480,
+      "medianWallUs": 22251,
+      "maxWallUs": 493767
+    },
+    "allocationReductionPercent": 0.03
+  },
+  "postClockWithDeclarations": {
+    "parent1": {
+      "count": 35,
+      "allocatedBytes": 172395576,
+      "medianAllocatedBytes": 4810320,
+      "medianWallUs": 54130,
+      "maxWallUs": 1271113
+    },
+    "candidate1": {
+      "count": 35,
+      "allocatedBytes": 161472136,
+      "medianAllocatedBytes": 4539176,
+      "medianWallUs": 70866,
+      "maxWallUs": 215538
+    },
+    "allocationReductionPercent": 6.34
+  },
+  "byActorPostClockWithDeclarations": {
+    "thief": {
+      "parent1": {
+        "count": 8,
+        "allocatedBytes": 50295456,
+        "medianAllocatedBytes": 6208004.0,
+        "medianWallUs": 61909.5,
+        "maxWallUs": 1271113
+      },
+      "candidate1": {
+        "count": 8,
+        "allocatedBytes": 43116192,
+        "medianAllocatedBytes": 5309688.0,
+        "medianWallUs": 73633.5,
+        "maxWallUs": 130348
+      },
+      "allocationReductionPercent": 14.27
+    },
+    "soldier": {
+      "parent1": {
+        "count": 8,
+        "allocatedBytes": 45106928,
+        "medianAllocatedBytes": 5508008.0,
+        "medianWallUs": 68006.0,
+        "maxWallUs": 263476
+      },
+      "candidate1": {
+        "count": 8,
+        "allocatedBytes": 43987296,
+        "medianAllocatedBytes": 5379700.0,
+        "medianWallUs": 72578.0,
+        "maxWallUs": 215538
+      },
+      "allocationReductionPercent": 2.48
+    },
+    "cleric": {
+      "parent1": {
+        "count": 8,
+        "allocatedBytes": 26511832,
+        "medianAllocatedBytes": 3303768.0,
+        "medianWallUs": 30561.5,
+        "maxWallUs": 45821
+      },
+      "candidate1": {
+        "count": 8,
+        "allocatedBytes": 26453976,
+        "medianAllocatedBytes": 3298016.0,
+        "medianWallUs": 26523.0,
+        "maxWallUs": 83435
+      },
+      "allocationReductionPercent": 0.22
+    },
+    "paladin": {
+      "parent1": {
+        "count": 11,
+        "allocatedBytes": 50481360,
+        "medianAllocatedBytes": 4574304,
+        "medianWallUs": 54130,
+        "maxWallUs": 780964
+      },
+      "candidate1": {
+        "count": 11,
+        "allocatedBytes": 47914672,
+        "medianAllocatedBytes": 4353176,
+        "medianWallUs": 41378,
+        "maxWallUs": 121496
+      },
+      "allocationReductionPercent": 5.08
+    }
+  }
+}

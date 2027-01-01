@@ -1,0 +1,20 @@
+--- a/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
++++ b/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs
+@@ -1096,7 +1096,7 @@
+             CommandResult ResolveAndPrepare()
+             {
+                 var watch=measure?System.Diagnostics.Stopwatch.StartNew():null;
+-                var result=Resolve();
++                if(firstClock)global::RelayProbe.BeforeResolve(); var result=Resolve(); if(firstClock)global::RelayProbe.Accepted(result);
+                 if(measure){commandMs=watch.Elapsed.TotalMilliseconds;watch.Restart();}
+                 if(result?.Outcome==Outcome.Committed){
+                     // A read failure cannot undo or hide an already committed result.
+@@ -1117,7 +1117,7 @@
+                                 &&publishedState.Lives.Any(x=>x.ActorId==selection&&!x.Dead&&x.Hp>0))
+                                 System.Threading.Volatile.Write(ref paidStep,publishedState.Copy());
+                         }
+-                        WarmChoices(owner,selection,publishedState);
++                        if(firstClock)global::RelayProbe.BeforeWarm(publishedState,paidStep); WarmChoices(owner,selection,publishedState);
+                         notificationState=owner.Capture();
+                     }
+                     catch(Exception error){projectionError=error;}

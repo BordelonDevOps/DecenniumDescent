@@ -1,0 +1,94 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Diagnostics;
+using System.Text.Json;
+using System.Security.Cryptography;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using R = Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+public static class GuardPerf {
+    static string Hash(byte[] input) => Convert.ToHexString(SHA256.HashData(input));
+    static readonly PropertyInfo Signature = typeof(Command).GetProperty("Fingerprint",BindingFlags.Instance|BindingFlags.NonPublic);
+    static object Key(Command c) => new { c.Actor,c.Id,c.ExpectedRevision,kind=c.Kind.ToString(),c.Target,c.X,c.Y,
+        fingerprint=(string)Signature.GetValue(c) };
+    static void Require(bool ok,string message) {if(!ok)throw new InvalidOperationException(message);}
+    public static void Run(string folder,string stage) {
+        using var trace=new StreamWriter(Path.Combine(folder,"trace.jsonl"));
+        using var timings=new StreamWriter(Path.Combine(folder,"timings.tsv"));
+        timings.WriteLine("route\trevision\tactor\tincoming\toptions\tdeclarations\toptionsUs\tallocatedBytes\tcommandUs");
+        var setup=File.ReadLines(stage).Skip(1).Take(6).Select(row=>row.Split('\t')).ToArray();
+        var paths=new (string name,string actor,string steps)[] {
+            ("warm",R.Thief,"NWWWNNNN"),("thief",R.Thief,"NWWWNNNN"),
+            ("soldier",R.Soldier,"NEEEEEEN"),("cleric",R.Cleric,"ENNEEEEN"),
+            ("paladin",R.Paladin,"WNNEEEEEEEN")
+        };
+        foreach(var path in paths) {
+            var game=new CampfireSourceSession(seed:1,bastion:true);
+            string incoming="fresh";
+            long commandUs=0;
+            int walked=0;
+            for(int i=0;i<48;i++) {
+                var state=game.Capture();
+                Require(state.Revision==i,"wrong revision");
+                var actor=i<setup.Length?setup[i][0]:path.actor;
+                var audit=path.name!="warm";
+                var prior=audit?game.Save():null;
+                var us=Stopwatch.StartNew();
+                long mem=GC.GetAllocatedBytesForCurrentThread();
+                var options=game.Options(actor);
+                long bytes=GC.GetAllocatedBytesForCurrentThread()-mem;
+                us.Stop();
+                int declarations=options.Count(c=>c.Kind==CommandKind.DeclareCampfireOpening);
+                timings.WriteLine($"{path.name}\t{i}\t{actor}\t{incoming}\t{options.Count}\t{declarations}\t{us.Elapsed.Ticks/10}\t{bytes}\t{commandUs}");
+                if(audit) {
+                    foreach(string who in CampfireSourceScenario.Party) {
+                        var commands=game.Options(who);
+                        Require(commands.All(c=>c.ExpectedRevision==i&&c.Actor==who),"stale/wrong owner");
+                        Require(commands.Count(c=>c.Kind==CommandKind.AdvanceClock)<=1,"duplicate clock");
+                        var cards=game.ActionCards(who).Select(card=>new {
+                            kind=card.Kind.ToString(),card.Available,card.NativeReason,card.BlockedReason,
+                            card.Description,card.EquipmentGuidance,commands=card.AvailableCommands.Select(Key).ToArray()
+                        }).ToArray();
+                        trace.WriteLine(JsonSerializer.Serialize(new {route=path.name,revision=i,who,options=commands.Select(Key).ToArray(),cards}));
+                    }
+                    Require(prior.SequenceEqual(game.Save()),"read changed save");
+                }
+                Command next=null;
+                if(i<setup.Length) {
+                    var row=setup[i];
+                    next=options.Single(c=>c.Id==row[3]&&c.Kind.ToString()==row[1]&&c.Target==row[2]);
+                } else if(state.WorldTraversals.Length!=0) {
+                    next=options.Single(c=>c.Kind==CommandKind.AdvanceClock);
+                } else if(walked<path.steps.Length) {
+                    char direction=path.steps[walked++];
+                    int dx=direction=='W'?-1:direction=='E'?1:0;
+                    int dy=direction=='N'?1:0;
+                    next=options.Single(c=>c.Kind==CommandKind.BeginWorldStep&&c.Target=="walk"&&c.X==dx&&c.Y==dy);
+                }
+                if(audit)trace.WriteLine(JsonSerializer.Serialize(new {route=path.name,revision=i,save=Hash(prior),command=next==null?null:Key(next)}));
+                if(next==null) {
+                    if(audit){
+                        var reload=new CampfireSourceSession(seed:1,bastion:true,saved:prior);
+                        Require(reload.Save().SequenceEqual(prior),"save roundtrip");
+                        foreach(string who in CampfireSourceScenario.Party)
+                            Require(JsonSerializer.Serialize(game.Options(who).Select(Key))==JsonSerializer.Serialize(reload.Options(who).Select(Key)),"reload option mismatch");
+                    }
+                    Console.WriteLine($"{path.name}: r{i} {walked} cells {Hash(game.Save())}");
+                    break;
+                }
+                Require(i<47,"route limit");
+                us.Restart();
+                var result=game.SubmitPlayer(next);
+                us.Stop();
+                commandUs=us.Elapsed.Ticks/10;
+                Require(result.Outcome==Outcome.Committed,next.Id+" "+result.Code);
+                incoming=next.Kind.ToString();
+            }
+            trace.Flush();timings.Flush();
+        }
+    }
+}

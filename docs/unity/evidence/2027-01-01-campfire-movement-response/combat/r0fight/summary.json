@@ -1,0 +1,746 @@
+{
+  "complete": true,
+  "tests": 6,
+  "issues": [],
+  "diagnostics": [
+    "Editor SearchDatabase startup exception"
+  ],
+  "terminalReplayEqual": true,
+  "commands": 508,
+  "observedDispatches": 508,
+  "timingRecords": 508,
+  "rounds": 16,
+  "lastRevision": "632",
+  "elapsedToLastCommitMs": 417961.1542,
+  "frames": {
+    "n": 30895,
+    "median": 11.364,
+    "p95": 26.953,
+    "max": 417.341,
+    "total": 419164.179
+  },
+  "framesAfterR275": {
+    "n": 22757,
+    "median": 11.342,
+    "p95": 22.301,
+    "max": 333.769,
+    "total": 294323.519
+  },
+  "framesAfterR430": {
+    "n": 12811,
+    "median": 11.238,
+    "p95": 24.546,
+    "max": 333.769,
+    "total": 169380.283
+  },
+  "framesMatchedLate": {
+    "n": 11561,
+    "median": 11.241,
+    "p95": 22.854,
+    "max": 311.523,
+    "total": 149905.629
+  },
+  "over50ms": 649,
+  "over100ms": 90,
+  "over250ms": 3,
+  "outliers": [
+    {
+      "ms": 75456.7106,
+      "dt": 417.3407,
+      "frame": 4960,
+      "revision": 217
+    },
+    {
+      "ms": 412007.4693,
+      "dt": 333.7689,
+      "frame": 30513,
+      "revision": 626
+    },
+    {
+      "ms": 275324.7179,
+      "dt": 311.5227,
+      "frame": 19956,
+      "revision": 461
+    },
+    {
+      "ms": 247242.4992,
+      "dt": 246.6962,
+      "frame": 17930,
+      "revision": 428
+    },
+    {
+      "ms": 73862.7288,
+      "dt": 223.5582,
+      "frame": 4907,
+      "revision": 216
+    },
+    {
+      "ms": 60094.1081,
+      "dt": 219.7461,
+      "frame": 4227,
+      "revision": 203
+    },
+    {
+      "ms": 412542.9884,
+      "dt": 216.2747,
+      "frame": 30524,
+      "revision": 626
+    },
+    {
+      "ms": 50952.1585,
+      "dt": 214.9954,
+      "frame": 3739,
+      "revision": 192
+    }
+  ],
+  "durationsMs": {
+    "all": {
+      "queueMs": {
+        "n": 508,
+        "median": 0.8,
+        "p95": 3.6,
+        "max": 78.6,
+        "total": 818.5
+      },
+      "commandMs": {
+        "n": 508,
+        "median": 208.7,
+        "p95": 379.3,
+        "max": 871.4,
+        "total": 114082.1
+      },
+      "optionsMs": {
+        "n": 508,
+        "median": 18.25,
+        "p95": 260.6,
+        "max": 798.3,
+        "total": 39781.3
+      },
+      "uiMs": {
+        "n": 508,
+        "median": 24.85,
+        "p95": 57.2,
+        "max": 124.3,
+        "total": 14979.9
+      },
+      "totalMs": {
+        "n": 508,
+        "median": 306.3,
+        "p95": 635.8,
+        "max": 1231.4,
+        "total": 173181.5
+      },
+      "worstRevisions": [
+        "429",
+        "204",
+        "462",
+        "410"
+      ]
+    },
+    "party": {
+      "queueMs": {
+        "n": 297,
+        "median": 0.8,
+        "p95": 3.8,
+        "max": 78.6,
+        "total": 536.5
+      },
+      "commandMs": {
+        "n": 297,
+        "median": 199.3,
+        "p95": 368.2,
+        "max": 668.5,
+        "total": 63036.2
+      },
+      "optionsMs": {
+        "n": 297,
+        "median": 102.7,
+        "p95": 288.6,
+        "max": 695.8,
+        "total": 33532.0
+      },
+      "uiMs": {
+        "n": 297,
+        "median": 24.8,
+        "p95": 57.9,
+        "max": 124.3,
+        "total": 8887.1
+      },
+      "totalMs": {
+        "n": 297,
+        "median": 342.4,
+        "p95": 689.7,
+        "max": 1231.4,
+        "total": 108014.8
+      },
+      "worstRevisions": [
+        "429",
+        "238",
+        "496",
+        "205"
+      ]
+    },
+    "enemy": {
+      "queueMs": {
+        "n": 211,
+        "median": 0.7,
+        "p95": 3.6,
+        "max": 26.8,
+        "total": 282.0
+      },
+      "commandMs": {
+        "n": 211,
+        "median": 227.0,
+        "p95": 387.7,
+        "max": 871.4,
+        "total": 51045.9
+      },
+      "optionsMs": {
+        "n": 211,
+        "median": 2.2,
+        "p95": 196.8,
+        "max": 798.3,
+        "total": 6249.3
+      },
+      "uiMs": {
+        "n": 211,
+        "median": 24.9,
+        "p95": 56.4,
+        "max": 111.5,
+        "total": 6092.8
+      },
+      "totalMs": {
+        "n": 211,
+        "median": 272.6,
+        "p95": 566.4,
+        "max": 1103.6,
+        "total": 65166.7
+      },
+      "worstRevisions": [
+        "204",
+        "462",
+        "410",
+        "469"
+      ]
+    },
+    "paladin": {
+      "queueMs": {
+        "n": 71,
+        "median": 0.8,
+        "p95": 7.0,
+        "max": 38.3,
+        "total": 136.8
+      },
+      "commandMs": {
+        "n": 71,
+        "median": 199.6,
+        "p95": 351.3,
+        "max": 484.3,
+        "total": 14218.6
+      },
+      "optionsMs": {
+        "n": 71,
+        "median": 91.2,
+        "p95": 280.9,
+        "max": 402.9,
+        "total": 7481.1
+      },
+      "uiMs": {
+        "n": 71,
+        "median": 24.0,
+        "p95": 57.1,
+        "max": 124.3,
+        "total": 2133.7
+      },
+      "totalMs": {
+        "n": 71,
+        "median": 334.7,
+        "p95": 579.5,
+        "max": 919.2,
+        "total": 24357.9
+      },
+      "worstRevisions": [
+        "238",
+        "470",
+        "472",
+        "534"
+      ]
+    },
+    "cleric": {
+      "queueMs": {
+        "n": 62,
+        "median": 0.8,
+        "p95": 1.7,
+        "max": 3.8,
+        "total": 59.0
+      },
+      "commandMs": {
+        "n": 62,
+        "median": 187.1,
+        "p95": 314.8,
+        "max": 321.5,
+        "total": 12169.6
+      },
+      "optionsMs": {
+        "n": 62,
+        "median": 76.8,
+        "p95": 209.2,
+        "max": 555.7,
+        "total": 5319.1
+      },
+      "uiMs": {
+        "n": 62,
+        "median": 22.4,
+        "p95": 46.9,
+        "max": 52.7,
+        "total": 1593.0
+      },
+      "totalMs": {
+        "n": 62,
+        "median": 307.4,
+        "p95": 484.4,
+        "max": 897.3,
+        "total": 19650.6
+      },
+      "worstRevisions": [
+        "205",
+        "570",
+        "619",
+        "620"
+      ]
+    },
+    "soldier": {
+      "queueMs": {
+        "n": 80,
+        "median": 0.8,
+        "p95": 3.6,
+        "max": 36.4,
+        "total": 156.7
+      },
+      "commandMs": {
+        "n": 80,
+        "median": 196.05,
+        "p95": 404.6,
+        "max": 668.5,
+        "total": 17391.0
+      },
+      "optionsMs": {
+        "n": 80,
+        "median": 72.6,
+        "p95": 272.3,
+        "max": 430.3,
+        "total": 7695.0
+      },
+      "uiMs": {
+        "n": 80,
+        "median": 24.9,
+        "p95": 79.5,
+        "max": 110.5,
+        "total": 2552.7
+      },
+      "totalMs": {
+        "n": 80,
+        "median": 321.0,
+        "p95": 780.5,
+        "max": 908.1,
+        "total": 28341.9
+      },
+      "worstRevisions": [
+        "496",
+        "464",
+        "302",
+        "463"
+      ]
+    },
+    "thief": {
+      "queueMs": {
+        "n": 84,
+        "median": 0.8,
+        "p95": 3.4,
+        "max": 78.6,
+        "total": 184.0
+      },
+      "commandMs": {
+        "n": 84,
+        "median": 207.7,
+        "p95": 406.1,
+        "max": 555.3,
+        "total": 19257.0
+      },
+      "optionsMs": {
+        "n": 84,
+        "median": 153.85,
+        "p95": 344.8,
+        "max": 695.8,
+        "total": 13036.8
+      },
+      "uiMs": {
+        "n": 84,
+        "median": 27.85,
+        "p95": 57.7,
+        "max": 108.4,
+        "total": 2607.7
+      },
+      "totalMs": {
+        "n": 84,
+        "median": 421.7,
+        "p95": 726.8,
+        "max": 1231.4,
+        "total": 35664.4
+      },
+      "worstRevisions": [
+        "429",
+        "626",
+        "627",
+        "624"
+      ]
+    },
+    "late": {
+      "queueMs": {
+        "n": 133,
+        "median": 0.8,
+        "p95": 2.0,
+        "max": 78.6,
+        "total": 222.4
+      },
+      "commandMs": {
+        "n": 133,
+        "median": 243.3,
+        "p95": 406.1,
+        "max": 668.5,
+        "total": 35350.0
+      },
+      "optionsMs": {
+        "n": 133,
+        "median": 80.9,
+        "p95": 223.1,
+        "max": 280.9,
+        "total": 10889.8
+      },
+      "uiMs": {
+        "n": 133,
+        "median": 32.5,
+        "p95": 61.5,
+        "max": 111.5,
+        "total": 4693.8
+      },
+      "totalMs": {
+        "n": 133,
+        "median": 373.1,
+        "p95": 579.5,
+        "max": 879.2,
+        "total": 51976.9
+      },
+      "worstRevisions": [
+        "626",
+        "627",
+        "631",
+        "624"
+      ]
+    },
+    "pending": {
+      "queueMs": {
+        "n": 53,
+        "median": 0.8,
+        "p95": 4.5,
+        "max": 38.3,
+        "total": 100.5
+      },
+      "commandMs": {
+        "n": 53,
+        "median": 223.8,
+        "p95": 430.7,
+        "max": 685.4,
+        "total": 13111.4
+      },
+      "optionsMs": {
+        "n": 53,
+        "median": 9.7,
+        "p95": 44.4,
+        "max": 71.7,
+        "total": 750.2
+      },
+      "uiMs": {
+        "n": 53,
+        "median": 28.5,
+        "p95": 93.9,
+        "max": 124.3,
+        "total": 1959.0
+      },
+      "totalMs": {
+        "n": 53,
+        "median": 273.5,
+        "p95": 495.5,
+        "max": 778.6,
+        "total": 16283.7
+      },
+      "worstRevisions": [
+        "469",
+        "168",
+        "630",
+        "220"
+      ]
+    },
+    "steps": {
+      "queueMs": {
+        "n": 39,
+        "median": 0.8,
+        "p95": 3.8,
+        "max": 6.6,
+        "total": 39.9
+      },
+      "commandMs": {
+        "n": 39,
+        "median": 220.7,
+        "p95": 504.4,
+        "max": 613.2,
+        "total": 9738.1
+      },
+      "optionsMs": {
+        "n": 39,
+        "median": 161.6,
+        "p95": 364.1,
+        "max": 695.8,
+        "total": 6203.5
+      },
+      "uiMs": {
+        "n": 39,
+        "median": 30.9,
+        "p95": 50.4,
+        "max": 56.2,
+        "total": 1211.8
+      },
+      "totalMs": {
+        "n": 39,
+        "median": 428.8,
+        "p95": 782.8,
+        "max": 1231.4,
+        "total": 17455.4
+      },
+      "worstRevisions": [
+        "429",
+        "627",
+        "624",
+        "168"
+      ]
+    },
+    "afterR275": {
+      "queueMs": {
+        "n": 357,
+        "median": 0.8,
+        "p95": 2.0,
+        "max": 78.6,
+        "total": 528.0
+      },
+      "commandMs": {
+        "n": 357,
+        "median": 217.1,
+        "p95": 402.8,
+        "max": 871.4,
+        "total": 85874.3
+      },
+      "optionsMs": {
+        "n": 357,
+        "median": 51.0,
+        "p95": 255.8,
+        "max": 695.8,
+        "total": 28459.2
+      },
+      "uiMs": {
+        "n": 357,
+        "median": 26.4,
+        "p95": 56.2,
+        "max": 111.5,
+        "total": 10831.0
+      },
+      "totalMs": {
+        "n": 357,
+        "median": 336.1,
+        "p95": 636.5,
+        "max": 1231.4,
+        "total": 128016.6
+      },
+      "worstRevisions": [
+        "429",
+        "462",
+        "410",
+        "496"
+      ]
+    },
+    "afterR430": {
+      "queueMs": {
+        "n": 202,
+        "median": 0.8,
+        "p95": 2.5,
+        "max": 78.6,
+        "total": 354.0
+      },
+      "commandMs": {
+        "n": 202,
+        "median": 243.75,
+        "p95": 406.1,
+        "max": 685.4,
+        "total": 54838.6
+      },
+      "optionsMs": {
+        "n": 202,
+        "median": 77.7,
+        "p95": 248.3,
+        "max": 430.3,
+        "total": 17856.7
+      },
+      "uiMs": {
+        "n": 202,
+        "median": 32.65,
+        "p95": 61.5,
+        "max": 111.5,
+        "total": 7164.1
+      },
+      "totalMs": {
+        "n": 202,
+        "median": 375.15,
+        "p95": 669.9,
+        "max": 982.2,
+        "total": 81447.4
+      },
+      "worstRevisions": [
+        "462",
+        "496",
+        "626",
+        "464"
+      ]
+    },
+    "matchedLate": {
+      "queueMs": {
+        "n": 180,
+        "median": 0.8,
+        "p95": 2.1,
+        "max": 36.4,
+        "total": 249.6
+      },
+      "commandMs": {
+        "n": 180,
+        "median": 243.2,
+        "p95": 399.4,
+        "max": 685.4,
+        "total": 47522.1
+      },
+      "optionsMs": {
+        "n": 180,
+        "median": 77.7,
+        "p95": 248.3,
+        "max": 430.3,
+        "total": 15781.1
+      },
+      "uiMs": {
+        "n": 180,
+        "median": 32.45,
+        "p95": 57.4,
+        "max": 110.5,
+        "total": 6201.1
+      },
+      "totalMs": {
+        "n": 180,
+        "median": 368.35,
+        "p95": 635.8,
+        "max": 982.2,
+        "total": 70835.3
+      },
+      "worstRevisions": [
+        "462",
+        "496",
+        "464",
+        "463"
+      ]
+    }
+  },
+  "transitions": {
+    "pending+": 46,
+    "pending-": 46,
+    "guard+": 14,
+    "incoming": 33,
+    "guard-": 13,
+    "contact": 3,
+    "protect+": 1,
+    "protect-": 1
+  },
+  "actualMoves": {
+    "counts": {
+      "thief": 31,
+      "cleric": 1,
+      "soldier": 4,
+      "paladin": 5
+    },
+    "notSampledBeforeNextStep": [
+      156,
+      254,
+      335,
+      429,
+      593,
+      612,
+      622
+    ],
+    "notSampledWithin2600ms": [
+      254,
+      335,
+      429,
+      622
+    ],
+    "missedIncludingInterpolatedSegments": [],
+    "rootFromNotificationMs": {
+      "n": 41,
+      "median": 66.01,
+      "p95": 310.787,
+      "max": 332.723,
+      "total": 4257.192
+    },
+    "footFromNotificationMs": {
+      "n": 41,
+      "median": 56.561,
+      "p95": 147.286,
+      "max": 203.081,
+      "total": 2778.019
+    },
+    "arrivalFromNotificationMs": {
+      "n": 34,
+      "median": 587.675,
+      "p95": 902.817,
+      "max": 923.309,
+      "total": 21007.37
+    },
+    "requestFrameToRootMs": {
+      "n": 41,
+      "median": 489.818,
+      "p95": 886.907,
+      "max": 1524.474,
+      "total": 22853.723
+    },
+    "requestFrameToFootMs": {
+      "n": 41,
+      "median": 489.818,
+      "p95": 872.266,
+      "max": 1300.761,
+      "total": 21374.55
+    }
+  },
+  "hashes": {
+    "commits.tsv": "eebe93b30b91bcc891e96e8ab9b6b2b23bc224994257ab3cfc0bda3c1cb32bb7",
+    "editor.log": "507a6512f515579df244590dd5b68162069203dd3e493c1a66ee4f9466362be7",
+    "FightProbe.cs.txt": "19761a299c47cead72d8fc35bb7d93950870f0bb8b158e437a6117ed6de9cf2e",
+    "frames.tsv": "86ecfae0712b6bed359f8a4d763848cd05621eabc45fa17beb9089b4fccd2c37",
+    "moves.tsv": "9dedfdeb7d703a6e38c7a8f148f04d4364276ced088bc1de2c45d72f737429b0",
+    "opening.ddsave": "6658b7552015324fc8a84fad4e932e66709d1cafd1ba6e8f4b310a59441f870c",
+    "play.txt": "8f94b5cc6ecf99b3ab7a62283238c53eed80c88b6a88e41c04a306d7c8aa576b",
+    "replay.ddsave": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3",
+    "stage.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "terminal.ddsave": "59b6f9653a9473c9145fc6ea162157c45331c00a10d63d910d210577606409a3",
+    "terminal.jpg": "a9acac76c22295a1ea5925554f3f8100c96c6b8e9df94f0e9bc7afc1717b3845",
+    "timeline.tsv": "c7ffbb0961fbb9060531ecf0118441cfce9eb15990f297fb09e26ae7c1b50157",
+    "transitions.tsv": "dc12cadffa5623881f9730ee3a257676b97bd6809c42e268b4ad7daf41894392"
+  },
+  "notes": [
+    "Fresh seed 1. Native legal preparation commands build r124, checked against the independent opening hash. Play Mode Auto Party via UI; explicit visible options for the opening and explicit Resume. Normal timing with instrumentation, no pacing override. Control had concurrent local project staging and a compiler preflight around r180-270, plus a brief trace analysis near r420 and R2 compile preflight after r615. Separate late windows report both arms after r275 and after r430.",
+    "timeline.tsv joins command notifications and measured host timing. A request frame is sampled near the beginning of Update. Its timestamp can precede actual submission by a fraction of a frame. StateCommitted timestamps are notifications on the main thread. First motion in moves.tsv is a .01 displacement of root or either ankle after that notification; ongoing motion can contribute. Arrival is within .001 world of the new authoritative cell before another move or 2600ms. Extended checks continue through further updates to include retained bends and straight-line movement across a cell. Segment gaps interpolate consecutive root samples; they are not exact rendered positions.",
+    "transitions.tsv records Paladin motion Guarded and Protecting flags, tracked incoming attacks and block contacts, plus any pending response (not entirely Paladin). Left hand XYZ sampled relative to root yaw near indicated time offsets, in world units. Shield renderer may be skinned to an anchor; prefer hand displacement. 550ms windows can overlap other actions. No hit claims derived from pose."
+  ]
+}
