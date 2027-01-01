@@ -13,6 +13,43 @@ namespace Decennium.Foundation.Laboratory
         private Label approachTitle,approachHint,approachStatus,partySight;
         public bool IsPreparing=>CampfireApproachProfile.IsSelected(presentation)&&presentation.Encounter==null;
 
+        // At zero the Thief may not yet have a lawful ordinary Start. Offer a
+        // single explicit wait, then re-read the new options. Never queue a roll
+        // through a cancellation, detection, another selection or session change.
+        private Command OpeningHideWait()
+        {
+            var s=presentation;
+            if(selected!=PoisonThief||!IsPreparing||!CampfireInfiltrationProfile.IsSelected(s)
+                ||s.SourceApproach.Phase!=CampfireApproachPhase.Approach
+                ||s.Revision!=s.SourceApproach.BeginRevision||s.RuleClock!=default(RuleTime)
+                ||s.SourceApproach.PendingActivity!=null||s.WorldTraversals.Length!=0
+                ||options.Any(c=>c.Kind==CommandKind.Hide))return null;
+            var interval=s.WorldIntervals.SingleOrDefault(i=>i.ActorId==PoisonThief);
+            if(interval==null||interval.LastStart>=0)return null;
+            return options.FirstOrDefault(c=>c.Kind==CommandKind.AdvanceClock&&c.Actor==PoisonThief
+                &&c.ExpectedRevision==s.Revision&&c.X>0&&c.Y>0&&new RuleTime(c.X,c.Y)<=new RuleTime(6));
+        }
+
+        private static string OpeningHideHelp(Command wait)
+            =>"Wait "+((double)wait.X/wait.Y).ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)
+                +"s for the Thief, then attempt Hide · Action · 6s. Each dwarf checks separately.";
+
+        private void WaitThenHide(Command wait)
+        {
+            var owner=session;
+            showDoses=false;CancelNavigation();HideContext();HideAbilityTooltip();SetMenuVisible(false);
+            ExecuteFromHud(wait,()=>{
+                if(owner!=session||!isActiveAndEnabled||selected!=PoisonThief||partyStartQueued
+                    ||!IsPreparing||presentation.SourceApproach.Phase!=CampfireApproachPhase.Approach
+                    ||presentation.Revision!=wait.ExpectedRevision+1
+                    ||!wait.MatchesReceipt(presentation.Receipts.LastOrDefault()))return;
+                var hide=options.SingleOrDefault(c=>c.Kind==CommandKind.Hide&&c.Actor==PoisonThief
+                    &&c.ExpectedRevision==presentation.Revision);
+                if(hide!=null)ExecuteFromHud(hide);
+                else SetPresentationHint("Hide is unavailable. Stay behind cover and check your next action.");
+            });
+        }
+
         // This describes the rule regardless of the result of Hide or surprise.
         private string BackstabHelp()=>CampfireCoordinatedProfile.IsSelected(presentation)
             ?"Hide, move within 5 ft and prepare Backstab. A companion can engage. Strike before you or the target move, or anyone disturbs it."
@@ -105,11 +142,13 @@ namespace Decennium.Foundation.Laboratory
             }
             var phase=s.SourceApproach.Phase;
             bool choosing=phase==CampfireApproachPhase.InitiativeChoice;
+            bool infiltration=CampfireInfiltrationProfile.IsSelected(s)&&phase==CampfireApproachPhase.Approach;
+            var firstWait=OpeningHideWait();
             if(s.Encounter==null){
                 turn.text=choosing?"INITIATIVE":secured?"SECURED PREPARATION":"APPROACH";
                 selectionHint.text=choosing?"Resolve initiative":CanIssueWorldIntent?"Select 1–4 · click to position":"Preparation in progress";
                 abilityTitle.text=choosing?"RESOLVE INITIATIVE":"PREPARATION & ABILITIES";
-                approachTitle.text=choosing?"INITIATIVE ORDER":secured?"PREPARATION":scouted?"STAGING":"APPROACH";
+                approachTitle.text=choosing?"INITIATIVE ORDER":secured?"PREPARATION":infiltration?"INFILTRATION":scouted?"STAGING":"APPROACH";
                 var pending=s.SourceApproach.PendingActivity;
                 var depart=options.FirstOrDefault(c=>c.Kind==CommandKind.BeginCampfireApproach);
                 bool thief=selected==CampfireSourceRosterContent.Thief;
@@ -126,6 +165,7 @@ namespace Decennium.Foundation.Laboratory
                     :secured&&depart==null?"Finish the current step or preparation to unlock Enter campsite."
                     :secured&&scouted?"Enter to position your party. Amber rings mark scouted enemies."
                     :secured?"Enter the campsite, then click open ground to approach."
+                    :firstWait!=null?"Wait + Hide to try stealth, or click the ground to move. Poison is optional."
                     :scouted&&attempted?"Hide attempted. Move within 5 ft and open with the Thief’s blade."
                     :scouted&&canHide?"Use Hide here, then move within 5 ft of your target."
                     :scouted&&sneaking&&s.WorldTraversals.Length>0?"Finish moving before you try Hide."
@@ -140,7 +180,7 @@ namespace Decennium.Foundation.Laboratory
                 approachStatus.text=pending!=null&&pending.Status.ToString()=="Pending"
                     ?Name(pending.Command.Actor)+" · Working"
                     :s.WorldTraversals.Length>0?"Step in progress"
-                    :(secured&&CampfireWardProfile.IsSelected(s)?"Seed "+EncounterSeed+" · ":secured?"":"Elapsed: ")
+                    :((infiltration||secured)&&CampfireWardProfile.IsSelected(s)?"Seed "+EncounterSeed+" · ":secured?"":"Elapsed: ")
                         +TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
                 if(!secured&&scouted&&CampfireCoordinatedProfile.IsSelected(s)&&pending==null&&s.WorldTraversals.Length==0){
                     var blade=CampfireCoordination.BackstabPlan(s);
@@ -154,14 +194,18 @@ namespace Decennium.Foundation.Laboratory
                 if(depart!=null)AddButton(endTurn,WatchDecision?"Prepare\nor skip":UnusedFirstBatch?"Apply or\nkeep":"Enter\ncampsite",
                     ()=>ExecuteFromHud(depart),"primary-action").tooltip=WatchDecision||UnusedFirstBatch?approachHint.text:
                         "Leave secured preparation and begin approaching the campsite. This does not move the party.";
-                else Text(endTurn,choosing?"INITIATIVE\nCHOICE":"POSITION\n& PREPARE","turn-waiting");
+                else Text(endTurn,choosing?"INITIATIVE\nCHOICE":infiltration?"IN POSITION":"POSITION\n& PREPARE","turn-waiting");
             }
             approachButtons.Clear();
-            AddButton(approachButtons,"Prepare",()=>ShowPreparationChoices(),"approach-button").tooltip="Equipment, poison and preparation choices";
+            AddButton(approachButtons,infiltration?"Gear":"Prepare",()=>ShowPreparationChoices(),"approach-button").tooltip="Equipment, poison and preparation choices";
             if(!choosing&&s.SourceApproach.PendingActivity==null&&s.WorldTraversals.Length==0)AddPoisonAccess();
             if(options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.CampfireOpening.Intent.Target==""))
                 AddButton(approachButtons,"Begin ambush…",()=>ShowAmbushIntentChoices(),"approach-button");
-            if(phase==CampfireApproachPhase.Approach&&selected==CampfireSourceRosterContent.Thief
+            if(firstWait!=null){
+                var hide=AddButton(approachButtons,"Wait + Hide",()=>OpenAbilityActions(CommandKind.Hide,CommandSource.Hud),"approach-button");
+                hide.name="infiltrate-hide";
+                hide.tooltip=OpeningHideHelp(firstWait);
+            }else if(phase==CampfireApproachPhase.Approach&&selected==CampfireSourceRosterContent.Thief
                 &&options.Any(c=>c.Kind==CommandKind.Hide))
                 AddButton(approachButtons,"Hide",()=>OpenAbilityActions(CommandKind.Hide,CommandSource.Hud),"approach-button")
                     .tooltip=CampfirePincerProfile.IsSelected(s)?"Action · 6 seconds. "+BackstabHelp()

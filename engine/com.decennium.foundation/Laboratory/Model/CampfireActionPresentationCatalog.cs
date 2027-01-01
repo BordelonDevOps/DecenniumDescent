@@ -283,7 +283,9 @@ namespace Decennium.Foundation.Laboratory
                 return "No Lay on Hands points remain.";
             if(kind==CommandKind.ResolveMercifulSmite)return "A successful eligible melee hit opens the Smite choice.";
             if(kind==CommandKind.SelectMercyBeneficiaries)return "Mercy selection opens at this character's regular Start.";
-            if(kind==CommandKind.ApplyPreparedPoison)return "Requires an actual prepared dose and an eligible held weapon. Fresh encounter entry supplies no doses.";
+            if(kind==CommandKind.ApplyPreparedPoison)return CampfireInfiltrationProfile.IsSelected(s)
+                ?"Requires an unused dose, a free hand and an eligible held weapon."
+                :"Requires an actual prepared dose and an eligible held weapon. Fresh encounter entry supplies no doses.";
             if(kind==CommandKind.StandFromProne&&!life.Prone)return "This character is already standing.";
             if(kind==CommandKind.AttackMeleeWeapon&&!HeldMelee(s,actor))return "Draw a weapon through Weapon handling first.";
             var weapon=s.RepeatingCrossbows.SingleOrDefault(x=>x.OwnerId==actor);

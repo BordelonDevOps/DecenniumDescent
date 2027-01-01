@@ -18,7 +18,8 @@ namespace Decennium.Foundation.Laboratory
         private bool skippedWatch,carryDoses,showDoses,watchOffered;
         private bool WatchDecision=>watchOffered&&!skippedWatch;
         private bool ChoosingDoses=>showDoses&&IsPreparing&&presentation.SourceApproach.PendingActivity==null;
-        private bool UnusedFirstBatch=>IsPreparing&&!carryDoses&&presentation.SourcePoison.Doses.Count>0
+        private bool UnusedFirstBatch=>IsPreparing&&!carryDoses&&!CampfireInfiltrationProfile.IsSelected(presentation)
+            &&presentation.SourcePoison.Doses.Count>0
             &&presentation.SourcePoison.Coatings.Count==0;
 
         private Label thiefPlan;
@@ -244,7 +245,7 @@ namespace Decennium.Foundation.Laboratory
         private void BuildDosePicker()
         {
             var heading=Box(poisonTray,"dose-heading","poison-row");
-            Text(heading,"THIEF    /    APPLY POISON","poison-kicker");
+            Text(heading,CampfireInfiltrationProfile.IsSelected(presentation)?"THIEF    /    CARRIED POISONS":"THIEF    /    APPLY POISON","poison-kicker");
             Text(heading,"Bonus Action  ·  6s  ·  Effects require a failed save","poison-sub");
             AddButton(heading,"Keep doses",DismissPoisonChoice,"poison-alternate").name="poison-keep";
             var row=Box(poisonTray,"dose-options","poison-row");
@@ -274,7 +275,7 @@ namespace Decennium.Foundation.Laboratory
             var held=presentation.Lives.Single(l=>l.ActorId==PoisonThief).HeldItems;
             bool coated=presentation.SourcePoison.Coatings.Any(c=>c.Present&&held.Contains(c.WeaponId));
             bool canWait=!coated&&offers.Length==0&&wait!=null&&needsStart;
-            Text(footer,offers.Length>0?"Coat just before entry. Lasts 60s or two attempts, including misses."
+            Text(footer,offers.Length>0?"Coat before striking. Lasts 60s or two attempts, including misses."
                 :coated?"Already coated. Keep the remaining doses for later."
                 :canWait?"Wait for the Thief’s next action to coat a held weapon."
                 :"No coating available. Check the held weapon, free hand and current coating.","poison-sub");

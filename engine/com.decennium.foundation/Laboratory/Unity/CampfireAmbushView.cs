@@ -154,6 +154,21 @@ namespace Decennium.Foundation.Laboratory
         // only after it settles, then publish once from Update before accepting input.
         private void OnEnable() { if(started&&pendingCommand==null) Initialize(); }
         private void Start() { started=true; Initialize(); }
+        // Only new infiltrations run this transition. A restored session already
+        // owns its receipt history, including any unfinished legacy preparation.
+        private static CampfireSourceSession StartInfiltration(uint seed)
+        {
+            var fresh=new CampfireSourceSession(seed:seed,infiltration:true);
+            var begin=fresh.Options(PoisonThief).Single(c=>c.Kind==CommandKind.BeginCampfireApproach);
+            var result=fresh.SubmitPlayer(begin);
+            if(result.Outcome!=Outcome.Committed)
+                throw new InvalidOperationException("Cannot begin the approach. "+result.Code);
+            if(measure){
+                var s=fresh.Capture();
+                Debug.Log($"CampfireInfiltration seed={seed} revision={s.Revision} time={s.RuleClock.Numerator} doses={s.SourcePoison.Doses.Count} actor={PoisonThief} phase={s.SourceApproach.Phase}");
+            }
+            return fresh;
+        }
         private void Initialize()
         {
             if(panel!=null)return;
@@ -165,7 +180,8 @@ namespace Decennium.Foundation.Laboratory
                     if(!Application.isEditor)Application.Quit(2);
                     return;
                 }
-                session=new CampfireSourceSession(seed:requested??FreshSeed(),bastion:true);
+                session=StartInfiltration(requested??FreshSeed());
+                selected=PoisonThief;
             }
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
@@ -342,7 +358,21 @@ namespace Decennium.Foundation.Laboratory
         public void RestartEncounter()=>StartAmbush(false);
         private void RepeatEncounter(){if(CampfireWardProfile.IsSelected(presentation))StartAmbush(true);}
         private void StartAmbush(bool repeat){if(InputBusy)return;ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            OpeningHandoff=false;StopParty();session=new CampfireSourceSession(seed:repeat?EncounterSeed:FreshSeed(),ward:true,medic:CampfireMedicProfile.IsSelected(presentation),bulwark:CampfireBulwarkProfile.IsSelected(presentation),sentinel:CampfireSentinelProfile.IsSelected(presentation),shade:CampfireShadeProfile.IsSelected(presentation),team:CampfireTeamProfile.IsSelected(presentation),flank:CampfireFlankProfile.IsSelected(presentation),shelter:CampfireShelterProfile.IsSelected(presentation),rampart:CampfireRampartProfile.IsSelected(presentation),bastion:!repeat||CampfireBastionProfile.IsSelected(presentation));stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            bool infiltrate=!repeat||CampfireInfiltrationProfile.IsSelected(presentation);
+            var next=infiltrate?StartInfiltration(repeat?EncounterSeed:FreshSeed())
+                :new CampfireSourceSession(seed:EncounterSeed,ward:true,
+                    medic:CampfireMedicProfile.IsSelected(presentation),
+                    bulwark:CampfireBulwarkProfile.IsSelected(presentation),
+                    sentinel:CampfireSentinelProfile.IsSelected(presentation),
+                    shade:CampfireShadeProfile.IsSelected(presentation),
+                    team:CampfireTeamProfile.IsSelected(presentation),
+                    flank:CampfireFlankProfile.IsSelected(presentation),
+                    shelter:CampfireShelterProfile.IsSelected(presentation),
+                    rampart:CampfireRampartProfile.IsSelected(presentation),
+                    bastion:CampfireBastionProfile.IsSelected(presentation));
+            OpeningHandoff=false;StopParty();session=next;stanceAttemptTurn=null;
+            selected=infiltrate?PoisonThief:CampfireSourceScenario.Party[0];
+            failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -391,6 +421,9 @@ namespace Decennium.Foundation.Laboratory
                 if(clear!=null){CancelNavigation();HideContext();HideAbilityTooltip();ExecuteCurrentOption(clear,source);return;}
             }
             if(kind==CommandKind.ReloadRepeatingCrossbow){ActivateSoldierReload(source);return;}
+            if(kind==CommandKind.Hide&&source==CommandSource.Hud&&OpeningHideWait() is Command wait){
+                WaitThenHide(wait);return;
+            }
             if(IsPreparing&&(!CampfireScoutedProfile.Staging(presentation)||!options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening
                 &&c.CampfireOpening.Intent.Kind==kind&&c.Target!=""))&&options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.CampfireOpening.Intent.Kind==kind&&c.CampfireOpening.Intent.Target=="")){ShowAmbushIntentChoices(kind);return;}
             // Every new action intent replaces the prior aim and route, including
@@ -703,7 +736,9 @@ namespace Decennium.Foundation.Laboratory
                     tile.Count=card.AvailableCommands.Count;
                     tile.Caption.text=quick?QuickCaption(kind):ShortAbilityTitle(kind);
                     button.tooltip=AbilityTitle(kind);
-                    bool ready=card.Available||kind==CommandKind.AttackMeleeWeapon&&CanIssueWorldIntent&&HasMeleeApproachReadiness();
+                    bool waitForHide=kind==CommandKind.Hide&&OpeningHideWait()!=null;
+                    if(waitForHide)tile.Caption.text="Wait + Hide";
+                    bool ready=card.Available||waitForHide||kind==CommandKind.AttackMeleeWeapon&&CanIssueWorldIntent&&HasMeleeApproachReadiness();
                     button.EnableInClassList("ability-unavailable",!ready);
                     button.EnableInClassList("ability-ready",ready);
                     int recharge=kind==CommandKind.UseCunningMovement?SourceThiefRules.CunningRecharge(presentation)
@@ -820,6 +855,10 @@ namespace Decennium.Foundation.Laboratory
                     tooltipBody.text=IsPreparing?"Hide out of sight, then approach a dwarf to prepare a strike."
                         :"Roll Stealth once against dwarves without clear sight. Other dwarves can still see you.";
                     if(!IsPreparing)tooltipTarget.text="Action · No repeat from unchanged cover";
+                    if(OpeningHideWait() is Command wait){
+                        abilityTooltip.EnableInClassList("tooltip-blocked",false);
+                        tooltipChoices.text=OpeningHideHelp(wait);
+                    }
                     if(card?.Available==true&&presentation.SourceApproach.Phase==CampfireApproachPhase.Approach)
                         tooltipChoices.text=CampfireCoordinatedProfile.IsSelected(presentation)?"Move within 5 ft and choose Prepare Backstab."
                             :"Then move within 5 ft and aim your blade at a dwarf to open.";
@@ -1040,7 +1079,7 @@ namespace Decennium.Foundation.Laboratory
             if(kind==CommandKind.ResolveMercifulSmite)return "Choose ordinary damage or an offered radiant Smite. Any subsequent healing is a separate choice.";
             if(kind==CommandKind.SelectMercyBeneficiaries)return "Choose the available companions who will receive Mercy this round. Resolve this response before other actions.";
             if(kind==CommandKind.SelectCombatStance)return "Choose an available combat stance for this turn.";
-            if(kind==CommandKind.Hide)return "Spend an action and 6 seconds behind cover. Once you enter the campsite, wait for your next action, then Hide. You can move while concealed. Crossing into sight can start combat.";
+            if(kind==CommandKind.Hide)return "Attempt Hide behind cover on your next action. Takes 6 seconds. Move while concealed. Crossing into sight can start combat.";
             if(kind==CommandKind.Search)return "Begin an available Search. Results follow the selected command and what the companion can discover.";
             if(kind==CommandKind.TacticalStep)return "Choose a listed destination or click reachable ground. Ground clicks use ordinary movement.";
             if(kind==CommandKind.TacticalRepositionStep)return "Choose an available Reposition destination here. Ground clicks use ordinary movement.";

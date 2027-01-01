@@ -244,6 +244,11 @@ namespace Decennium.Foundation.Tests
             cases.Add("campfire_rampart_choices",CheckCampfireRampartChoices);
             cases.Add("campfire_bastion_profiles",CheckCampfireBastionProfiles);
             cases.Add("campfire_bastion_choices",CheckCampfireBastionChoices);
+            cases.Add("campfire_infiltration_profiles",CheckCampfireInfiltrationProfiles);
+            cases.Add("campfire_infiltration_integrity",CheckCampfireInfiltrationIntegrity);
+            cases.Add("campfire_infiltration_coating",CheckCampfireInfiltrationCoating);
+            cases.Add("campfire_infiltration_stealth",CheckCampfireInfiltrationStealth);
+            cases.Add("campfire_infiltration_declaration",CheckCampfireInfiltrationDeclaration);
             cases.Add("campfire_shelter_choices",CheckCampfireShelterChoices);
             cases.Add("campfire_team_profiles",CheckCampfireTeamProfiles);
             cases.Add("campfire_team_sidearm",CheckCampfireTeamSidearm);

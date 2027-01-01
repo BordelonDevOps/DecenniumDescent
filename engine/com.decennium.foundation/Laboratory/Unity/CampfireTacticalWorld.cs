@@ -849,13 +849,14 @@ namespace Decennium.Foundation.Laboratory
                 float corner=1-Mathf.Clamp01(Vector3.Dot(edge.normalized,exit));
                 speed*=1-.36f*corner*(1-Mathf.SmoothStep(0,1,length/(Cell*.47f)));
             }
-            // Release a reverse start from the planted leg only after the
-            // hips have come around. This also keeps the pick volume still.
+            // Ease into a reversal with a short backstep. Keep the root on
+            // the paid segment and open the stride as the hips face travel.
             if(body.PivotAngle!=0){
                 float left=Vector3.Angle(body.Root.forward,edge);
                 float phase=1-Mathf.Clamp01(left/Mathf.Abs(body.PivotAngle));
                 body.Pivot=Mathf.Sin(phase*Mathf.PI)*Mathf.Sign(body.PivotAngle);
-                speed*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(84,26,left));
+                float push=Mathf.SmoothStep(0,1,Mathf.InverseLerp(116,34,left));
+                speed=Mathf.Lerp(Mathf.Min(.82f,speed*.21f),speed,push);
                 if(left<4)body.PivotAngle=body.Pivot=0;
             }
             float next=Mathf.MoveTowards(body.Speed,speed,body.Cruise*dt/.16f);
@@ -910,9 +911,8 @@ namespace Decennium.Foundation.Laboratory
                     }
                 }
             }
-            // An impact or attack can supply a fresh bearing during a
-            // stationary pivot. Complete the push-off against the same edge
-            // that unlocks travel, then honour that presentation bearing.
+            // A hit may have changed the presentation bearing. Finish
+            // turning onto the paid edge before honouring the new bearing.
             if(finishing&&body.PivotAngle!=0){
                 var edge=(body.ToBend?body.Bend:body.Destination)-body.Root.position;
                 if(edge.sqrMagnitude>.000001f)facing=Quaternion.LookRotation(edge);
@@ -927,7 +927,10 @@ namespace Decennium.Foundation.Laboratory
             float angle=Mathf.DeltaAngle(current.eulerAngles.y,facing.eulerAngles.y);
             body.Turn=Mathf.MoveTowards(body.Turn,Mathf.Clamp(angle/48,-1,1),dt*6);
             var eased=Quaternion.Slerp(current,facing,1-Mathf.Exp(-18*dt));
-            body.Root.rotation=Quaternion.RotateTowards(current,eased,dt*395);
+            // A large turn needs a quicker weight transfer. Ease back to
+            // the ordinary tracking rate before the trailing foot lands.
+            float pivotRate=body.PivotAngle==0?0:Mathf.SmoothStep(0,1,Mathf.InverseLerp(48,135,Mathf.Abs(angle)));
+            body.Root.rotation=Quaternion.RotateTowards(current,eased,dt*(395+125*pivotRate));
         }
         private LineRenderer chantReach,chantWave;
         private float chantBegan=-1;

@@ -72,10 +72,15 @@ namespace Decennium.Foundation
         public long Revision { get; }
         public RuleTime At { get; }
         public RuleQuantity MassPounds=>new RuleQuantity(1,50);
+        public bool IsIssued=>Revision==0;
         public SourcePreparedPoisonDose(string id,string actorId,string recipeId,string vialId,string kitId,string attemptId,
             string suppliesFactId,string createdCommandId,long revision,RuleTime at)
         {
-            if(new[]{id,actorId,recipeId,vialId,kitId,attemptId,suppliesFactId,createdCommandId}.Any(x=>!Validation.ValidId(x))
+            if(revision==0) {
+                if(at!=default(RuleTime)||kitId!=""||attemptId!=""||suppliesFactId!=""||createdCommandId!=""
+                    ||!CampfireInfiltrationProfile.MatchesIssue(id,actorId,recipeId,vialId))
+                    throw new ArgumentException("Invalid issued starting poison provenance.");
+            } else if(new[]{id,actorId,recipeId,vialId,kitId,attemptId,suppliesFactId,createdCommandId}.Any(x=>!Validation.ValidId(x))
                 ||!CampfirePoisonProfile.IsPreparedRecipe(recipeId)||revision<1||at!=new RuleTime(CampfirePoisonProfile.WatchSeconds))
                 throw new ArgumentException("Invalid physical prepared poison provenance.");
             Id=id;ActorId=actorId;RecipeId=recipeId;VialId=vialId;KitId=kitId;AttemptId=attemptId;
@@ -140,7 +145,7 @@ namespace Decennium.Foundation
         public SourcePoisonRestAttempt Active=>Attempts.SingleOrDefault(x=>x.Status==RestIntervalStatus.Active);
         public RuleTime? BeneficialCompletedAt=>Attempts.SingleOrDefault(x=>x.Status==RestIntervalStatus.Completed)?.EndedAt;
         public bool SuppliesConsumed=>BeneficialCompletedAt.HasValue;
-        public bool PreparationOpen=>EntryCommandId==""&&!SuppliesConsumed&&!Attempts.Any(x=>x.Status==RestIntervalStatus.Interrupted&&x.EndedAt>default(RuleTime));
+        public bool PreparationOpen=>EntryCommandId==""&&!Doses.Any(d=>d.IsIssued)&&!SuppliesConsumed&&!Attempts.Any(x=>x.Status==RestIntervalStatus.Interrupted&&x.EndedAt>default(RuleTime));
         public bool EnemiesLocal=>EntryCommandId!="";
         public SourcePoisonRecord(string ownerId,string sourceBindingId,string sourceRevision,
             IEnumerable<SourcePoisonRestAttempt> attempts=null,IEnumerable<SourcePreparedPoisonDose> doses=null,

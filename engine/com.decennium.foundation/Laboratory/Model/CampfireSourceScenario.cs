@@ -58,6 +58,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateShelterPolicy(seed).EnableCampfireRampart();
         public static TestOnlySharedWorldPolicy CreateBastionPolicy(uint seed=1)
             =>CreateRampartPolicy(seed).EnableCampfireBastion();
+        public static TestOnlySharedWorldPolicy CreateInfiltrationPolicy(uint seed=1)
+            =>CreateBastionPolicy(seed).EnableCampfireInfiltration();
         public static TestOnlySharedWorldPolicy CreateTeamPolicy(uint seed=1)
             =>CreateShadePolicy(seed).EnableCampfireTeam();
         public static TestOnlySharedWorldPolicy CreateShadePolicy(uint seed=1)
@@ -101,6 +103,13 @@ namespace Decennium.Foundation.Laboratory
         private bool sourceCampfire;
         private bool coordinatedCampfire;
         private bool medicCampfire;
+        internal TestOnlySharedWorldPolicy EnableCampfireInfiltration()
+        {
+            if(initializationStarted||!ContentFingerprint.StartsWith(CampfireBastionProfile.Prefix,StringComparison.Ordinal))
+                throw new InvalidOperationException("Infiltration requires the complete Bastion profile.");
+            ContentFingerprint=CampfireInfiltrationProfile.Prefix+TestOnlyContentManifest.Hash(ContentFingerprint+"|"+CampfireInfiltrationProfile.Binding);
+            return this;
+        }
         internal TestOnlySharedWorldPolicy EnableCampfireMedic()
         {
             if(initializationStarted||!wardCampfire||!ContentFingerprint.StartsWith(CampfireWardProfile.Prefix,StringComparison.Ordinal))
@@ -207,7 +216,9 @@ namespace Decennium.Foundation.Laboratory
             if(sourceCampfireBlessing)s.SourceBlessing=new SourceBlessingRecord(CampfireSourceRosterContent.Paladin,
                 "paladin-oaths",s.CampfireGenesis.Sources.Single(x=>x.Id=="paladin-oaths").Revision);
             if(sourceCampfirePoison)s.SourcePoison=new SourcePoisonRecord(CampfireSourceRosterContent.Thief,
-                "thief",s.CampfireGenesis.Sources.Single(x=>x.Id=="thief").Revision);
+                "thief",s.CampfireGenesis.Sources.Single(x=>x.Id=="thief").Revision,
+                doses:CampfireInfiltrationProfile.IsSelected(s)
+                    ?Enumerable.Range(0,3).Select(CampfireInfiltrationProfile.IssuedDose):null);
             if(sourceCampfireOverwatch)InitializeSourceOverwatch(s);
             if(sourceCampfireHazard)s.SourceHazard=new SourceCampfireHazardRecord();
             if(sourceCampfireDivineSmite)s.SourceDivineSmite=new SourceDivineSmiteRecord(CampfireSourceRosterContent.Cleric,

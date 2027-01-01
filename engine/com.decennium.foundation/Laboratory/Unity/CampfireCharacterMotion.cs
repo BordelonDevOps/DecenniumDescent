@@ -83,6 +83,8 @@ namespace Decennium.Foundation.Laboratory
             private readonly Transform[] bones;
             private readonly Quaternion[] rest;
             private Vector3 previous;
+            private float previousYaw;
+            private Vector3 stepDirection=Vector3.forward;
             private BootContact leftBoot,rightBoot;
             private Vector3 lastLeft,lastRight;
             private bool canLand,landing,leftFirst;
@@ -166,6 +168,7 @@ namespace Decennium.Foundation.Laboratory
                 down=body.Dead||body.Hp<=0||prone;
                 if(!replacement)return;
                 previous=body.Root.position;
+                previousYaw=body.Root.eulerAngles.y;
                 canLand=landing=false;
                 leftBoot=rightBoot=default;
                 fall=down?1:0;cycle=stride=drive=shouldered=runBlend=impulse=0;
@@ -318,6 +321,10 @@ namespace Decennium.Foundation.Laboratory
                 // creeping. The planted boot still tracks distance one-for-one.
                 var run=new Vector3(side*(.085f+.014f*lift-.006f*sneak),
                     .06f+lift*Mathf.Lerp(.057f-.015f*sneak,dwarf?.132f:.148f,flight),Period*travel);
+                // Shorten the inside reach during the crossover. Keep each
+                // knee on its own side while the supporting ankle stays planted.
+                run.x+=Mathf.Clamp(run.z*stepDirection.x,-.05f,.05f);
+                run.z*=stepDirection.z;
                 var foot=Vector3.Lerp(idle,run,stride);
                 if(landing){
                     // Finish the current swing, then transfer weight and bring
@@ -371,7 +378,12 @@ namespace Decennium.Foundation.Laboratory
             public void Pose(float now,float dt,bool sight=false)
             {
                 Vector3 position=body.Root.position;
-                float travel=Vector3.Distance(previous,position)/Mathf.Max(.1f,frame.lossyScale.y*unit);
+                var delta=position-previous;
+                float travel=delta.magnitude/Mathf.Max(.1f,frame.lossyScale.y*unit);
+                // During a pivot the hips turn through a short backward or
+                // lateral step. Never infer foot travel from the future route.
+                stepDirection=body.PivotAngle!=0&&travel>.00001f
+                    ?body.Root.InverseTransformDirection(delta.normalized):Vector3.forward;
                 previous=position;
                 // Never integrate stalled frame time into the acceleration curve.
                 float tick=Mathf.Clamp(dt,0,.07f);
@@ -386,17 +398,26 @@ namespace Decennium.Foundation.Laboratory
                 // through stance so the first push does not drag a rear toe
                 // a full contact length. Never rephase a moving character.
                 if(drive==0&&pace>0&&stride==0){
-                    cycle=thief?.34f:dwarf?.20f:soldier?.16f:.19f;
+                    cycle=Mathf.Abs(body.PivotAngle)>100?(body.PivotAngle>0?.09f:.59f)
+                        :thief?.34f:dwarf?.20f:soldier?.16f:.19f;
                     leftBoot=rightBoot=default;
                 }
                 runBlend=Mathf.MoveTowards(runBlend,down?0:Ease(speed,.72f,1.8f),tick*5);
-                cycle=Mathf.Repeat(cycle+travel/Period,1);
+                // A sharp turn travels little distance at the hips. Include
+                // the arc of the turning leg so its boot lands in time to
+                // support the body before the old planted heel must release.
+                float yaw=body.Root.eulerAngles.y;
+                float angle=Mathf.Abs(Mathf.DeltaAngle(previousYaw,yaw))*Mathf.Deg2Rad;
+                previousYaw=yaw;
+                float arc=body.Striding&&travel>0&&!down
+                    ?.255f*angle*Mathf.InverseLerp(75,128,Mathf.Abs(body.PivotAngle)):0;
+                cycle=Mathf.Repeat(cycle+(travel+arc)/Period,1);
                 float change=pace-drive;
                 impulse=Mathf.Lerp(impulse,change,1-Mathf.Exp(-tick*13));
                 drive=Mathf.MoveTowards(drive,pace,tick*(change>0?8:5.8f));
                 stride=Ease(drive,0,1);
-                float pivot=down?0:body.Pivot*(1-stride);
-                float turn=body.Turn*stride+pivot;
+                float pivot=down?0:body.Pivot*(1-.5f*stride);
+                float turn=Mathf.Clamp(body.Turn*stride+pivot,-1,1);
                 alert=Mathf.MoveTowards(alert,PreContact?0:1,tick*2.4f);
                 float ready=Ease(alert,0,1);
                 fall=Mathf.MoveTowards(fall,down?1:0,tick*(down?1.68f:1.35f));
@@ -525,15 +546,16 @@ namespace Decennium.Foundation.Laboratory
                 float releaseStep=grounded?tick*.92f:0;
                 Vector3 left=Step(ref leftBoot,-1,cycle,lunge,fallen,walking,releaseStep,out var ankleL);
                 Vector3 right=Step(ref rightBoot,1,Mathf.Repeat(cycle+.5f,1),lunge,fallen,walking,releaseStep,out var ankleR);
+                // Let the free boot open into the turn without displacing
+                // a supporting heel. Capture these actual targets for recovery.
+                if(pivot>0&&!rightBoot.grounded)right+=new Vector3(.022f,.034f,.036f)*pivot;
+                else if(pivot<0&&!leftBoot.grounded)left+=new Vector3(-.022f,.034f,.036f)*-pivot;
                 canLand=walking&&!landing;
                 if(canLand){
                     lastLeft=frame.TransformPoint(left*unit);
                     lastRight=frame.TransformPoint(right*unit);
                 }
-                // The inside foot steps around while the other knee takes
-                // the weight. Do this before solving the two leg chains.
-                if(pivot>0)right+=new Vector3(.022f,.056f,.045f)*pivot;
-                else if(pivot<0)left+=new Vector3(-.022f,.056f,.045f)*-pivot;
+
                 // Longer lead step, rear toe still on the ground. The feet
                 // settle before contact and stay planted through compression.
                 left+=new Vector3(-.016f,0,.162f)*plant*(1-fallen);

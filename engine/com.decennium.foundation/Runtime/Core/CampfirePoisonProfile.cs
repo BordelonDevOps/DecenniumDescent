@@ -85,13 +85,17 @@ namespace Decennium.Foundation
                 Check(new[]{attempt.KitId}.Concat(attempt.VialIds).All(id=>s.PortableEquipment.Any(x=>x.Id==id)
                     &&s.CampfireGenesis.Allocations.Any(x=>x.Kind=="PhysicalItem"&&x.ActorId==OwnerId&&x.ParentId==id)),"Preparation physical claim has no actual issued asset.");
             }
-            var completed=record.Attempts.SingleOrDefault(x=>x.Status==RestIntervalStatus.Completed);
-            Check(record.Doses.Count==(completed==null?0:3),"Prepared stock requires exactly one completed rest and three contents.");
-            Check(record.Doses.Select(x=>x.RecipeId).Distinct(StringComparer.Ordinal).Count()==record.Doses.Count
-                &&record.Doses.Select(x=>x.VialId).Distinct(StringComparer.Ordinal).Count()==record.Doses.Count,"Duplicate selected recipe or filled vial.");
-            foreach(var dose in record.Doses)Check(dose.ActorId==OwnerId&&dose.AttemptId==completed.Id&&dose.KitId==KitId&&dose.SuppliesFactId==SuppliesFactId
-                &&dose.CreatedCommandId==completed.EndCommandId&&dose.Revision==completed.EndRevision&&dose.At==completed.EndedAt
-                &&dose.VialId==VialIds[Recipes.ToList().IndexOf(dose.RecipeId)],"Poison contents lost actual completed-rest provenance.");
+            if(CampfireInfiltrationProfile.IsSelected(s)) {
+                CampfireInfiltrationProfile.ValidateIssuedStock(s);
+            } else {
+                var completed=record.Attempts.SingleOrDefault(x=>x.Status==RestIntervalStatus.Completed);
+                Check(record.Doses.Count==(completed==null?0:3),"Prepared stock requires exactly one completed rest and three contents.");
+                Check(record.Doses.Select(x=>x.RecipeId).Distinct(StringComparer.Ordinal).Count()==record.Doses.Count
+                    &&record.Doses.Select(x=>x.VialId).Distinct(StringComparer.Ordinal).Count()==record.Doses.Count,"Duplicate selected recipe or filled vial.");
+                foreach(var dose in record.Doses)Check(!dose.IsIssued&&dose.ActorId==OwnerId&&dose.AttemptId==completed.Id&&dose.KitId==KitId&&dose.SuppliesFactId==SuppliesFactId
+                    &&dose.CreatedCommandId==completed.EndCommandId&&dose.Revision==completed.EndRevision&&dose.At==completed.EndedAt
+                    &&dose.VialId==VialIds[Recipes.ToList().IndexOf(dose.RecipeId)],"Poison contents lost actual completed-rest provenance.");
+            }
             if(record.EnemiesLocal) {
                 var entry=Receipt(s,record.EntryCommandId,record.EntryRevision);
                 Check((approach?entry!=null&&s.SourceApproach.Entry!=null&&record.EntryCommandId==s.SourceApproach.Entry.CommandId&&record.EntryRevision==s.SourceApproach.Entry.Revision&&record.EntryAt==s.SourceApproach.Entry.At:entry?.Kind==CommandKind.BeginFixedEncounter)&&record.EntryRevision<=s.Revision&&record.EntryAt<=s.RuleClock&&record.Active==null

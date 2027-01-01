@@ -9,6 +9,6 @@ namespace Decennium.Foundation
         public const string Binding = "CAMPFIRE_BASTION_V1|mercy-triage|hold-approach|support-step";
 
         public static bool IsSelected(Snapshot s) => CampfireCompletionProfile.IsSelected(s)
-            && s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal);
+            && (s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal) || CampfireInfiltrationProfile.IsSelected(s));
     }
 }
