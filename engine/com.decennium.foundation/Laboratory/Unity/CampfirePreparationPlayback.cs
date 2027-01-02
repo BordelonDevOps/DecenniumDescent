@@ -83,6 +83,7 @@ namespace Decennium.Foundation.Laboratory
             if(partyTakeoverFrame==Time.frameCount||CombatLogOwnsInput||LoadingEncounter)return;
             partyTakeoverFrame=Time.frameCount;
             intentGeneration++;
+            if(firePrompt!=null){CancelNavigation();SetPresentationHint("Movement cancelled.");return;}
             bool queued=partyStartQueued;
             if(queued)QueuePartyStart(false);
             bool takeover=ChoosingPartySetup||partyAuto;

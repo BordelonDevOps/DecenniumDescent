@@ -3,9 +3,74 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Decennium.Foundation.Laboratory
 {
+    /// <summary>One deliberate fire decision for the exact displayed state. This is a
+    /// HUD interlock, never a damage prediction or an alternative movement rule.</summary>
+    public sealed partial class CampfireAmbushView
+    {
+        private VisualElement firePrompt;
+        private int closedFireFrame=-1;
+        internal bool FireOwnsInput=>firePrompt!=null||closedFireFrame==Time.frameCount;
+
+        private void DismissFirePrompt()
+        {
+            if(firePrompt==null)return;
+            firePrompt.RemoveFromHierarchy();firePrompt=null;closedFireFrame=Time.frameCount;
+        }
+
+        internal void ConfirmFireEntry(string mover,string intent,Action proceed)
+        {
+            if(firePrompt!=null||panel==null||InputBusy)return;
+            var state=presentation;
+            var actor=selected;
+            var kind=targetingKind;
+            var variant=targetVariant;
+            var mask=firePrompt=Box(panel,"campfire-confirm-entry","fire-confirmation");
+            mask.StretchToParentSize();mask.style.alignItems=Align.Center;
+            mask.style.justifyContent=Justify.FlexEnd;mask.style.paddingBottom=Length.Percent(15);
+            mask.style.backgroundColor=new Color(.02f,.025f,.035f,.28f);
+            var card=Box(mask,"fire-decision","hud-surface");
+            card.style.width=334;card.style.backgroundColor=new Color(.09f,.07f,.065f,.98f);
+            card.style.borderTopWidth=2;card.style.borderTopColor=new Color(1f,.46f,.18f);
+            Text(card,Name(mover)+"   /   "+intent,"party-setup-title");
+            Text(card,"This route enters the campfire. Risk of 1d4 fire damage on entry or at turn start.","party-setup-copy");
+            var row=Box(card,"fire-actions","preparation-playback-buttons");
+            var cancel=AddButton(row,"Cancel   Esc",()=>{
+                if(firePrompt!=mask)return;
+                CancelNavigation();SetPresentationHint("Movement cancelled.");
+            },"command-action");
+            cancel.name="fire-cancel";cancel.style.flexGrow=1;cancel.style.marginRight=8;
+            var confirm=AddButton(row,"Enter fire",()=>{
+                // A detached control, including one from a same-revision restore,
+                // must never approve a replacement route or submit a second time.
+                if(firePrompt!=mask)return;
+                DismissFirePrompt();
+                if(InputBusy||presentation!=state||selected!=actor||targetingKind!=kind||targetVariant!=variant){
+                    CancelNavigation();SetPresentationHint("Movement changed. Choose again.");return;
+                }
+                proceed();
+            },"response-action");
+            confirm.name="fire-confirm";confirm.style.flexGrow=1;
+            cancel.style.unityTextAlign=confirm.style.unityTextAlign=TextAnchor.MiddleCenter;
+            cancel.Focus();
+        }
+
+        // Listed steps, accepted Command Step responses, Reposition and Cunning
+        // Movement can bypass point-and-click.
+        private bool EntersFire(Command c)
+        {
+            if(!CampfireHazardProfile.IsSelected(presentation)||presentation.Encounter==null)return false;
+            // CunningPath expressly forbids intermediate fire, so a stale or
+            // unavailable Cunning preview cannot defeat the endpoint check.
+            return (c.Kind==CommandKind.UseCunningMovement||c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.TacticalRepositionStep
+                ||c.Kind==CommandKind.RespondCommandStep&&c.Combat?.Choice==true)
+                &&CampfireHazardProfile.IsCell(presentation,c.X,c.Y);
+        }
+    }
+
     /// <summary>Presentation route intent over the accepted source128 grid. Prospective
     /// cells are geometry hints; every submitted step is a fresh, admitted native option.</summary>
     public sealed class CampfirePointAndClick : MonoBehaviour
@@ -23,6 +88,9 @@ namespace Decennium.Foundation.Laboratory
             if(Active&&view!=null&&view.InputBusy)stopAfterCommit=true;
         }
         private readonly List<Vector2Int> planned=new List<Vector2Int>();
+        // Only the remaining cells of a deliberately approved route. No native
+        // command, option or reaction is cached or reused by the path planner.
+        private readonly List<Vector2Int> approvedFireRoute=new List<Vector2Int>();
         public bool Active { get; private set; }
         public string Status { get; private set; }="";
         public string MovingActor=>actor??"";
@@ -62,6 +130,7 @@ namespace Decennium.Foundation.Laboratory
         }
         public void Cancel(string reason="")
         {
+            approvedFireRoute.Clear();
             Active=false;firstRequest=-1;firstClock=null;stopAfterCommit=false;actor=null;turnId=null;target=null;waitingMove=null;planned.Clear();
             if(!string.IsNullOrEmpty(reason)){view?.StopTargetedApproach();Hint(reason);}
         }
@@ -108,6 +177,42 @@ namespace Decennium.Foundation.Laboratory
         private void StartRoute(Snapshot s)
         {
             if(!(ordinary&&s.WorldTraversals.Any(x=>x.ActorId==actor))&&!Plan(s)){Cancel(NoRouteMessage());return;}
+            if(NeedsFireDecision(s))return;
+            FollowRoute(s);
+        }
+
+        internal static bool EntersFire(Snapshot s,List<Vector2Int> cells,int allowance)
+        {
+            if(!CampfireHazardProfile.IsSelected(s)||s.Encounter==null)return false;
+            for(int i=0;i<cells.Count&&i<allowance;i++)
+                if(CampfireHazardProfile.IsCell(s,cells[i].x,cells[i].y))return true;
+            return false;
+        }
+
+        private bool NeedsFireDecision(Snapshot s)
+        {
+            if(approvedFireRoute.Count!=0&&approvedFireRoute.SequenceEqual(planned))return false;
+            approvedFireRoute.Clear();
+            // A changed plan may add danger after an interruption. Ask again
+            // before dispatching any step along the new hazardous route.
+            if(!EntersFire(s,planned,Math.Max(1,PlannedAllowance)))return false;
+            Active=false;
+            var exact=planned.ToArray();
+            string mover=actor,foe=target;
+            string intent=target==null?"Move to "+destination.x+", "+destination.y:"Approach "+CampfireAmbushView.Name(target);
+            view.ConfirmFireEntry(mover,intent,()=>{
+                if(!isActiveAndEnabled||view.Snapshot!=s||actor!=mover||target!=foe
+                    ||!view.CanIssueWorldIntent||!Plan(s)||!planned.SequenceEqual(exact)){
+                    Cancel("Route changed. Choose again.");return;
+                }
+                approvedFireRoute.AddRange(exact);
+                FollowRoute(s);
+            });
+            return true;
+        }
+
+        private void FollowRoute(Snapshot s)
+        {
             Active=true;Hint(target==null?"Moving · Esc to stop":view.IsTargeting?"Approaching · attack checked in reach · Esc to stop":"Approaching · choose an attack in reach");
             // Ground input already has a fresh, validated path. Dispatch through
             // the ordinary gates now, without a second search on the next frame.
@@ -204,6 +309,7 @@ namespace Decennium.Foundation.Laboratory
             hint=found?RouteHint(s,mover,path,outside,targetId!=null,out budgetSteps)
                 :view.AvailableOptions.Any(c=>c.Kind==(outside?CommandKind.BeginWorldStep:CommandKind.TacticalStep))
                     ?"No route to this position":view.MovementBudgetHint();
+            if(found&&EntersFire(s,path,budgetSteps))hint+="\nFire · 1d4 on contact";
             return found;
         }
 
@@ -243,6 +349,16 @@ namespace Decennium.Foundation.Laboratory
         private static bool FindPath(Snapshot s,string mover,string targetId,Vector2Int goal,bool outside,IReadOnlyList<Command> available,List<Vector2Int> path)
         {
             path.Clear();
+            // Prefer a safe path, even if the shortest unsafe path is a step
+            // shorter. A deliberate click on the fire remains a legal destination.
+            bool avoid=!outside&&CampfireHazardProfile.IsSelected(s)
+                &&(targetId!=null||!CampfireHazardProfile.IsCell(s,goal.x,goal.y));
+            if(avoid&&Search(s,mover,targetId,goal,outside,available,path,true))return true;
+            return Search(s,mover,targetId,goal,outside,available,path,false);
+        }
+
+        private static bool Search(Snapshot s,string mover,string targetId,Vector2Int goal,bool outside,IReadOnlyList<Command> available,List<Vector2Int> path,bool avoidFire)
+        {
             var body=s.Actors.Single(a=>a.Id==mover);
             bool fractional=!outside&&s.WorldTraversals.Any(e=>e.ActorId==mover&&e.DistanceFeet>default(RuleQuantity)&&e.DistanceFeet<new RuleQuantity(5));
             var start=fractional?new Vector2Int(-1,-1):new Vector2Int(body.X,body.Y);
@@ -251,6 +367,7 @@ namespace Decennium.Foundation.Laboratory
             bool Goal(Vector2Int cell)=>foe==null?cell==goal:WorldSpatialQueries.DistanceInCells(cell.x,cell.y,foe.X,foe.Y)==1;
             var first=available.Where(c=>c.Actor==mover&&c.Kind==(outside?CommandKind.BeginWorldStep:CommandKind.TacticalStep))
                 .Select(c=>outside?new Vector2Int(body.X+c.X,body.Y+c.Y):new Vector2Int(c.X,c.Y)).ToArray();
+            var fire=avoidFire?new Vector2Int(CampfireApproachProfile.FireX(s),CampfireApproachProfile.FireY(s)):default;
             var queue=new Queue<Vector2Int>();var previous=new Dictionary<Vector2Int,Vector2Int>();
             queue.Enqueue(start);previous.Add(start,start);
             while(queue.Count>0){
@@ -265,6 +382,7 @@ namespace Decennium.Foundation.Laboratory
                 int goalX=foe==null?goal.x:foe.X,goalY=foe==null?goal.y:foe.Y;
                 foreach(var next in neighbors.OrderBy(p=>WorldSpatialQueries.CardinalDistance(p.x,p.y,goalX,goalY)).ThenBy(p=>p.x).ThenBy(p=>p.y)){
                     if(previous.ContainsKey(next)||here==start&&!first.Contains(next))continue;
+                    if(avoidFire&&next==fire)continue;
                     if(!Floor(s,next.x,next.y)||PreviewOccupied(s,mover,next.x,next.y))continue;
                     if(!outside&&!(fractional&&here==start)&&!PlanarCombatGeometry.NeighborPassesCornerRule(new CombatCell(here.x,here.y),new CombatCell(next.x,next.y),!Floor(s,next.x,here.y),!Floor(s,here.x,next.y)))continue;
                     previous.Add(next,here);queue.Enqueue(next);
@@ -332,6 +450,7 @@ namespace Decennium.Foundation.Laboratory
             } else if(AtAnchor(s,actor,destination.x,destination.y)){Cancel("Destination reached.");return;}
             if(s!=initialPlan||planned.Count==0){
                 if(!Plan(s)){Cancel(NoRouteMessage());return;}
+                if(NeedsFireDecision(s))return;
             }
             var next=planned[0];
             var command=view.AvailableOptions.FirstOrDefault(c=>c.Actor==actor&&MovementCommand(c)&&CommandCell(c,body)==next);
@@ -355,6 +474,7 @@ namespace Decennium.Foundation.Laboratory
             }
             var submitted=after.TacticalMoves.SingleOrDefault(x=>x.ActorId==actor&&x.Revision==after.Revision&&x.Kind==TacticalMoveKind.Ordinary);
             if(submitted==null){Cancel("Movement stopped: no native movement receipt was produced.");return;}
+            if(approvedFireRoute.Count>0)approvedFireRoute.RemoveAt(0);
             waitingMove=submitted.Id;SubmittedSteps++;earliestStep=Time.unscaledTime+(CampfireScoutedProfile.IsSelected(after)?.08f:.25f);
         }
     }

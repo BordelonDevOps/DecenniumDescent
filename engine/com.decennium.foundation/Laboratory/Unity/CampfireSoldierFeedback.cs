@@ -58,6 +58,8 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
+        internal bool ShotSelected(Command option)=>option!=null&&ReferenceEquals(heldPreview,option);
+
         internal void MarkShotPreview(Command option)
         {
             heldPreview=option;
@@ -291,6 +293,15 @@ namespace Decennium.Foundation.Laboratory
             else if(blocked)text="Paladin · Shield block vs "+Name(hit.AttackerId);
             string detail="<b>"+Name(hit.AttackerId)+" · "+MeleeWeaponLabel(facts?.Source)
                 +(backstab&&sneak?" · Backstab":"")+" → "+Name(hit.TargetId)+"</b>\n"+DefenseRollText(hit.Attack,blocked,guard);
+            // Only describe public rules on an already visible, resolved attack.
+            // Never expose a particular observer's Hide result or episode state.
+            if(hit.Revision==after.Revision&&(hit.TargetId==CampfireSourceRosterContent.Thief
+                ||hit.AttackerId==CampfireSourceRosterContent.Thief)&&SourceThiefRules.Vanished(before)){
+                if(hit.TargetId==CampfireSourceRosterContent.Thief)
+                    detail+="\nVanish · Enemies can strike a known square without disadvantage from invisibility.";
+                if(hit.AttackerId==CampfireSourceRosterContent.Thief)
+                    detail+="\nVanish · No automatic advantage against a foe who knew your location. Hide is a separate check.";
+            }
             if(defended){
                 int cover=defense.CoverBonus;
                 bool guarded=TestOnlyClubAttackPolicy.ActiveStance(before,hit.TargetId)?.Kind==CombatStance.Guarded;

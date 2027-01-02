@@ -196,7 +196,12 @@ namespace Decennium.Foundation.Laboratory
                 if(s.WorldIntervals.Any(i=>i.ActorId==actor&&i.ActionSpent))return "Already used this turn’s Action.";
                 if(CampfireMedicProfile.Remaining(s)==0)return "No healer’s kit charges left.";
                 if(native=="TraumaKitInaccessible")return "The healer’s kit must be within reach.";
-                if(native=="TraumaFreeHandRequired")return "Free one hand to use the healer’s kit.";
+                if(native=="TraumaFreeHandRequired"){
+                    bool dying=s.Lives.Any(l=>l.ActorId!=actor&&CampfireSourceScenario.Party.Contains(l.ActorId)
+                        &&l.Hp==0&&!l.Dead&&!l.Stable);
+                    return dying?"Needs a free hand and a clear path to a dying ally within 5 ft."
+                        :"No dying ally. Use healing for injured or stable allies. Aid also requires a free hand.";
+                }
                 if(native=="TraumaRequiresStationaryAccess")return "Finish moving before using the kit.";
                 return "Move beside a dying ally. Stable companions need healing instead.";
             }
@@ -364,7 +369,7 @@ namespace Decennium.Foundation.Laboratory
                     :"Three pulses over three turns.";
                 return pulses+" "+purpose;
             }
-            if(kind==CommandKind.UseVanish)return "Become Invisible until the end of your next turn. Attacking, dealing damage or forcing a save ends it. Your location may remain known.";
+            if(kind==CommandKind.UseVanish)return "Invisible through your next turn. Enemies can still strike a known square. Move unseen or use Hide. Attacking, dealing damage or forcing a save ends Vanish.";
             if(kind==CommandKind.UseCunningMovement)return "Slip through hostile spaces without opportunity attacks. Finish on a vacant tile within half Speed.";
             if(kind==CommandKind.PrepareOverwatch)return "Set a 15 ft zone for combat. Reserves your first Bonus Action. Moving before combat clears the plan.";
             if(kind==CommandKind.CancelPreparedOverwatch)return "Release the zone and your reserved Bonus Action.";

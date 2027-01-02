@@ -197,6 +197,26 @@ namespace Decennium.Foundation.Laboratory
         }
 
         public void ClearWorldPointerHint(){if(worldPointerHint!=null)worldPointerHint.style.display=DisplayStyle.None;}
+        // Retain a deliberate choice only while it is still offered. Otherwise
+        // suggest wounded companions, never manufacture or submit a selection.
+        private static Command SuggestMercy(Snapshot state,Command[] offered)
+        {
+            var last=state.MercySelections.LastOrDefault(x=>x.Offer.SourceActorId==offered[0].Actor
+                &&x.Offer.CalendarId==state.WorldSchedule.Id);
+            if(last!=null&&last.BeneficiaryIds.Count>0){
+                var same=offered.FirstOrDefault(c=>c.MercySelection.BeneficiaryIds.SequenceEqual(last.BeneficiaryIds));
+                if(same!=null)return same;
+            }
+            return offered.OrderByDescending(c=>c.MercySelection.BeneficiaryIds.Sum(id=>MissingHealth(state,id)))
+                .ThenByDescending(c=>c.MercySelection.BeneficiaryIds.Count).First();
+        }
+
+        private static long MissingHealth(Snapshot state,string id)
+        {
+            var life=state.Lives.Single(x=>x.ActorId==id);
+            return Math.Max(0,life.MaximumHp-life.Hp);
+        }
+
         private void BuildMercyPicker(Command[] commands)
         {
             // This mandatory response owns the fixed banner, outside the action
@@ -212,7 +232,7 @@ namespace Decennium.Foundation.Laboratory
                 AddButton(controls,"Give Mercy to "+Name(recipients[0]),()=>ExecuteFromHud(grant),"response-action").name="mercy-grant";
             }else if(recipients.Length>1){
                 int limit=commands.Max(c=>c.MercySelection.BeneficiaryIds.Count);
-                var selectedIds=new HashSet<string>();
+                var selectedIds=new HashSet<string>(SuggestMercy(presentation,commands).MercySelection.BeneficiaryIds);
                 var toggles=new Dictionary<string,Toggle>();
                 Command Match()=>commands.FirstOrDefault(c=>selectedIds.SetEquals(c.MercySelection.BeneficiaryIds));
                 var confirm=AddButton(controls,"",()=>{
@@ -235,6 +255,7 @@ namespace Decennium.Foundation.Laboratory
                     if(toggles.Count%2==0)row=Box(responseBanner,"mercy-row-"+toggles.Count/2,"mercy-row");
                     var toggle=new Toggle {text=Name(id),name="mercy-pick-"+id};
                     toggle.AddToClassList("mercy-recipient");
+                    toggle.SetValueWithoutNotify(selectedIds.Contains(id));
                     toggle.RegisterValueChangedCallback(e=>{
                         if(e.newValue)selectedIds.Add(id);else selectedIds.Remove(id);
                         UpdateChoice();
@@ -249,6 +270,86 @@ namespace Decennium.Foundation.Laboratory
                 AddButton(controls,caption,()=>ExecuteFromHud(skip),"mercy-skip").name="mercy-skip";
             }
         }
+        // These are display preferences over the current offer. An actual command
+        // remains necessary even at full HP. No healing, cure or roll is simulated.
+        private static Command[] RankSmiteChoices(Snapshot state,Command[] choices)
+        {
+            var health=state.Lives.Where(x=>CampfireSourceScenario.Party.Contains(x.ActorId))
+                .ToDictionary(x=>x.ActorId);
+            return choices.OrderByDescending(c=>c.SmiteHealing.Allocations.Count(p=>health[p.TargetId].Hp==0))
+                .ThenByDescending(c=>c.SmiteHealing.Allocations.Sum(p=>Math.Min(p.Points,
+                    health[p.TargetId].MaximumHp-health[p.TargetId].Hp)))
+                .ThenBy(c=>c.SmiteHealing.Allocations.Count).ToArray();
+        }
+
+        private void BuildSmitePicker(VisualElement parent,Command[] choices)
+        {
+            var ordered=RankSmiteChoices(presentation,choices);
+            string Caption(Command c)=>string.Join("    ",c.SmiteHealing.Allocations.Select(p=>Name(p.TargetId)+" "+p.Points));
+            var first=ordered[0];
+            bool full=first.SmiteHealing.Allocations.All(p=>MissingHealth(presentation,p.TargetId)==0);
+            Text(parent,full?"Full health · assign remaining points":"Suggested split · healing points","mercy-help");
+            AddButton(parent,full?"Assign · "+Caption(first):"Heal · "+Caption(first),()=>ExecuteFromHud(first),"response-action").name="smite-suggest";
+            if(ordered.Length==1)return;
+            var other=new Foldout{text="Other allocations  ("+(ordered.Length-1)+")",value=false};
+            other.AddToClassList("action-group");parent.Add(other);
+            foreach(var command in ordered.Skip(1))
+                AddButton(other,Caption(command),()=>ExecuteFromHud(command),"command-action");
+        }
+
+        private void BuildInvocationPicker(VisualElement parent,Command[] choices)
+        {
+            var ids=choices.SelectMany(c=>c.DivineInvocation.TargetIds).Distinct().ToArray();
+            int limit=choices.Max(c=>c.DivineInvocation.TargetIds.Count);
+            var suggested=choices.OrderByDescending(c=>c.DivineInvocation.TargetIds.Sum(id=>MissingHealth(presentation,id)))
+                .ThenBy(c=>c.DivineInvocation.TargetIds.Count).First();
+            var picked=new HashSet<string>(suggested.DivineInvocation.TargetIds);
+            var toggles=new Dictionary<string,Toggle>();
+            var help=Text(parent,"","mercy-help");
+            var buttons=Box(parent,"invoke-choices","invoke-choices");
+            VisualElement row=null;
+            foreach(var id in ids){
+                if(toggles.Count%2==0)row=Box(parent,"invoke-row-"+toggles.Count/2,"mercy-row");
+                var life=presentation.Lives.Single(x=>x.ActorId==id);
+                var toggle=new Toggle {text=Name(id)+"  "+life.Hp+"/"+life.MaximumHp,name="invoke-"+id};
+                toggle.AddToClassList("mercy-recipient");
+                toggle.SetValueWithoutNotify(picked.Contains(id));
+                toggles.Add(id,toggle);row.Add(toggle);
+                toggle.RegisterValueChangedCallback(e=>{
+                    if(e.newValue)picked.Add(id);else picked.Remove(id);
+                    RefreshChoices();
+                });
+            }
+            buttons.BringToFront();
+            void RefreshChoices(){
+                help.text="Allies  "+picked.Count+" / "+limit+"    ·    3 RP    ·    2 Conviction";
+                foreach(var item in toggles){
+                    bool on=picked.Contains(item.Key);
+                    item.Value.EnableInClassList("chosen",on);
+                    item.Value.SetEnabled(on||choices.Any(c=>c.DivineInvocation.TargetIds.Contains(item.Key)
+                        &&picked.IsSubsetOf(c.DivineInvocation.TargetIds)));
+                }
+                buttons.Clear();
+                var exact=choices.Where(c=>picked.SetEquals(c.DivineInvocation.TargetIds)).ToArray();
+                if(exact.Length==0){Text(buttons,"Choose recipients to continue.","mercy-help");return;}
+                Foldout cures=null;
+                foreach(var c in exact.OrderBy(c=>c.DivineInvocation.CurePreference!=RadianceCurePreference.None)){
+                    var request=c.DivineInvocation;
+                    if(request.CurePreference==RadianceCurePreference.None){
+                        AddButton(buttons,"Heal selected",()=>ExecuteFromHud(c),"response-action").name="invoke-heal";
+                    }else{
+                        if(cures==null){
+                            cures=new Foldout{text="Heal and attempt a cure",value=exact.All(x=>x.DivineInvocation.CurePreference!=RadianceCurePreference.None)};
+                            cures.AddToClassList("action-group");buttons.Add(cures);
+                        }
+                        AddButton(cures,Name(request.CureTargetId)+" · "+Readable(request.CurePreference.ToString()),
+                            ()=>ExecuteFromHud(c),"command-action");
+                    }
+                }
+            }
+            RefreshChoices();
+        }
+
         private static string CardSection(CommandKind kind)
         {
             if(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow||kind==CommandKind.ReleaseMeleeGrip)return "WEAPONS";
@@ -325,7 +426,7 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var command in options){
                     var intent=CampfireActionPresentationCatalog.Intent(command);
                     if(intent.Kind!=kind||intent.Actor!=selected||intent.Target!=target||Variant(command)!=mode)continue;
-                    caption=(command.Kind==CommandKind.DeclareCampfireOpening?"Declare opening":"Click to "+(kind==CommandKind.AttackMeleeWeapon?"strike":"shoot"))+" · "+Name(target);
+                    caption=(command.Kind==CommandKind.DeclareCampfireOpening?"Declare opening":CampfireCommanderProfile.IsSelected(presentation)?"Click to aim":"Click to "+(kind==CommandKind.AttackMeleeWeapon?"strike":"shoot"))+" · "+Name(target);
                     if(AttackRollAction(kind,presentation))caption=ShotPointer(command,caption);
                     return true;
                 }
@@ -751,8 +852,9 @@ namespace Decennium.Foundation.Laboratory
             if(valid&&AttackRollAction(targetingKind.Value,presentation)){
                 pointerCaption=ShotPointer(option,pointerCaption,out var forecast);
                 string verb=targetingKind==CommandKind.AttackMeleeWeapon?"strike":targetingKind==CommandKind.UseDivineSmite?"cast":"fire";
-                string instruction=(heldPreview!=null?"Click again to ":"Click to ")+verb;
-                if(heldPreview!=null)pointerCaption+="\n<color=#9ee7cc><b>"+instruction+"</b></color>";
+                bool confirm=ArmedShot!=null;
+                string instruction=heldPreview!=null?"Click again to "+verb:confirm?"Click to aim":"Click to "+verb;
+                if(confirm)pointerCaption+="\n<color=#9ee7cc><b>"+instruction+"</b></color>";
                 if(forecast?.Exact==true){
                     string color=forecast.Disadvantage?"#ffb37c":forecast.Advantage?"#8be9c4":"#ffe3a7";
                     hint="<color="+color+"><b><size=15>"+OddsSummary(forecast)+"</size></b></color>\n"

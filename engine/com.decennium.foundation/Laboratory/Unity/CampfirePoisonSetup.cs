@@ -43,11 +43,18 @@ namespace Decennium.Foundation.Laboratory
                 ||s.Encounter==null||!s.InventoryCombat||!s.Lives.Any(l=>l.ActorId==selected&&!l.Dead&&l.Hp>0))return;
             var planned=CampfireCoordination.BackstabPlan(s);
             bool vanished=SourceThiefRules.Vanished(s);
-            string state=vanished?"Invisible · Vanish":SourceThiefRules.AttemptedHide(s)?"Hide attempted":"Thief";
+            bool attempted=SourceThiefRules.AttemptedHide(s);
+            string state=vanished?"Invisible":"Thief";
+            if(attempted)state+=" · Hide attempted";
             int wait=SourceThiefRules.CunningRecharge(s);
-            string follow=planned!=null?"Backstab planned · Strike on your turn"
-                :vanished?"Attack breaks Vanish"
-                :wait>0?"Cunning Movement · "+wait+" to recharge":"Cunning Movement · Charged";
+            string follow=wait>0?"Cunning Movement · "+wait+" to recharge":"Cunning Movement · Charged";
+            if(planned!=null)follow="Backstab planned · Strike on your turn";
+            else if(vanished){
+                bool move=options.Any(c=>c.Kind==CommandKind.TacticalStep);
+                bool hide=options.Any(c=>c.Kind==CommandKind.Hide);
+                follow=move?(hide?"Move unseen or use Hide":"Move unseen · Attack ends Vanish")
+                    :hide?"Hide to conceal your position":"Known squares can still be hit";
+            }
             thiefPlan.text=state+"  ·  "+DosesLeft+(DosesLeft==1?" spare dose":" spare doses")+"\n"+follow;
             thiefPlan.style.color=vanished?new UnityEngine.Color(.61f,.88f,1f)
                 :new UnityEngine.Color(.83f,.88f,.69f);

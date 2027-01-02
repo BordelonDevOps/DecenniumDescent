@@ -55,30 +55,40 @@ namespace Decennium.Foundation.Tests
                 }
                 throw new Exception("Unfinished Thief staging");
             }
-            void Stage(uint fixture,bool west=false,bool legacy=false)
+            void Stage(uint fixture,bool west=false,bool legacy=false,bool infiltration=false)
             {
                 // The established Feint seeds give both high and low native task
                 // rolls. No state, actor pose, dice or initiative is substituted.
                 seed=fixture;
-                policy=legacy?CampfireSourceScenario.CreateTacticalPolicy(seed):CampfireSourceScenario.CreateCoordinatedPolicy(seed);
+                policy=infiltration?CampfireSourceScenario.CreateInfiltrationPolicy(seed)
+                    :legacy?CampfireSourceScenario.CreateTacticalPolicy(seed):CampfireSourceScenario.CreateCoordinatedPolicy(seed);
                 sim=new Simulation(policy,policy.Initial(),ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix);
                 Play(Find(thief,CommandKind.BeginCampfireApproach));
                 if(west){Walk(4,3);Walk(1,3);Walk(1,8);Walk(3,8);}
                 else{Walk(9,2);Walk(9,7);}
+                if(infiltration)ShadeWalk(policy,sim,paladin,"SEEEEEENNNNN");
                 Play(Find(thief,CommandKind.DeclareCampfireOpening,c=>c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon
                     &&c.CampfireOpening.Intent.Target==""));
                 Play(Find(thief,CommandKind.DiscardCampfireOpening));
                 Guard(thief);
                 Require(sim.Capture().Encounter.CurrentActor==thief,"Expected the real Thief start.");
             }
-            void NextThief(string moveObserver=null)
+            void NextThief(string moveObserver=null,Action<string> onTurn=null,bool? mercyForThief=null)
             {
                 Play(Find(thief,CommandKind.EndRegularTurn));
                 for(int n=0;n<10;n++){
                     var s=sim.Capture();string actor=s.Encounter.CurrentActor;
-                    if(s.MercyPending!=null)Play(Find(paladin,CommandKind.SelectMercyBeneficiaries,c=>c.MercySelection.BeneficiaryIds.Count==0));
+                    if(s.MercyPending!=null){
+                        if(mercyForThief.HasValue){
+                            var offer=Find(paladin,CommandKind.SelectMercyBeneficiaries,c=>c.MercySelection.BeneficiaryIds.Contains(thief));
+                            Require((offer!=null)==mercyForThief.Value,"Mercy requires sight of the nearby Thief.");
+                            mercyForThief=null;
+                        }
+                        Play(Find(paladin,CommandKind.SelectMercyBeneficiaries,c=>c.MercySelection.BeneficiaryIds.Count==0));
+                    }
                     Guard(actor);
-                    if(actor==thief)return;
+                    if(actor==thief){Require(!mercyForThief.HasValue,"Missing Mercy choice.");return;}
+                    onTurn?.Invoke(actor);
                     if(actor==moveObserver)Play(Find(actor,CommandKind.TacticalStep,c=>c.X==10&&c.Y==6));
                     Play(Find(actor,CommandKind.EndRegularTurn));
                 }
@@ -177,6 +187,44 @@ namespace Decennium.Foundation.Tests
                 Require(!SourceThiefRules.Vanished(sim.Capture())&&!SourceThiefRules.VanishAvailable(sim.Capture()),
                     "Vanish duration or use count leaked past next own End.");
                 Checkpoint();
+            });
+
+            cases.Add("campfire_vanish_witness",()=>{
+                // Same adjacent warden and same current-build history. A step out
+                // of sight changes location knowledge, not the episode latch.
+                Stage(1,infiltration:true);
+                NextThief(mercyForThief:true);
+                Use(CommandKind.UseVanish);
+                Checkpoint();
+                var saved=Bytes(sim);
+                foreach(bool move in new[]{false,true}){
+                    sim=new Simulation(policy,new SnapshotCodec().Decode(saved),ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix);
+                    if(move)Play(Find(thief,CommandKind.TacticalStep,c=>c.X==9&&c.Y==6));
+                    bool checkedWarden=false;
+                    NextThief(mercyForThief:false,onTurn:actor=>{
+                        var now=sim.Capture();
+                        if(actor!=mark)return;
+                        checkedWarden=true;
+                        Require(SourceThiefRules.Vanished(now)&&!ObservationRules.CanSee(now,mark,thief)
+                            &&ObservationRules.InvisibleRevealed(now,mark,thief)&&ObservationRules.LocationKnown(now,mark,thief)!=move,
+                            "Vanish changed actual sight, episode or current location incorrectly.");
+                        var menu=policy.DiscoverCommands(now,CampfireSourceScenario.EnemyAuthority(),actor)
+                            .Where(c=>sim.QueryCommand(CampfireSourceScenario.EnemyAuthority(),c).Admissible).ToArray();
+                        var choice=CampfireWardenTactics.Choose(now,actor,menu,out _);
+                        bool Blow(Command c)=>c?.Kind==CommandKind.AttackCreatureFeature&&c.Target==thief;
+                        Require(menu.Any(Blow)!=move&&Blow(choice)!=move,
+                            "Warden ignored a known square or tracked the invisible Thief after an unseen step.");
+                        if(move)return;
+                        var die=RuleDice.RollD20(now.RandomState);
+                        Play(choice);
+                        var after=sim.Capture();var roll=after.MeleeAttacks.Last().Attack;
+                        Require(roll.First==die.First&&roll.Selected==die.Natural&&roll.Second==0&&SourceThiefRules.Vanished(after),
+                            "Known square changed the dwarf's roll or an incoming blow broke Vanish.");
+                    });
+                    Require(checkedWarden,"Missing witness turn.");
+                    Checkpoint();
+                    Strike(false);
+                }
             });
 
             cases.Add("campfire_hide_changed_sight",()=>{

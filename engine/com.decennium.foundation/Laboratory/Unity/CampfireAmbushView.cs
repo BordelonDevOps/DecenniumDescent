@@ -447,6 +447,7 @@ namespace Decennium.Foundation.Laboratory
             var fold=new Foldout {text=AbilityTitle(kind),value=true};fold.AddToClassList("action-group");actions.Add(fold);
             if(kind==CommandKind.HandleMeleeWeapon)BuildWeaponChoices(fold,choices);
             else if(kind==CommandKind.ApplyPreparedPoison&&CampfireShadeProfile.IsSelected(presentation))BuildCoatingChoices(fold,choices);
+            else if(kind==CommandKind.UseDivineInvocation)BuildInvocationPicker(fold,choices);
             else foreach(var command in choices){var captured=command;AddButton(fold,ShotChoiceLabel(command),()=>ExecuteFromHud(captured),"command-action");}
             foreach(var button in abilityButtons)button.Value.EnableInClassList("ability-selected",button.Key==kind);
             actions.scrollOffset=Vector2.zero;feedback.text="Choose a "+AbilityTitle(kind).ToLowerInvariant()+" option.";
@@ -888,7 +889,10 @@ namespace Decennium.Foundation.Laboratory
                             :"For a backstab, get close enough to pick your target first.";
                 }
             }
-            if(kind==CommandKind.UseVanish)tooltipTarget.text="Bonus Action · "+(SourceThiefRules.VanishAvailable(presentation)?"1 use":"Spent")+" · Short rest";
+            if(kind==CommandKind.UseVanish){
+                tooltipTarget.text="Bonus Action · "+(SourceThiefRules.VanishAvailable(presentation)?"1 use":"Spent")+" · Short rest";
+                if(card?.Available==true)tooltipChoices.text="Allies lose sight of you too. Mercy requires sight.";
+            }
             if(kind==CommandKind.UseCunningMovement)tooltipTarget.text="Bonus Action · Up to "+SourceThiefRules.CunningBudget(presentation)+" ft · Recharge 2";
             if(kind==CommandKind.PrepareBackstab)tooltipTarget.text="Plan only · Strike costs an Action on your first turn";
             if(kind==CommandKind.TakeGuard&&card?.Available==true)
@@ -919,7 +923,7 @@ namespace Decennium.Foundation.Laboratory
                 if(card?.Available==true)tooltipChoices.text="Click the center of the area. Sniper Shot uses the same Bonus Action.";
             }
             if(kind==CommandKind.UseTraumaResponse){
-                tooltipTarget.text="Action · 5 ft · "+CampfireMedicProfile.Remaining(presentation)+" kit charges left";
+                tooltipTarget.text="Dying ally · 5 ft · Free hand · "+CampfireMedicProfile.Remaining(presentation)+" charges";
                 if(card?.Available==true)tooltipChoices.text="Select a dying ally or their portrait. Costs one charge.";
             }
             if(WardTargeted(kind)||kind==CommandKind.CastShield||kind==CommandKind.EndSanctuary)
@@ -1105,7 +1109,7 @@ namespace Decennium.Foundation.Laboratory
         {if(index<0||index>=options.Count)throw new ArgumentOutOfRangeException(nameof(index));Execute(options[index]);}
         public void SetPresentationHint(string message){if(feedback!=null)feedback.text=message??"";}
         public void ShowFireWarning(bool visible){if(hazardHint!=null)hazardHint.style.display=visible&&CampfireHazardProfile.IsSelected(presentation)?DisplayStyle.Flex:DisplayStyle.None;}
-        public void CancelNavigation(){CancelAbilityTargeting();NavigationCancelled?.Invoke();}
+        public void CancelNavigation(){DismissFirePrompt();CancelAbilityTargeting();NavigationCancelled?.Invoke();}
         // Script callers may read the new preparation state immediately. HUD actions
         // instead wait for Update to publish the worker's result before continuing.
         private enum CommandSource { Direct, Hud, Route, AutoEnd, Party, RememberedStance }
@@ -1119,13 +1123,22 @@ namespace Decennium.Foundation.Laboratory
         }
         private void ExecuteCurrentOption(Command command,CommandSource source,Action completed=null)
         {
-            if(InputBusy||session==null||command==null||BattleFinished||TurnLimitPaused)return;
+            if(InputBusy||firePrompt!=null||session==null||command==null||BattleFinished||TurnLimitPaused)return;
             CloseCombatLog();
             if(ProtectPoisonChoice(command)){if(source==CommandSource.Route)completed?.Invoke();return;}
             if(ChoosingPartySetup||partyAuto&&source!=CommandSource.Party&&(!IsPreparing||command.Kind==CommandKind.CancelCampfireActivity))
                 StopParty();
             if((source==CommandSource.Direct||source==CommandSource.Hud)&&!IsResponse(command))CancelNavigation();
             if(!options.Contains(command)){feedback.text="That choice is no longer available.";Refresh();return;}
+            if((source==CommandSource.Direct||source==CommandSource.Hud)&&EntersFire(command)){
+                ConfirmFireEntry(command.Actor,AbilityTitle(command.Kind),()=>{
+                    if(!options.Contains(command)||command.ExpectedRevision!=Revision||BattleFinished||TurnLimitPaused){
+                        SetPresentationHint("Movement changed. Choose again.");return;
+                    }
+                    RunCommand(command,source,completed);
+                });
+                return;
+            }
             RunCommand(command,source,completed);
         }
 
@@ -1395,7 +1408,7 @@ namespace Decennium.Foundation.Laboratory
             if(LoadingEncounter){PollLoad();return;}
             if(cancelled)return;
             if(runtimePanelSettings!=null)runtimePanelSettings.scale=Mathf.Max(1f,Screen.height/900f);
-            if(BattleFinished||TurnLimitPaused||CombatLogOwnsInput)return;
+            if(BattleFinished||TurnLimitPaused||CombatLogOwnsInput||FireOwnsInput)return;
             TickPreparationPlayback();PositionPreparationBelowHeader();
             if(InputBusy)return;
             if(partyAuto){
@@ -1412,6 +1425,10 @@ namespace Decennium.Foundation.Laboratory
                 ExecuteCurrentOption(end,CommandSource.AutoEnd);
             }
         }
+        private static bool FallenTurn(Snapshot state,string actor)=>actor!=null
+            &&(CampfireSourceScenario.Party.Contains(actor)||CampfireTacticalWorld.CanDisplayActor(state,actor))
+            &&state.Lives.Any(l=>l.ActorId==actor&&l.Dead);
+
         private static string DisplayTurnActor(Snapshot snapshot,string actor)
         {
             // Turn order is not permission to disclose a concealed creature's identity.
@@ -1452,6 +1469,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(panel==null||session==null)return;
             editingStance=false;
+            if(firePrompt!=null)CancelNavigation();
             var s=publishedState??session.Capture();presentation=s;logRound=s.Encounter?.Round??0;string active=s.Encounter?.CurrentActor;
             RefreshPoisonState();
             worldIntentEnabled=false;ClearWorldPointerHint();
@@ -1488,7 +1506,7 @@ namespace Decennium.Foundation.Laboratory
                 Text(responseBanner,"Response required · "+Name(responseActor),"response-title");
                 if(responseActor!=selected){string responder=responseActor;AddButton(responseBanner,"Show "+Name(responder)+" response",()=>SelectActor(responder),"response-action");}
             }
-            turn.text="ROUND "+(s.Encounter?.Round??0)+"  /  "+DisplayTurnActor(s,active)+"'s turn";
+            turn.text="ROUND "+(s.Encounter?.Round??0)+(FallenTurn(s,active)?"  /  Resolving turns":"  /  "+DisplayTurnActor(s,active)+"'s turn");
             var result=CampfireSourceSession.OutcomeFor(s);
             outcome.text=result=="In progress"?"":"Encounter: "+result;
             selectedTitle.text=Name(selected)+" \u00b7 Lv4";
@@ -1625,6 +1643,12 @@ namespace Decennium.Foundation.Laboratory
                 }
                 shown=Enumerable.Empty<Command>();
             }
+            bool allocating=shown.Any(c=>c.Kind==CommandKind.AllocateMercifulSmiteHealing);
+            if(allocating){
+                scroll=Vector2.zero;
+                BuildSmitePicker(actions,shown.Where(c=>c.Kind==CommandKind.AllocateMercifulSmiteHealing).ToArray());
+                shown=shown.Where(c=>c.Kind!=CommandKind.AllocateMercifulSmiteHealing);
+            }
             bool mercyPicker=shown.Any(c=>c.Kind==CommandKind.SelectMercyBeneficiaries)&&shown.All(c=>c.Kind==CommandKind.SelectMercyBeneficiaries);
             panel.EnableInClassList("mercy-choice",mercyPicker);
             if(mercyPicker){
@@ -1641,7 +1665,13 @@ namespace Decennium.Foundation.Laboratory
             foreach(var group in (mercyPicker?Enumerable.Empty<Command>():shown).GroupBy(Group).OrderBy(g=>GroupOrder(g.Key))){
                 var fold=new Foldout {text=group.Key+"  "+group.Count(),value=group.Key!="Movement"&&group.Key!="Equipment"};
                 fold.AddToClassList("action-group");actions.Add(fold);
-                foreach(var command in group){var captured=command;AddButton(fold,ShotChoiceLabel(command),()=>ExecuteFromHud(captured),IsResponse(command)?"response-action":"command-action");}
+                bool invocationAdded=false;
+                foreach(var command in group){
+                    if(command.Kind==CommandKind.UseDivineInvocation){
+                        if(!invocationAdded)AddButton(fold,"Divine Invocation  ›",()=>OpenAbilityActions(CommandKind.UseDivineInvocation,CommandSource.Hud),"command-action");
+                        invocationAdded=true;
+                    }else AddButton(fold,ShotChoiceLabel(command),()=>ExecuteFromHud(command),IsResponse(command)?"response-action":"command-action");
+                }
             }
             if(options.Count==0&&responseActor==null)Text(actions,life.Hp==0?"This companion cannot act right now.":"No available actions. Select another companion or wait for the enemy turn.","empty-state");
             var ending=options.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);
@@ -1665,6 +1695,7 @@ namespace Decennium.Foundation.Laboratory
             if(AwaitingInterpose)contextPanel.style.display=DisplayStyle.None;
             else if(shieldChoice)ShowContext("Cleric’s Shield   /   "+Name(s.SourceWard.PendingTarget));
             else if(riderChoice)ShowContext("Overwatch   /   Choose an effect");
+            else if(allocating)ShowContext("Merciful Smite   /   Healing");
             else if(mercyPicker)ShowContext("Mercy   /   "+Name(responseActor));
             else if(responseActor!=null)ShowContext(overwatchChoice?WatchPrompt(s):"Response · "+Name(responseActor));
             else if(!CampfireCompletionProfile.IsSelected(s)&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance)){RememberAbilityAnchor(CommandKind.SelectCombatStance);ShowContext("Choose a stance");}
@@ -1819,10 +1850,15 @@ namespace Decennium.Foundation.Laboratory
                 if(after.SourceWard!=null)RecordWardChanges(before,after,action);
                 string message=action.Kind==CommandKind.PrepareBackstab?"Backstab planned · "+Name(action.Target)+". Let a companion engage."
                     :action.Kind==CommandKind.CancelPreparedBackstab?"Backstab plan cleared."
-                    :action.Kind==CommandKind.UseVanish?"Thief · Invisible until the end of next turn or a hostile action."
+                    :action.Kind==CommandKind.UseVanish?"Vanish · Move unseen or use Hide. Enemies can still strike a known square."
                     :action.Kind==CommandKind.UseCunningMovement?"Cunning Movement · No opportunity attacks."
                     :action.Kind==CommandKind.Hide&&before.InventoryCombat?"Thief · Hide attempted. Each dwarf checks separately.":null;
-                if(message!=null){feedback.text=message;Log(message);}
+                if(message!=null){
+                    feedback.text=message;
+                    if(action.Kind==CommandKind.UseVanish)
+                        Log("Thief · Vanish",message+"\nA foe who learns your location negates Vanish’s roll bonuses against them for this use. Allies need sight for Mercy.");
+                    else Log(message);
+                }
                 if(SourceThiefRules.Vanished(before)&&!SourceThiefRules.Vanished(after))Log("Thief · Vanish ended.");
             }
             var pending=before.SourceApproach?.PendingActivity;
@@ -1895,25 +1931,39 @@ namespace Decennium.Foundation.Laboratory
             RecordCommanderChanges(before,after);
             foreach(var life in after.Lives){
                 var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);
-                if(old==null||old.Hp==life.Hp&&(settled==null||old.TemporaryHp<=life.TemporaryHp)
+                bool hasFire=after.SourceHazard?.Occurrences.Count>before.SourceHazard?.Occurrences.Count;
+                if(old==null||!hasFire&&old.Hp==life.Hp&&(settled==null||old.TemporaryHp<=life.TemporaryHp)
                     &&(old.Dead||!life.Dead))continue;
                 if(!CampfireTacticalWorld.CanDisplayActor(after,life.ActorId)
                     ||!CampfireTacticalWorld.CanDisplayActor(before,life.ActorId))continue;
-                if(old.Hp!=life.Hp){
+                // A turn start can settle other effects alongside the fire. Attribute
+                // only native occurrence deltas and leave the rest to the normal log.
+                long hpBefore=old.Hp,tempBefore=old.TemporaryHp;
+                if(hasFire)foreach(var fire in after.SourceHazard.Occurrences){
+                    if(fire.Revision!=after.Revision||fire.ActorId!=life.ActorId)continue;
+                    long lost=fire.Before.Hp-fire.After.Hp,absorbed=fire.Before.TemporaryHp-fire.After.TemporaryHp;
+                    string cause=fire.Trigger==SourceCampfireHazardTrigger.RegularStart?"turn start":
+                        fire.Trigger==SourceCampfireHazardTrigger.ForcedMovement?"forced entry":"entry";
+                    string compact=Name(life.ActorId)+" · Fire · "+lost+" HP lost"+(absorbed>0?" · "+absorbed+" temp absorbed":"");
+                    Log(compact,compact+" ("+cause+") · 1d4 ["+fire.Damage.Dice[0]+"] · "+fire.Damage.Total+" after defense");
+                    hpBefore-=lost;tempBefore-=absorbed;
+                }
+                if(hpBefore!=life.Hp){
                     var mercy=after.MercyHealing?.FirstOrDefault(x=>x.Revision==after.Revision&&x.ProducerTargetId==life.ActorId
-                        &&x.ActualGain>0&&x.BaseGain+x.ActualGain==life.Hp-old.Hp);
-                    string change=Name(life.ActorId)+(life.Hp<old.Hp?" loses ":" recovers ")+Math.Abs(life.Hp-old.Hp)+" HP.";
+                        &&x.ActualGain>0&&x.BaseGain+x.ActualGain==life.Hp-hpBefore);
+                    string change=Name(life.ActorId)+(life.Hp<hpBefore?" loses ":" recovers ")+Math.Abs(life.Hp-hpBefore)+" HP.";
                     if(mercy==null)Log(change);
-                    else Log(Name(life.ActorId)+" · +"+(life.Hp-old.Hp)+" HP with Mercy",
+                    else Log(Name(life.ActorId)+" · +"+(life.Hp-hpBefore)+" HP with Mercy",
                         change+"  "+mercy.BaseGain+" base + "+mercy.ActualGain+" Mercy.");
                 }
-                if(settled!=null&&old.TemporaryHp>life.TemporaryHp)
-                    Log(Name(life.ActorId)+" loses "+(old.TemporaryHp-life.TemporaryHp)+" temp HP.");
+                if(settled!=null&&tempBefore>life.TemporaryHp)
+                    Log(Name(life.ActorId)+" loses "+(tempBefore-life.TemporaryHp)+" temp HP.");
                 if(!old.Dead&&life.Dead)Log(Name(life.ActorId)+" falls.");
             }
             foreach(var body in after.Actors){var old=before.Actors.SingleOrDefault(x=>x.Id==body.Id);
                 if(old!=null&&(old.X!=body.X||old.Y!=body.Y)&&CampfireSourceScenario.Enemies.Contains(body.Id)&&CampfireTacticalWorld.CanDisplayActor(after,body.Id))Log(Name(body.Id)+" moves to "+body.X+", "+body.Y+".");}
-            if(before.Encounter?.CurrentActor!=after.Encounter?.CurrentActor)Log(DisplayTurnActor(after,after.Encounter?.CurrentActor)+" begins their turn.");
+            if(after.Encounter?.CurrentActor is string next&&before.Encounter?.CurrentActor!=next&&!FallenTurn(after,next))
+                Log(DisplayTurnActor(after,next)+" begins their turn.");
             StateCommitted?.Invoke(before,after);
         }
         private static string HealingPoints(int points)=>points+(points==1?" point":" points");
@@ -2036,7 +2086,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void OnDisable()
         {
-            pendingStep=null;
+            DismissFirePrompt();pendingStep=null;
             commandLocks.Clear();
             OpeningHandoff=false;StopParty();poisonOwner=null;poisonTray=null;
             // Loads build a separate owner that is safe to abandon. Commands instead

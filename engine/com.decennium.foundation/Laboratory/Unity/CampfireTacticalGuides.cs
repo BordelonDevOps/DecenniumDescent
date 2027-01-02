@@ -50,6 +50,9 @@ namespace Decennium.Foundation.Laboratory
             return !ReferenceEquals(current,shown)||shownFrame!=frame-1;
         }
 
+        internal static bool CanCommitAimedAttack(Command current,Command shown,int shownFrame,int frame,bool selected)
+            =>selected&&current!=null&&!NeedsShotPreview(current,shown,shownFrame,frame);
+
         private void ObserveShotPointer(Command option,Body target)
         {
             pointerShot=default;
@@ -74,7 +77,10 @@ namespace Decennium.Foundation.Laboratory
                 previous.Kind==pointerShot.Kind&&previous.Mode==pointerShot.Mode;
             var shown=sameMode&&previous.State==pointerShot.State&&previous.Options==pointerShot.Options
                 ?previous.Option:null;
-            if(!NeedsShotPreview(current,shown,previous.Frame,Time.frameCount)&&ReferenceEquals(pointerShot.Option,current))return false;
+            // A passive hover never arms a paid attack. Require a deliberate click,
+            // the exact same admitted option and an uninterrupted rendered preview.
+            if(CanCommitAimedAttack(current,shown,previous.Frame,Time.frameCount,!primary&&view.ShotSelected(current))
+                &&ReferenceEquals(pointerShot.Option,current))return false;
             view.MarkShotPreview(current);
             view.ShowTargetHint(view.TargetingPointerHint,point,this);
             ObserveShotPointer(view.PointerForecastOption,target);
@@ -245,7 +251,8 @@ namespace Decennium.Foundation.Laboratory
             var tint=GuideColor(guideKind,null);
             // Mark the exact points in the current admitted set, including opening intents.
             for(int i=0;i<eligiblePoints.Count;i++)
-                GuideDiamond(eligiblePoints[i]+Vector3.up*.076f,width*2.3f,FadeGuide(tint,.64f));
+                GuideDiamond(eligiblePoints[i]+Vector3.up*.076f,WatchAim(guideKind)?Mathf.Max(.135f,width*3.8f):width*2.3f,
+                    FadeGuide(tint,WatchAim(guideKind)?.92f:.64f));
             bool locked=view.EditingVolley;
             if(!locked&&(!view.HasAim||!aimOutline.enabled))return;
             var center=AimCenter(guideKind,locked?view.VolleyX:view.AimedX,locked?view.VolleyY:view.AimedY)+Vector3.up*.089f;

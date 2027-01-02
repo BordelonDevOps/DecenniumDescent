@@ -1110,6 +1110,9 @@ namespace Decennium.Foundation.Laboratory
         {
             manualPan=false;
             pointerShot=default;
+            // Preserve the preview while the fire decision owns the pointer.
+            // Even the dismissal frame cannot dispatch a second world command.
+            if(view.FireOwnsInput){view.ConsumeCancelInput();return;}
             if(view.HandleCombatLogInput()){ClearWorldAim();UpdateHoverTarget(null);return;}
             if(view.BattleFinished||view.TurnLimitPaused){ClearWorldAim();UpdateHoverTarget(null);return;}
             var keyboard=Keyboard.current;var mouse=Mouse.current;
@@ -1379,8 +1382,7 @@ namespace Decennium.Foundation.Laboratory
                 pointerRoute.Clear();pointerRouteRevision=view.Revision;pointerRouteActor=view.SelectedActor;
                 pointerRouteX=x;pointerRouteY=y;pointerRouteTarget=target;pointerRouteKind=view.TargetingKind;
                 pointerRouteValid=navigation.PreviewSteps(x,y,target,pointerRoute,out pointerRouteHint,out pointerBudgetSteps);
-                pointerCrossesFire=pointerRouteValid&&pointerRoute.Any(p=>FireCell(view.Snapshot,p.x,p.y));
-                if(pointerCrossesFire)pointerRouteHint+="\nCrosses fire";
+                pointerCrossesFire=pointerRouteValid&&CampfirePointAndClick.EntersFire(view.Snapshot,pointerRoute,pointerBudgetSteps);
                 pointerRouteHint+=RouteProtectionHint();
             }
             bool visible=pointerRouteValid&&pointerRoute.Count>0&&bodies.TryGetValue(view.SelectedActor,out _);
