@@ -1,0 +1,34 @@
+# Manual Windows encounter on Build14
+
+**Victory on seed 1 in round 14.** I clicked Finish fight with the Paladin at 11/40 HP, the Cleric at 27/35, the Soldier at 40/40 and the Thief at 1/35. All six Deep Dwarves fell. Auto Party stayed off throughout.
+
+I operated the visible Unity Windows player with the mouse through computer use. I chose each party action, including reactions. There was no party driver, old save, reload or retry of the encounter. Launch options were `-campfireSeed 1 -force-d3d11 -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -campfireTiming` with a dedicated log file. The account below records what I observed on screen. The accompanying timing records establish launch and revision continuity. They do not encode decisions, HP, the Auto Party toggle or a replay of this fight.
+
+## Ambush and first two rounds
+
+* I chose Bloodleech, hid the Thief and moved him between dwarves 1 and 3 northwest of the fire. I placed the Soldier west and designated Overwatch using the enlarged ground marker. I positioned the Cleric nearby and moved the Paladin forward. The coating expired during setup. I chose Venombite and planned Backstab on dwarf 3 again. The Paladin queued melee on dwarf 1.
+* The Thief's first click showed unavailable odds due to private combat information and requested another click. Confirmation missed. I used Vanish that turn. The Thief became translucent and the HUD explained that an attack ends Vanish and that enemies can strike a known square.
+* I deliberately clicked the fire. A 1d4 warning appeared before movement. Cancel preserved 35 HP and 30 feet. I moved northeast behind dwarf 3 instead. The Soldier's first click showed a 65% forecast. Confirmation hit 3 for 16.
+* Mercy suggested three visible recipients, excluding the vanished Thief. I accepted. The Guarded Paladin used a 2 RP Merciful Smite for 21 on dwarf 1. The suggested allocation appeared with nine other choices expandable. The Cleric hit dwarf 3 for 5.
+* Round 2 began for the Thief with Invisible still shown. Right-click dismissed another fire warning at 35 HP and 30 feet. Feint explained the mutual sight requirement. Attacking ended Vanish. A Sneak Attack dealt 18 piercing to dwarf 3. I withdrew with Cunning Movement. The Soldier previewed a 75% normal Sniper Shot against exposed AC 11 with +3 Dexterity and +2 proficiency. Dwarf 4 pursued the Thief and hit for 12.
+* I used Shield on the Paladin and changed Mercy to the Cleric, Paladin and Thief. The Paladin finished dwarf 3 with a critical. The suggested heal of 2 restored 3 to the Thief with Mercy. I selected only the injured Paladin and Thief for Divine Invocation at 3 RP and 2 Conviction. They went from 33/40 and 26/35 to full.
+
+## Pressure and recovery
+
+* In rounds 3 to 6, Mercy remembered the edited set. I used Bolstering Presence, moved the Thief past the tent to a 90% coordinated pincer attack and targeted Healing Rite by portrait to bring the Paladin from 18 to 30. Dwarf 1 fell in round 5. In round 6, the Thief dealt 17, the Soldier showed 85% with +2 pincer against dwarf 5, and the Paladin finished that target. Dwarf 4 kept pursuing the Thief.
+* In round 7, the Thief withdrew at 6 HP using Cunning Movement. A rock blocked my first destination. A free tile worked. The Paladin used Lay on Hands on himself for 5 including Mercy with sword and shield still equipped. In round 8, I tried a regular move into a pincer with Cunning on cooldown. A reaction downed the Thief on the starting tile. The Paladin went down later too.
+* Between rounds 8 and 11, I used Trauma Response at zero RP to bring the Thief back three times and the Paladin once. Kit uses went from 10 to 6. They had to stand and recover weapons. Dwarf 4 fell in round 9. In round 10, Feint succeeded and the Thief previewed 99% with advantage and pincer. He rolled 14 and 18 with +8 for 26 and dealt 18 piercing before dwarf 6 downed him again.
+* The Soldier's shot tally showed 10 hits from 10 shots and 135 damage after defense in round 10. In round 11 I reloaded from 0 to 5 with reserve falling from 20 to 15, designated a 3 by 3 Overwatch zone and accepted the 75% reaction when triggered. It hit for 14 and applied Bleed.
+
+## Fire routes and finish
+
+* Dwarf 2 fell in round 12. Targeting across the fire sent the Guarded Paladin around the south edge. He stopped short after 20 feet and could still self-heal from 6 to 11. The Cleric's out-of-reach order took a safe path and swung automatically on one click, missing. This is a different interaction from aiming twice at a target already in reach.
+* In round 13 the Thief took a 30-foot route around the fire at 1 HP and survived. The Paladin flanked dwarf 6. In round 14 a deliberate click on the flames again offered a warning. Cancel preserved the Thief's 30 feet and 1 HP. Against dwarf 6 at 21/68 HP, the Thief previewed 90% with a +2 coordinated pincer for +8 against exposed AC 11. Confirmation dealt 19 with Sneak Attack and I used Cunning Movement north.
+* The Soldier's final 75% shot rolled 13 + 5 for 18. Damage was 11 on the d12 plus 3 Dexterity, 2 bolt and 2 stance for 18 piercing, with 2 HP lost and 16 excess. His final tally read 14 hits from 14 shots, 197 after defense and zero disadvantage. This one seed cannot establish hit balance. After-defense damage includes overkill.
+
+## Remaining friction and measurement limits
+
+* A Hide click during preparation did not take effect. Retrying after the work completed did. Applying a coating after positioning would avoid losing its duration. Repeated Shield offers after declining and repeated stand and weapon recovery steps slowed play. A clearer warning before provoking a reaction would have helped.
+* A later attempt at Invocation did not visibly commit. I could not establish why before the turn changed. A later check with 2 RP after another Shield reported insufficient RP. A round 11 Cunning destination near an overlay did not take before I ended the turn. A clear marker worked on the next turn. These observations do not prove a rules or hit-testing defect.
+* Mouse Cancel and right-click worked. Injected Escape did not dismiss the prompt in this session. Injected L and Space outside the prompt were also ineffective. Physical keyboard behavior still needs checking.
+* The player log yielded 516 consecutive revision changes from 1 to 517, including housekeeping. No exception, error or assertion markers matched the recorded scan. Across 342 player-side changes, median and p95 UI times were 7.7 and 15.0 ms. Total times were 220.35 and 340.9 ms with a 616.2 ms peak. Across 174 enemy changes the UI times were 7.7 and 14.2 ms. Total times were 210.35 and 361.9 ms with a 462.9 ms peak. These are per-change diagnostics from a development build, excluding human decision time. They do not measure whole turns or frames. Isolated delays remain.

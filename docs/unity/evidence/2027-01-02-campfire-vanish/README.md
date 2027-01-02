@@ -1,0 +1,21 @@
+# Campfire Ambush Build14
+
+This is a bounded TEST_ONLY Windows development player on Engine, based on Build13 at `27ed7de5dc9d86f5f3dfa7f53ca54795ec570bb9`. This delivery addresses feedback and controls from the manual seed 1 run. The four selected level 4 characters face the same six CR 2 Deep Dwarves. It grants no production authority.
+
+## Decisions and scope
+
+In the Part 4 consultation GPT and Codex agreed to preserve observer-specific Vanish, require a deliberate fire decision and simplify existing offers. The starting report was a normal incoming Heavy Blow and normal outgoing strike during and immediately after a witnessed Vanish, an unwanted four HP fire crossing after canceling an approach, and hover-dependent attacks. The earlier fight was a manual round 12 win. It was not a stored command stream used for replay.
+
+* [The established observation rules](../../OBSERVATION_RULE_DECISIONS.md) distinguish direct sight, known location and Hidden. A witness can strike a known square without the Invisible modifier if the attack is otherwise legal. Moving unseen can invalidate current location knowledge. The modifier remains suppressed for a witness for that continuous Invisible episode. Mercy requires the Paladin to see another recipient. The new native case exercises those distinctions and strict restoration. The HUD, tooltip and log explain how to reposition without exposing per-observer facts.
+* Manual ground moves and melee approaches share a planner which searches around fire first. It can show a safe partial route when movement is limited. A hazardous route requires explicit consent before entry. Consent is limited to the current plan and checked against the remaining steps. New hazardous paths require a new decision. Direct steps and offered movement abilities check their native destinations or route previews. Forced movement remains possible. Fire entries and turn starts report actual hazard records including temporary HP.
+* For an in-range attack forecast, clicking a unit first aims. Confirm on that same target after the preview is rendered. A passive hover cannot count as the first click. Changing the offer, target or actor invalidates approval. Approach orders, opening declarations, ground placement, immediate ability choices and reactions have distinct controls.
+* Mercy starts from a still-legal previous nonempty set or offers a suggested set. The player can edit, approve or skip. Merciful Smite features one split based on missing health and keeps other legal allocations expandable. Divine Invocation exposes recipients and optional cures for the exact set. Trauma Response explains the dying-ally and equipment requirements together. These are UI choices over admitted commands. No healing, condition or equipment action occurs from editing a suggestion.
+* Overwatch has more prominent ground markers. Fallen actors no longer receive a named turn announcement when their death is visible. Initiative and native end-turn accounting are unchanged.
+
+## Validation boundaries
+
+The retained evidence separates native case results, Unity Edit Mode controls, packaged player checks, and a fresh manual Windows encounter. The Edit Mode tests use an Editor panel for live UI Toolkit change events and isolated fixtures for click and fire controls. Native cases exercise real commands separately. Replaying unchanged commands and choosing a different walking path are different checks. No comparison of frame times or claim of general win rate, hardware input certification, full class coverage or engine completion is made. No player binaries, local saves or generated project settings are included.
+
+## Earlier validation attempts
+
+Pilot14 hit CS0165 while compiling the Invocation picker. The control is now initialized before the change callback captures it. Pilot14B produced no Unity result because the failed compile left the isolated project locked. The previous process had exited. Pilot14C passed compilation and five tests, including the fire and hover checks. Setting a Toggle on a detached visual tree failed to dispatch its change event in the healing test. The final test attaches that tree to an editor panel. The final fire case additionally withdraws the safe option to test a newly hazardous plan.
