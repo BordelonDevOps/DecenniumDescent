@@ -41,6 +41,11 @@ namespace Decennium.Foundation.Laboratory
         private void BuildTurnControls(VisualElement menu)
         {
             followAction=new Toggle("Follow combat") {value=FollowAction};
+            followAction.RegisterValueChangedCallback(change=>{
+                if(!change.newValue)CameraRequested?.Invoke(CameraRequest.Free);
+                RefreshCameraRail();
+            });
+            RefreshCameraRail();
             followAction.AddToClassList("enemy-toggle");menu.Add(followAction);
             timeline=Box(panel,"turn-order","initiative");
             timeline.pickingMode=PickingMode.Ignore;

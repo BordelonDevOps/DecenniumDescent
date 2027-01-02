@@ -11,11 +11,24 @@ namespace Decennium.Foundation.Laboratory
         private Snapshot impactBefore,impactAfter;
         private string impactActor;
         private const float MeleeContact=.245f,InterposeContact=.36f;
-        private float impactAt,manualUntil;
+        private float impactAt;
+        private bool playerFramed;
         private bool shotInFlight,shieldBlock;
         private bool IsFollowingAttack=>impactAfter!=null;
-        private bool AutoCamera=>IsWaystation&&view.FollowAction&&Time.unscaledTime>=manualUntil;
-        private void ManualCamera(){manualUntil=Time.unscaledTime+2.5f;}
+        private bool AutoCamera=>IsWaystation&&view.FollowAction;
+        private void ManualCamera()
+        {
+            if(!IsWaystation)return;
+            if(view.FollowAction){
+                // Take over from what the player sees, even halfway through an
+                // exchange. Discard the old destination as well as its inertia.
+                StopCameraEase();
+                view.SetCameraFollow(false);
+            }
+            playerFramed=true;
+            HoldCameraAim();
+            cameraInputFrame=Time.frameCount;
+        }
         private void ForgetStrike()
         {
             impactBefore=null;impactAfter=null;impactActor=null;shotInFlight=shieldBlock=false;
@@ -549,7 +562,7 @@ namespace Decennium.Foundation.Laboratory
             const string soldier=CampfireSourceRosterContent.Soldier;
             bool aiming=view.IsTargeting&&view.SelectedActor==soldier&&!view.AutoPartyEnabled&&
                 view.Snapshot.Encounter?.CurrentActor==soldier;
-            if(aiming&&!wasSoldierAiming&&AutoCamera&&!IsFollowingAttack&&CampfireCommanderProfile.IsSelected(view.Snapshot)
+            if(aiming&&!wasSoldierAiming&&!view.HasAim&&AutoCamera&&!IsFollowingAttack&&CampfireCommanderProfile.IsSelected(view.Snapshot)
                 &&TryPresentedPosition(view.Snapshot,soldier,out var shooter))FrameSoldierLane(view.Snapshot,shooter);
             wasSoldierAiming=aiming;
             if(contactRays==null||contactStart<0)return;

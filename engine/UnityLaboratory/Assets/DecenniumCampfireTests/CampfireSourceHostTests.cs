@@ -9,6 +9,103 @@ namespace Decennium.Foundation.Laboratory.Tests
     /// <summary>A focused Unity host integration check, not the native qualification suite.</summary>
     public sealed class CampfireSourceHostTests
     {
+        [TestCase(1024,640)]
+        [TestCase(1600,900)]
+        public void ManualPanOrbitZoomAndExplicitFollowKeepTheRenderedPose(int width,int height)
+        {
+            var session=new CampfireSourceSession(seed:1,infiltration:true);
+            var before=session.Save();
+            var go=new UnityEngine.GameObject("Planning camera");
+            go.SetActive(false);
+            try{
+                var view=go.AddComponent<CampfireAmbushView>();
+                var camera=go.AddComponent<UnityEngine.Camera>();
+                camera.pixelRect=new UnityEngine.Rect(0,0,width,height);
+                camera.aspect=(float)width/height;
+                var world=go.AddComponent<CampfireTacticalWorld>();
+                world.Configure(view,camera,Array.Empty<UnityEngine.GameObject>(),null);
+                const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+                var follow=new Toggle{value=true};
+                typeof(CampfireAmbushView).GetField("presentation",flags).SetValue(view,session.Capture());
+                typeof(CampfireAmbushView).GetField("followAction",flags).SetValue(view,follow);
+                void Set(string key,object value)=>world.GetType().GetField(key,flags).SetValue(world,value);
+                object Read(string key)=>world.GetType().GetField(key,flags).GetValue(world);
+                void Call(string key,params object[] args)=>world.GetType().GetMethod(key,flags).Invoke(world,args);
+                bool Auto()=>(bool)world.GetType().GetProperty("AutoCamera",flags).GetValue(world);
+                var focus=new UnityEngine.Vector3(9,.3f,9);
+                Set("focus",focus);Set("yaw",0f);Set("zoom",6f);Call("CameraPose",true);
+                Assert.IsTrue(Auto());
+                Set("focus",UnityEngine.Vector3.zero);Set("yaw",170f);Set("zoom",12f);
+                Set("focusVelocity",UnityEngine.Vector3.one);
+                Call("PanCamera",new UnityEngine.Vector3(1,0,0));
+                Assert.IsFalse(Auto());Assert.IsFalse(view.FollowAction);
+                Assert.AreEqual(focus+UnityEngine.Vector3.right,Read("focus"));
+                Assert.AreEqual(0f,Read("yaw"));Assert.AreEqual(6f,Read("zoom"));
+                Assert.AreEqual(UnityEngine.Vector3.zero,Read("focusVelocity"));
+                Call("CameraPose",true);
+                var request=view.GetType().GetNestedType("CameraRequest",System.Reflection.BindingFlags.NonPublic);
+                Call("CameraControl",Enum.Parse(request,"Right"));
+                Assert.AreEqual(30f,Read("yaw"));Call("CameraPose",true);
+                var anchor=new UnityEngine.Vector2(width*.63f,height*.54f);
+                var plane=new UnityEngine.Plane(UnityEngine.Vector3.up,focus);
+                UnityEngine.Vector3 Pointer(){
+                    var ray=camera.ScreenPointToRay(anchor);
+                    Assert.IsTrue(plane.Raycast(ray,out float t));return ray.GetPoint(t);
+                }
+                var point=Pointer();
+                Call("ZoomAtPointer",anchor,1f);Call("CameraPose",true);
+                Assert.Less(camera.orthographicSize,6f);
+                Assert.Less((Pointer()-point).magnitude,.001f);
+                Assert.IsFalse(Auto());
+                Set("focus",UnityEngine.Vector3.zero);Set("yaw",94f);Set("zoom",8f);
+                Call("StopCameraEase");
+                Assert.AreEqual(Read("displayedFocus"),Read("focus"));
+                Assert.AreEqual(Read("displayedYaw"),Read("yaw"));Assert.AreEqual(Read("displayedZoom"),Read("zoom"));
+                follow.value=true;Assert.IsTrue(Auto());
+                CollectionAssert.AreEqual(before,session.Save());
+            }finally{UnityEngine.Object.DestroyImmediate(go);}
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PlanningAimBindsVisibleUnitOrExactCellAndOriginalOwners(bool ground)
+        {
+            var session=new CampfireSourceSession(seed:1,fireHazard:true);
+            var before=session.Save();
+            var state=session.Capture();
+            var actor=CampfireSourceRosterContent.Paladin;
+            var target=CampfireSourceScenario.Enemies[0];
+            var other=CampfireSourceScenario.Enemies[1];
+            var go=new UnityEngine.GameObject("Camera intent");
+            try{
+                // Detached HUD only. Model an already highlighted choice, then
+                // change each identity independently, including an equal-revision load.
+                var view=go.AddComponent<CampfireAmbushView>();
+                const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+                void Set(string name,object value)=>typeof(CampfireAmbushView).GetField(name,flags).SetValue(view,value);
+                var choices=new Command[0];
+                Set("session",session);Set("presentation",state);Set("options",choices);Set("selected",actor);
+                Set("worldIntentEnabled",true);Set("hasAim",true);Set("aimRevision",state.Revision);
+                Set("targetingKind",ground?CommandKind.UseConsecrate:CommandKind.AttackMeleeWeapon);
+                Set("aimX",3);Set("aimY",4);Set("aimActor",target);
+                typeof(CampfireAmbushView).GetProperty("HighlightAim",flags).SetValue(view,true);
+                var type=typeof(CampfireAmbushView).GetNestedType("AimBookmark",System.Reflection.BindingFlags.NonPublic);
+                var held=Activator.CreateInstance(type,flags,null,new object[]{view},null);
+                bool Current()=>(bool)type.GetMethod("Current",flags).Invoke(held,new object[]{view});
+                Assert.IsTrue(Current());
+                Set("aimActor",other);Assert.AreEqual(ground,Current(),"An incidental body cannot move a ground aim.");
+                Set("aimActor",target);Set("aimY",5);Assert.AreEqual(!ground,Current(),"Unit identity survives a pixel crossing.");
+                Set("aimY",4);Set("aimX",2);Assert.AreEqual(!ground,Current());Set("aimX",3);
+                Set("options",new Command[0]);Assert.IsFalse(Current());Set("options",choices);
+                Set("presentation",session.Capture());Assert.IsFalse(Current());Set("presentation",state);
+                Set("targetVariant","changed");Assert.IsFalse(Current());Set("targetVariant","");
+                Set("selected",CampfireSourceRosterContent.Thief);Assert.IsFalse(Current());Set("selected",actor);
+                Set("worldIntentEnabled",false);Assert.IsFalse(Current());Set("worldIntentEnabled",true);
+                Assert.IsTrue(Current());view.ClearAbilityAim();Assert.IsFalse(Current());
+                CollectionAssert.AreEqual(before,session.Save());
+            }finally{UnityEngine.Object.DestroyImmediate(go);}
+        }
+
         [Test]
         public void HoverAloneCannotFireAndStaleForecastCannotConfirm()
         {

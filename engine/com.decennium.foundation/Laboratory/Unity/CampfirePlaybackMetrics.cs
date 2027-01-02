@@ -19,10 +19,14 @@ namespace Decennium.Foundation.Laboratory
         private long observed=-1;
         private double settled;
         private bool collect;
+        private bool cameraStills;
+        private int capturedViews,lastCameraInput=-1;
+        private double cameraRest;
 
         private void ConfigurePlayback()
         {
             if(Application.isEditor||!measureFrames)return;
+            cameraStills=Array.IndexOf(Environment.GetCommandLineArgs(),"-campfireCameraStills")>=0;
             foreach(var arg in Environment.GetCommandLineArgs()){
                 var parts=arg.Split('=');
                 if(parts.Length!=2)continue;
@@ -48,6 +52,17 @@ namespace Decennium.Foundation.Laboratory
                     if(samples==intervalsUs.Length)FlushFrames();
                 }
                 lastFrame=now;
+                // Opt-in Windows player evidence, bounded and excluded from timing
+                // comparisons. Capture only Unity's rendered scene after settling.
+                if(cameraStills&&capturedViews<12&&view!=null&&cameraInputFrame>=0){
+                    if(lastCameraInput!=cameraInputFrame){
+                        lastCameraInput=cameraInputFrame;cameraRest=now;
+                    }else if(cameraRest>0&&now-cameraRest>.75&&!CameraTravelling){
+                        cameraRest=0;capturedViews++;
+                        Debug.Log(FormattableString.Invariant($"CampfireCamera index={capturedViews} frame={Time.frameCount} revision={view.Revision} yaw={displayedYaw:F2} zoom={displayedZoom:F3} x={displayedFocus.x:F2} z={displayedFocus.z:F2} held={(CurrentCameraAim(out _)?1:0)} follow={(view.FollowAction?1:0)}"));
+                        ScreenCapture.CaptureScreenshot(Path.Combine(CaptureDirectory(view.Revision),"view-"+capturedViews+".png"));
+                    }
+                }
             }
             if(!collect||view==null||view.Revision<0)return;
             long revision=view.Revision;

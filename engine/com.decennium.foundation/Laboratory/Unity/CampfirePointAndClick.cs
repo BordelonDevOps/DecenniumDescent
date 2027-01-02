@@ -25,7 +25,7 @@ namespace Decennium.Foundation.Laboratory
             var current=ArmedShot;
             if(CanPreviewArrival(current,PointerForecastOption,selected,target,Revision)){
                 MarkShotPreview(current);
-                SetPresentationHint("In reach. Confirm the strike or press Esc.");
+                SetPresentationHint("In reach. Check your aim or press Esc.");
             }else{
                 // Older profiles do not offer melee forecasts. Keep targeting
                 // open without fabricating odds or committing a fallback attack.

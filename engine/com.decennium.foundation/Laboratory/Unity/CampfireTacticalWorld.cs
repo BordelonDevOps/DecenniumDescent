@@ -152,21 +152,21 @@ namespace Decennium.Foundation.Laboratory
             BuildCampAudio();
             Subscribe();
         }
-        private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;view.CampsiteFocusRequested+=FocusCampsite;view.NavigationCancelled+=ForgetPointer;subscribed=true;}}
+        private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;view.CampsiteFocusRequested+=FocusCampsite;view.CameraRequested+=CameraControl;view.NavigationCancelled+=ForgetPointer;subscribed=true;}}
         private void OnEnable(){Subscribe();if(bodies.Count>0){var restored=view?.Snapshot;if(restored!=null)ShowReplacement(restored);}}
-        private void OnDisable(){FlushFrames();lastFrame=0;ResetCharacterMotion();HideTacticalGuides();ClearBolts();ClearChantEffects();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ForgetPointer;}subscribed=false;}
+        private void OnDisable(){FlushFrames();lastFrame=0;ResetCharacterMotion();HideTacticalGuides();ClearBolts();ClearChantEffects();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.CameraRequested-=CameraControl;view.NavigationCancelled-=ForgetPointer;}subscribed=false;}
         private void ShowState(Snapshot before,Snapshot after)=>PresentCommit(before,after);
         private void ShowReplacement(Snapshot restored)
         {
             // Revision identifies a commit within one history, not a different loaded history.
             revision=-1;selection=null;hoverInitialized=false;heldPointer=null;ClearPointerPreview();
-            shownShot=pointerShot=default;primaryForecast=null;
+            shownShot=pointerShot=default;primaryForecast=null;DropCameraAim();
             ClearChantEffects();
             combatFeedback?.ClearVisible();ClearBolts();
             if(routeLine!=null)routeLine.enabled=false;
             Synchronize(restored,true);
             if(IsWaystation){
-                manualUntil=0;FrameRestoredParty(restored);
+                playerFramed=false;FrameRestoredParty(restored);
                 if(!PresentOffer(restored,true)&&restored.Encounter!=null&&view.FollowAction)FrameVisibleField(restored);
                 CameraPose(true);
             }
@@ -1055,7 +1055,7 @@ namespace Decennium.Foundation.Laboratory
             // A resized player or an attached render target can change the opening aspect
             // after Start. Do not pull the camera away once the player takes control.
             if(openingAspect>0&&view.Revision==0&&s.Encounter==null&&IsWaystation
-                &&manualUntil==0&&Mathf.Abs(tacticalCamera.aspect-openingAspect)>.01f)
+                &&!playerFramed&&Mathf.Abs(tacticalCamera.aspect-openingAspect)>.01f)
                 FrameApproach(s);
             HandleInput();
             FacePresentedTarget();
@@ -1112,7 +1112,7 @@ namespace Decennium.Foundation.Laboratory
             pointerShot=default;
             // Preserve the preview while the fire decision owns the pointer.
             // Even the dismissal frame cannot dispatch a second world command.
-            if(view.FireOwnsInput){view.ConsumeCancelInput();return;}
+            if(view.FireOwnsInput){DropCameraAim();view.ConsumeCancelInput();return;}
             if(view.HandleCombatLogInput()){ClearWorldAim();UpdateHoverTarget(null);return;}
             if(view.BattleFinished||view.TurnLimitPaused){ClearWorldAim();UpdateHoverTarget(null);return;}
             var keyboard=Keyboard.current;var mouse=Mouse.current;
@@ -1123,15 +1123,22 @@ namespace Decennium.Foundation.Laboratory
                 ClearWorldAim();UpdateHoverTarget(null);
                 return;
             }
+            if(cameraAim.Held&&!CurrentCameraAim(out _)){
+                DropCameraAim();shownShot=default;
+            }
+            if(view.HasSelectedShot)HoldCameraAim();
             if(keyboard!=null)
             {
-
-                float horizontal=(keyboard.dKey.isPressed?1:0)-(keyboard.aKey.isPressed?1:0);
-                float vertical=(keyboard.wKey.isPressed?1:0)-(keyboard.sKey.isPressed?1:0);
-                if(horizontal!=0||vertical!=0)PanCamera(new Vector3(horizontal,0,vertical)*Time.unscaledDeltaTime*(IsWaystation?Mathf.Clamp(displayedZoom*.78f,2.6f,15):7));
-                if(keyboard.qKey.isPressed||keyboard.eKey.isPressed)ManualCamera();
-                if(keyboard.qKey.isPressed)yaw-=Time.unscaledDeltaTime*65;if(keyboard.eKey.isPressed)yaw+=Time.unscaledDeltaTime*65;
+                float dt=Mathf.Min(Time.unscaledDeltaTime,.05f);
+                // A quick tap can start and end between rendered frames.
+                int AxisKey(UnityEngine.InputSystem.Controls.KeyControl key)=>key.isPressed||key.wasPressedThisFrame?1:0;
+                float horizontal=AxisKey(keyboard.dKey)-AxisKey(keyboard.aKey);
+                float vertical=AxisKey(keyboard.wKey)-AxisKey(keyboard.sKey);
+                if(horizontal!=0||vertical!=0)PanCamera(new Vector3(horizontal,0,vertical).normalized*dt*(IsWaystation?Mathf.Clamp(displayedZoom*1.28f,3.6f,20):7));
+                int orbit=AxisKey(keyboard.eKey)-AxisKey(keyboard.qKey);
+                if(orbit!=0){ManualCamera();yaw+=orbit*dt*96;}
                 if(keyboard.fKey.wasPressedThisFrame)FocusSelectedActor();
+                if(keyboard.tKey.wasPressedThisFrame)CameraControl(CampfireAmbushView.CameraRequest.Target);
                 if(!view.InputBusy){
                     int index=keyboard.digit1Key.wasPressedThisFrame?0:keyboard.digit2Key.wasPressedThisFrame?1:keyboard.digit3Key.wasPressedThisFrame?2:keyboard.digit4Key.wasPressedThisFrame?3:-1;
                     if(index>=0){view.SelectActor(CampfireSourceScenario.Party[index]);ClearWorldAim();return;}
@@ -1146,10 +1153,10 @@ namespace Decennium.Foundation.Laboratory
             if(mouse.leftButton.wasPressedThisFrame){
                 view.ObservePrimaryPress(overUi||view.HudOwnsPress);
                 if(view.HudOwnsPress||(!overUi||picked.name!="party-switch")&&view.ConsumeBusyPress()){
-                    heldPointer=point;ClearWorldAim();UpdateHoverTarget(null);return;
+                    heldPointer=point;SuspendPointer();return;
                 }
             }
-            if(overUi){heldPointer=point;ClearWorldAim();UpdateHoverTarget(null);return;}
+            if(overUi){heldPointer=point;SuspendPointer();return;}
             if(mouse.middleButton.isPressed){
                 var drag=mouse.delta.ReadValue();
                 if(drag.sqrMagnitude>0){
@@ -1174,6 +1181,16 @@ namespace Decennium.Foundation.Laboratory
                 Mathf.Abs(wheel)>.01f||(point-heldPointer.Value).sqrMagnitude>16f))
                 heldPointer=null;
             if(view.InputBusy){ClearWorldAim();UpdateHoverTarget(null);return;}
+            if(mouse.middleButton.isPressed||cameraInputFrame==Time.frameCount){
+                if(mouse.leftButton.wasPressedThisFrame)view.SetPresentationHint("Release camera controls to act.");
+                SuspendPointer();return;
+            }
+            if(!AutoCamera&&CameraTravelling){
+                // Never eat the first click during the tail of an orbit. Stop
+                // exactly on the rendered pose, then use the real picker below.
+                if(mouse.leftButton.wasPressedThisFrame)StopCameraEase();
+                else {HoldCameraAim();SuspendPointer();return;}
+            }
             if(heldPointer.HasValue&&!view.IsTargeting){ClearWorldAim();UpdateHoverTarget(null);return;}
             Ray ray=tacticalCamera.ScreenPointToRay(point);
             Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>b.Root.gameObject.activeInHierarchy&&hit.transform==b.Root);
@@ -1214,6 +1231,7 @@ namespace Decennium.Foundation.Laboratory
                 }
             }
             if(onGround&&!view.IsGroundTargeting)pointed=PickVisibleRing(pointed,groundPoint,ray);
+            if(KeepCameraAim(pointed,point,x,y,onGround,mouse.leftButton.wasPressedThisFrame))return;
             UpdateHoverTarget(pointed?.Id);
             view.ShowFireWarning(onGround&&FireCell(view.Snapshot,x,y)||navigation.PlannedCells.Any(p=>FireCell(view.Snapshot,p.x,p.y)));
             if(view.IsTargeting){
@@ -1248,6 +1266,7 @@ namespace Decennium.Foundation.Laboratory
                 if(CampfireSourceScenario.Party.Contains(pointed.Id)){view.SelectActor(pointed.Id);return;}
                 if(view.BeginPrimaryAttackTarget(pointed.Id)){
                     if(CampfireScoutedProfile.Staging(view.Snapshot)&&view.AimIsValid){
+                        HoldCameraAim(true);
                         view.SetPresentationHint("Target selected. Click again to begin the ambush.");return;
                     }
                     if(view.AimIsValid){
@@ -1261,7 +1280,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void ConfirmPointerAim(Body pointed,Vector2 point,bool primary)
         {
-            if(HoldForShotPreview(pointed,point,primary))return;
+            if(HoldForShotPreview(pointed,point,primary)){HoldCameraAim(true);return;}
             if(view.ConfirmAbilityTarget())heldPointer=point;
         }
         private const float AllegianceRadius=.67f;
@@ -1314,12 +1333,13 @@ namespace Decennium.Foundation.Laboratory
         }
         private void ShowScoutedHint(Vector2 point)
         {
+            if(CurrentCameraAim(out var held)){DrawCameraAim(held);return;}
             ClearWorldAim();UpdateHoverTarget(null);
             view.SetWorldPointerHint("Scouted · out of sight",point);
         }
         private void ClearWorldAim()
         {
-            ClearPointerPreview();view.ClearAbilityAim();view.ShowFireWarning(false);
+            DropCameraAim();ClearPointerPreview();view.ClearAbilityAim();view.ShowFireWarning(false);
             if(aimOutline!=null)aimOutline.enabled=false;
         }
         private void UpdateHoverTarget(string actor)
@@ -1446,9 +1466,9 @@ namespace Decennium.Foundation.Laboratory
                 float dt=Mathf.Max(.0001f,Time.unscaledDeltaTime);
                 bool follow=AutoCamera&&!manualPan;
                 float tick=follow?Mathf.Min(.06f,dt):dt;
-                displayedFocus=Vector3.SmoothDamp(displayedFocus,focus,ref focusVelocity,manualPan?.10f:follow?.225f:.16f,Mathf.Infinity,tick);
-                displayedYaw=Mathf.SmoothDampAngle(displayedYaw,yaw,ref yawVelocity,.12f,Mathf.Infinity,dt);
-                displayedZoom=Mathf.SmoothDamp(displayedZoom,zoom,ref zoomVelocity,follow?.225f:.16f,Mathf.Infinity,tick);
+                displayedFocus=Vector3.SmoothDamp(displayedFocus,focus,ref focusVelocity,manualPan?.052f:follow?.225f:.105f,Mathf.Infinity,tick);
+                displayedYaw=Mathf.SmoothDampAngle(displayedYaw,yaw,ref yawVelocity,.082f,Mathf.Infinity,dt);
+                displayedZoom=Mathf.SmoothDamp(displayedZoom,zoom,ref zoomVelocity,follow?.225f:.105f,Mathf.Infinity,tick);
             }
             // A shallower view keeps the existing character silhouettes readable without
             // enlarging bodies, colliders, footprints or authoritative actor positions.

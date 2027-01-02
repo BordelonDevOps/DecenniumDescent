@@ -155,45 +155,8 @@ namespace Decennium.Foundation.Laboratory
             BuildFire(hearth,rock[1],wood);
             EnhanceWaystationFire(hearth,contactTexture);
             shade.Cast(hearth,1.74f,1.74f,.22f);
-            // Low bedrolls and supplies sit between cell centers. They are traversable
-            // dressing, with no colliders, inventory claims, hidden cover or light rules.
-            CampBedroll(Position(10,8)+new Vector3(.65f,0,.76f),-38,cloth,darkCloth,shade);
-            CampBedroll(Position(9,10)+new Vector3(.58f,0,-.55f),19,darkCloth,cloth,shade);
-            CampBedroll(Position(6,9)+new Vector3(.62f,0,.68f),-67,cloth,darkCloth,shade);
-            CampBedroll(Position(6,10)+new Vector3(.60f,0,.50f),-51,darkCloth,cloth,shade);
-            CampBedroll(Position(10,10)+new Vector3(.56f,0,-.59f),37,cloth,darkCloth,shade);
-            CampBedroll(Position(11,8)+new Vector3(.56f,0,.65f),-24,darkCloth,cloth,shade);
-            for(int i=0;i<4;i++){
-                var log=Shape("Split camp firewood",PrimitiveType.Cylinder,hearth+new Vector3(1.43f+(i%2)*.10f,.12f+(i/3)*.10f,-.47f+i*.14f),new Vector3(.13f+(i%2)*.02f,.32f+i*.035f,.13f),wood);
-                log.transform.rotation=Quaternion.Euler(i*4,0,81+i*6);
-            }
-            var pot=Shape("Small blackened camp pot",PrimitiveType.Sphere,hearth+new Vector3(-1.12f,.19f,.86f),new Vector3(.43f,.35f,.43f),iron);
-            Shape("Pot rim",PrimitiveType.Cylinder,pot.transform.position+Vector3.up*.13f,new Vector3(.45f,.025f,.45f),iron);
-            var supplies=Position(10,9)+new Vector3(.86f,0,.80f);
-            shade.Cast(supplies+Vector3.forward*.23f,1.31f,.84f,.36f);
-            shade.Cast(hearth+new Vector3(1.49f,0,-.26f),.82f,.55f,.20f);
-            for(int i=0;i<3;i++){
-                var sack=Shape("Low canvas provision sack",PrimitiveType.Sphere,supplies+new Vector3((i-1)*.38f,.19f,(i%2)*.28f),new Vector3(.42f,.38f,.51f),i%2==0?cloth:darkCloth);
-                sack.transform.rotation=Quaternion.Euler(0,17+i*39,8-i*6);
-                Shape("Tied canvas sack neck",PrimitiveType.Sphere,sack.transform.position+new Vector3(.04f,.19f,-.03f),new Vector3(.12f,.08f,.13f),darkCloth);
-            }
-            // These are cosmetic travel supplies for an occupied waypoint, not new items,
-            // fortifications or Prepared Ground facts. Lore describes ordered expedition
-            // signs; no faction insignia, trap, weapon stock or magical fixture is invented.
-            for(int i=0;i<2;i++){
-                var pack=Shape("Worn travel pack",PrimitiveType.Cube,supplies+new Vector3(-.38f+i*.32f,.18f,.53f),new Vector3(.28f,.40f,.22f),darkCloth);
-                pack.transform.rotation=Quaternion.Euler(7,23+i*31,-9+i*14);
-                var strap=Shape("Travel pack binding",PrimitiveType.Cube,pack.transform.position,new Vector3(.06f,.42f,.235f),cloth);strap.transform.rotation=pack.transform.rotation;
-            }
-            // A pair of flattened cloths and small bowls makes a recognizable resting camp,
-            // not extra inventory or obstacles. No loose prop covers an actor anchor.
-            var clothAt=hearth+new Vector3(1.5f,.015f,1.65f);
-            var clothRoot=Shape("Folded camp eating cloth",PrimitiveType.Cube,clothAt,new Vector3(.63f,.025f,.46f),darkCloth);
-            clothRoot.transform.rotation=Quaternion.Euler(0,-19,0);
-            for(int i=0;i<2;i++)Shape("Low wooden camp bowl",PrimitiveType.Sphere,clothAt+new Vector3(i*.25f-.13f,.055f,i*.12f-.06f),new Vector3(.19f,.07f,.19f),wood);
-            // Only the existing opaque rear outcrops carry tall canvas. Nothing
-            // in the travelled area creates a new movement or sight boundary.
-            DressForestEdge(wood,needles,needlesLight,moss,rock[0],shade,cloth,darkCloth);
+            // Camp textiles and provisions share the static scenery batches.
+            DressForestEdge(wood,needles,needlesLight,moss,rock[0],shade,cloth,darkCloth,hearth);
             DressHearth(hearth,wood,iron,shade);
             var groundTexture=WaystationGroundTexture(shade);earth.mainTexture=groundTexture;
             if(earth.HasProperty("_BaseMap"))earth.SetTexture("_BaseMap",groundTexture);
@@ -781,35 +744,6 @@ namespace Decennium.Foundation.Laboratory
             var go=new GameObject(name);go.transform.SetParent(environmentRoot,false);go.transform.position=at;
             go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=material;
             // Never a mesh collider: the original authoritative cell boxes above are retained.
-        }
-        private void CampBedroll(Vector3 p,float angle,Material blanket,Material trim,ForestShade shade)
-        {
-            var root=new GameObject("Low camp bedroll").transform;root.SetParent(environmentRoot,false);root.position=p;root.rotation=Quaternion.Euler(0,angle,0);
-            shade.Cast(p,.84f,1.45f,.10f,angle);
-            var quilt=new ForestBatch(blanket);
-            var seam=new ForestBatch(trim);
-            // Fold the padded bedding down to the earth. The silhouettes and
-            // the direction of the folds differ from one bed to the next.
-            Vector3 Stitch(int x,int z)
-            {
-                float u=x/6f,v=z/12f;
-                float phase=angle*.35f+v*13+u*4;
-                float loft=x==0||x==6||z==0||z==12?-.037f:
-                    .038f+.029f*Mathf.Sin(phase)+.015f*Mathf.Sin(phase*2.73f);
-                return root.TransformPoint((u-.5f)*.82f+.02f*Mathf.Cos(phase),
-                    loft,(v-.5f)*1.41f+.017f*Mathf.Sin(phase));
-            }
-            for(int z=0;z<12;z++)for(int x=0;x<6;x++){
-                var a=Stitch(x,z);var b=Stitch(x,z+1);var c=Stitch(x+1,z+1);var d=Stitch(x+1,z);
-                var layer=z==2||z==9?seam:quilt;
-                layer.Face(a,b,c);layer.Face(a,c,d);
-            }
-            quilt.Finish(this,"Worn sleeping mat");
-            seam.Finish(this,"Bedroll woven edge");
-            var pillow=Shape("Small flattened camp pillow",PrimitiveType.Sphere,p,new Vector3(.46f,.13f,.25f),trim);
-            pillow.transform.SetParent(root,true);pillow.transform.localPosition=new Vector3(.03f,.073f,-.43f);pillow.transform.localRotation=Quaternion.Euler(0,-8,0);
-            var roll=Shape("Rolled wool blanket",PrimitiveType.Cylinder,p,new Vector3(.24f,.36f,.24f),trim);
-            roll.transform.SetParent(root,true);roll.transform.localPosition=new Vector3(0,.109f,.46f);roll.transform.localRotation=Quaternion.Euler(0,0,90);
         }
     }
 }

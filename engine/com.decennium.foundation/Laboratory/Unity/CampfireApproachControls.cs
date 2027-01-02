@@ -70,6 +70,7 @@ namespace Decennium.Foundation.Laboratory
             cameraControls=Box(panel,"campfire-camera-controls","camera-controls");
             AddButton(cameraControls,"Focus",()=>RequestActorFocus(selected),"camera-button").tooltip="Focus selected companion · F or double-click a portrait";
             AddButton(cameraControls,"Camp",()=>CampsiteFocusRequested?.Invoke(),"camera-button").tooltip="Frame the party and visible hostiles. With no hostiles in sight, center the camera on the fire.";
+            BuildCameraRail();
         }
 
         private void RefreshApproachControls()

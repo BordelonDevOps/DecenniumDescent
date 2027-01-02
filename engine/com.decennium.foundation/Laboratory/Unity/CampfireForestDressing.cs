@@ -26,6 +26,28 @@ namespace Decennium.Foundation.Laboratory
                 Face(a,b,c); Face(a,c,d);
                 Face(c,b,a); Face(d,c,a);
             }
+            // Sweep a cross-section around local Y. Returning down the inside
+            // gives hollow cookware a distinct lip, even from directly above.
+            public void Turn(Vector3 origin,Quaternion frame,params (float radius,float height)[] profile)
+            {
+                const int steps=14;
+                var up=frame*Vector3.up;
+                var left=frame*Vector3.right;
+                for(int i=1;i<=steps;i++){
+                    var right=frame*Radial((i%steps)*(2*Mathf.PI/steps));
+                    var a=origin+up*profile[0].height+left*profile[0].radius;
+                    var b=origin+up*profile[0].height+right*profile[0].radius;
+                    for(int j=1;j<profile.Length;j++){
+                        var center=origin+up*profile[j].height;
+                        var c=center+left*profile[j].radius;
+                        var d=center+right*profile[j].radius;
+                        if(profile[j].radius>0)Face(a,c,d);
+                        if(profile[j-1].radius>0)Face(a,d,b);
+                        a=c;b=d;
+                    }
+                    left=right;
+                }
+            }
             public void Pole(Vector3 a, Vector3 b, float width, float tipWidth)
             {
                 Vector3 dir = (b-a).normalized;
@@ -83,7 +105,7 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private void DressForestEdge(Material wood, Material needles, Material tips, Material moss, Material slate,
-            ForestShade shade, Material cloth, Material rust)
+            ForestShade shade, Material cloth, Material rust,Vector3 hearth)
         {
             var rng = new System.Random(1331407);
             var bark = new ForestBatch(wood);
@@ -192,12 +214,24 @@ namespace Decennium.Foundation.Laboratory
             CampSeatLog(Position(8,9)+new Vector3(.67f,0,.64f),84,bark,straw,leaves,shade);
             var canvas = new ForestBatch(cloth);
             var seam = new ForestBatch(rust);
+            var dyed=Material("River blue wool",new Color(.218f,.425f,.453f));
+            dyed.mainTexture=cloth.mainTexture;
+            var blue=new ForestBatch(dyed);
             var shadow = new ForestBatch(Material("Inside the canvas",new Color(.056f,.034f,.032f)));
             var thread = new ForestBatch(Material("Twisted guy ropes",new Color(.74f,.60f,.41f)));
+            // Share draws with the shelters. The bedding and mess kit remain
+            // low, cosmetic and traversable, with no primitive colliders.
+            CampBedroll(Position(10,8)+new Vector3(.78f,0,.87f),-38,canvas,seam,thread,shade);
+            CampBedroll(Position(9,10)+new Vector3(.75f,0,-.77f),19,blue,canvas,thread,shade);
+            CampBedroll(Position(6,9)+new Vector3(.80f,0,.74f),-67,canvas,blue,thread,shade);
+            CampBedroll(Position(5,9)+new Vector3(.86f,0,.91f),-34,seam,canvas,thread,shade);
+            CampBedroll(Position(10,10)+new Vector3(.81f,0,-.65f),37,canvas,seam,thread,shade);
+            CampBedroll(Position(11,8)+new Vector3(.78f,0,.83f),-24,seam,blue,thread,shade);
+            CampProvisions(hearth,bark,canvas,seam,blue,thread,shade);
             foreach(int x in new[]{6,9}){
                 if(!CampfireApproachProfile.Opaque(x,11)||!CampfireApproachProfile.Opaque(x+1,11))continue;
                 var center=(Position(x,11)+Position(x+1,11))*.5f;
-                PitchCanvas(center,x==6?1:-1,bark,canvas,seam,thread,shadow);
+                PitchCanvas(center,x==6?1:-1,bark,x==6?canvas:blue,x==6?seam:canvas,thread,shadow);
                 shade.Cast(center,4.14f,2.38f,x==6?1.84f:1.62f);
                 shade.Cast(center+Vector3.back*.69f,3.87f,1.04f,.64f);
             }
@@ -214,6 +248,7 @@ namespace Decennium.Foundation.Laboratory
             flint.Finish(this,"Gravel in the tracks");
             canvas.Finish(this,"Waxed shelter canvas",true);
             seam.Finish(this,"Dyed canvas hems",true);
+            blue.Finish(this,"River blue shelter and bedding",true);
             shadow.Finish(this,"Recessed shelter entrances");
             thread.Finish(this,"Shelter lashings");
         }
@@ -392,70 +427,165 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
-        // A freestanding canvas fly, stretched above the solid ledge. The
-        // ridge, angled ropes and stakes all fit in the 2 x 1 opaque strip.
+        // A small roll with cinched straps and recessed ends. Its axis runs
+        // along local X so the same profile fits bedding and the packed kit.
+        private static void BoundRoll(Vector3 center,float turn,ForestBatch wool,ForestBatch straps)
+        {
+            var frame=Quaternion.Euler(0,turn,-90);
+            wool.Turn(center,frame,(0,-.356f),(.09f,-.37f),(.135f,-.367f),(.143f,-.314f),
+                (.124f,-.21f),(.146f,.01f),(.124f,.21f),(.14f,.32f),(.123f,.37f),(.08f,.37f),(0,.351f));
+            for(int s=-1;s<=1;s+=2){
+                var tie=center+frame*Vector3.up*(s*.21f);
+                straps.Turn(tie,frame,(.119f,-.029f),(.135f,-.026f),(.135f,.026f),(.119f,.029f));
+                var knot=tie+frame*Vector3.left*.134f;
+                straps.Pole(knot,knot+frame*new Vector3(.04f,.041f,-.104f),.018f,.012f);
+            }
+        }
+
+        private static void CampBedroll(Vector3 p,float angle,ForestBatch quilt,ForestBatch seam,
+            ForestBatch straps,ForestShade shade)
+        {
+            var frame=Quaternion.Euler(0,angle,0);
+            shade.Cast(p,.93f,1.67f,.10f,angle);
+            Vector3 Stitch(int x,int z)
+            {
+                float u=x/8f,v=z/16f;
+                float wave=angle*.35f+v*13+u*4;
+                float loft=x==0||x==8||z==0||z==16?-.039f:
+                    .036f+.022f*Mathf.Sin(wave)+.012f*Mathf.Sin(wave*2.73f);
+                return p+frame*new Vector3((u-.5f)*.90f+.026f*Mathf.Cos(wave),
+                    loft,(v-.5f)*1.64f+.02f*Mathf.Sin(wave));
+            }
+            for(int z=0;z<16;z++)for(int x=0;x<8;x++){
+                var a=Stitch(x,z);var b=Stitch(x,z+1);var c=Stitch(x+1,z+1);var d=Stitch(x+1,z);
+                var layer=z==3||z==11||x==0||x==7?seam:quilt;
+                layer.Face(a,b,c);layer.Face(a,c,d);
+            }
+            seam.Turn(p+frame*new Vector3(.035f,.096f,-.54f),frame*Quaternion.Euler(0,-7,-90),
+                (0,-.28f),(.088f,-.23f),(.108f,-.115f),(.089f,0),(.12f,.153f),(.083f,.222f),(0,.28f));
+            BoundRoll(p+frame*new Vector3(.023f,.154f,.55f),angle+4,seam,straps);
+        }
+
+        private static void CampProvisions(Vector3 hearth,ForestBatch wood,ForestBatch linen,
+            ForestBatch rust,ForestBatch blue,ForestBatch rope,ForestShade shade)
+        {
+            var supplies=Position(11,9)+new Vector3(1.04f,0,.94f);
+            shade.Cast(supplies,1.49f,1.09f,.4f);
+            for(int i=-1;i<=1;i++){
+                var p=supplies+new Vector3(i*.453f,-.037f,i==0?-.245f:-.06f);
+                var frame=Quaternion.Euler(i*5,24+i*29,i*7);
+                var fabric=i==0?rust:linen;
+                fabric.Turn(p,frame,(.165f,-.033f),(.222f,.075f),(.24f,.181f),(.177f,.30f),
+                    (.055f,.36f),(.061f,.384f),(.113f,.452f),(.059f,.432f),(0,.39f));
+                rope.Turn(p,frame,(.065f,.35f),(.078f,.365f),(.073f,.39f),(.06f,.39f));
+                var knot=p+frame*new Vector3(0,.37f,-.067f);
+                rope.Pole(knot,knot+frame*new Vector3(-.113f,-.085f,-.119f),.018f,.009f);
+            }
+            BoundRoll(supplies+new Vector3(.064f,.103f,.38f),-9,blue,rope);
+
+            // A low stack of cut wood clear of the central fire ring.
+            var pile=hearth+new Vector3(1.48f,0,-.55f);
+            shade.Cast(pile,.94f,.64f,.22f,-14);
+            for(int i=0;i<5;i++){
+                var mid=pile+new Vector3(.031f*i,i<3?.057f:.202f,(i<3?i-1:i-3.5f)*.184f);
+                var axis=Quaternion.Euler(0,-9-i*2,0)*Vector3.right;
+                var a=mid-axis*(.33f+i*.023f);var b=mid+axis*.374f;
+                wood.Pole(a,b,.09f,.094f);
+                linen.Pole(a,a-axis*.01f,.077f,.075f);
+                linen.Pole(b,b+axis*.01f,.079f,.077f);
+            }
+
+            var mat=hearth+new Vector3(1.39f,.008f,1.44f);
+            shade.Cast(mat,.88f,.62f,.09f,-18);
+            var turn=Quaternion.Euler(0,-18,0);
+            Vector3 Cloth(int i,int j)=>mat+turn*new Vector3((i-3)*.14f,
+                i==0||i==6||j==0||j==4?-.046f:.01f*Mathf.Sin(i*3+j),(j-2)*.154f);
+            for(int i=0;i<6;i++)for(int j=0;j<4;j++){
+                var textile=i==0||i==5?linen:rust;
+                textile.Face(Cloth(i,j),Cloth(i,j+1),Cloth(i+1,j+1));
+                textile.Face(Cloth(i,j),Cloth(i+1,j+1),Cloth(i+1,j));
+            }
+            for(int s=-1;s<=1;s+=2){
+                var bowl=mat+turn*new Vector3(s*.152f,0,s*.052f);
+                wood.Turn(bowl,Quaternion.identity,(.05f,-.015f),(.103f,.032f),(.126f,.092f),
+                    (.109f,.093f),(.083f,.044f),(0,.022f));
+            }
+        }
+
+        // The two closed shelters occupy the authored opaque strips. A high
+        // tan wedge and a lower blue fly share a cut, but pitch differently.
         private static void PitchCanvas(Vector3 center,int side,ForestBatch poles,ForestBatch canvas,
             ForestBatch trim,ForestBatch rope,ForestBatch shadow)
         {
             float height=side==1?1.84f:1.62f;
-            float ridge=.19f*side;
-            var front=center+Vector3.back*.94f;
-            var back=center+Vector3.forward*.86f;
-            var peak=front+new Vector3(ridge,height,0);
-            var rear=back+new Vector3(ridge-.14f*side,height-.17f,0);
-            poles.Pole(peak+Vector3.back*.076f,rear+Vector3.forward*.09f,.061f,.048f);
+            var front=center+Vector3.back*.90f;
+            var back=center+Vector3.forward*.89f;
+            var peak=front+new Vector3(side==1?.15f:-.37f,height,0);
+            var rear=back+new Vector3(.08f*side,height-(side==1?.43f:.06f),0);
+            const int panels=8;
+            const float step=1f/panels;
             for(int s=-1;s<=1;s+=2){
                 Vector3 Point(float width,float depth)
                 {
-                    var apex=Vector3.Lerp(peak,rear,depth);
-                    var foot=Vector3.Lerp(front,back,depth)+new Vector3(s*(1.77f-.19f*depth),-.034f,0);
-                    var slack=Mathf.Sin(width*Mathf.PI)*(.119f+.15f*Mathf.Sin(depth*Mathf.PI))+.047f*Mathf.Cos(depth*17f)*width;
+                    float bow=Mathf.Sin(depth*Mathf.PI);
+                    var apex=Vector3.Lerp(peak,rear,depth)-Vector3.up*(side==1?.12f:.20f)*bow;
+                    float spread=side==1?1.83f-.32f*depth:1.59f+.22f*depth;
+                    var foot=Vector3.Lerp(front,back,depth)+new Vector3(s*(spread-.085f*bow),-.04f,0);
+                    float fold=.059f*Mathf.Cos(depth*17f+width*2f+s);
+                    float slack=Mathf.Sin(width*Mathf.PI)*(.087f+.12f*bow+fold);
                     return Vector3.Lerp(apex,foot,width)-Vector3.up*slack;
                 }
-                for(int j=0;j<5;j++){
-                    float z=j*.2f;
-                    for(int i=0;i<6;i++){
-                        float w=i/6f;
-                        var panel=i==5||j==0||i==0&&side<0?trim:canvas;
-                        panel.Sheet(Point(w,z),Point(w,z+.2f),Point(w+1/6f,z+.2f),Point(w+1/6f,z));
-                    }
-                    // The mouth is inset behind the turned-back flaps.
-                    var near=Point(z,0);var far=Point(z+.2f,0);
-                    canvas.Face(Point(z,1),Point(z+.2f,1),back);
-                    canvas.Face(Point(z+.2f,1),Point(z,1),back);
-                    var reach=front+Vector3.right*s*.65f;
-                    var fold=Vector3.Lerp(peak,reach,z);
-                    var next=Vector3.Lerp(peak,reach,z+.2f);
-                    canvas.Sheet(near,far,next,fold);
-                    rope.Pole(fold,next,.024f,.024f);
-                    shadow.Face(near+Vector3.forward*.065f,far+Vector3.forward*.065f,front+Vector3.forward*.065f);
-                    shadow.Face(far+Vector3.forward*.065f,near+Vector3.forward*.065f,front+Vector3.forward*.065f);
+                Vector3 Flap(float t)
+                {
+                    float pull=Mathf.Sin(t*Mathf.PI);
+                    return Vector3.Lerp(peak,front+Vector3.right*s*.60f,t)
+                        +new Vector3(s*.29f,-.10f,-.083f)*pull;
                 }
-                // Reinforce the ridge with a stitched repair and tie it down
-                // using the actual vertices of each sagging canvas panel.
-                if(s==side){
-                    const float w=1f/6;
-                    var lift=Vector3.up*.008f+Vector3.right*s*.008f;
-                    var a=Point(2*w,.4f)+lift;var b=Point(2*w,.6f)+lift;
-                    var c=Point(3*w,.6f)+lift;var d=Point(3*w,.4f)+lift;
-                    trim.Sheet(a,b,c,d);
-                    for(int k=0;k<4;k++){
-                        float t=.13f+.23f*k;
-                        rope.Pole(Vector3.Lerp(a,b,t)-Vector3.right*s*.03f,
-                            Vector3.Lerp(a,b,t+.06f)+Vector3.right*s*.03f,.011f,.011f);
+                for(int j=0;j<panels;j++){
+                    float t=j*step,next=t+step;
+                    for(int i=0;i<panels;i++){
+                        float w=i*step;
+                        bool hem=i==7||j==0||(side<0?i==0:j==7);
+                        var panel=hem?trim:canvas;
+                        panel.Sheet(Point(w,t),Point(w,next),Point(w+step,next),Point(w+step,t));
                     }
+                    // These seams trace mesh edges, avoiding loose floating
+                    // cords when the cloth curves away from the guy lines.
+                    var edge=new Vector3(s,.85f,0)*.009f;
+                    rope.Pole(Point(.875f,t)+edge,Point(.875f,next)+edge,.013f,.013f);
+                    rope.Pole(Point(t,.125f)+edge,Point(next,.125f)+edge,.016f,.016f);
+                    if(s>0)rope.Pole(Point(0,t),Point(0,next),.03f,.03f);
+                    canvas.Face(Point(t,1),Point(next,1),back);
+                    canvas.Face(Point(next,1),Point(t,1),back);
+                    var fold=Flap(t);var end=Flap(next);
+                    if(j>0)canvas.Sheet(Point(t,0),Point(next,0),end,fold);
+                    else{
+                        canvas.Face(peak,Point(next,0),end);
+                        canvas.Face(peak,end,Point(next,0));
+                    }
+                    rope.Pole(fold,end,.022f,.022f);
+                    // Close off the recess at a real roof cross-section. A
+                    // translated front triangle would poke through the sag.
+                    var inset=Vector3.Lerp(front,back,.25f);
+                    shadow.Face(Point(t,.25f),Point(next,.25f),inset);
+                    shadow.Face(Point(next,.25f),Point(t,.25f),inset);
                 }
-                var peg=front+Vector3.right*s*1.99f;
-                poles.Pole(peg,peg+Vector3.up*.33f,.066f,.046f);
-                rope.Pole(peg+Vector3.up*.22f,Point(.52f,.14f),.021f,.021f);
-                poles.Pole(front+Vector3.right*s*.57f,peak+new Vector3(-s*.06f,.16f,0),.043f,.052f);
-                // Rope follows the sag of the sheet along its full length.
-                for(int k=0;k<5;k++){
-                    var lift=Vector3.up*.009f;
-                    rope.Pole(Point(.18f,k*.2f)+lift,Point(.18f,(k+1)*.2f)+lift,.014f,.014f);
-                    rope.Pole(Point(.82f,k*.2f)+lift,Point(.82f,(k+1)*.2f)+lift,.013f,.013f);
+                // Crossed poles project beyond the crown, bound in pairs.
+                foreach(var crown in new[]{peak,rear}){
+                    var foot=new Vector3(center.x+s*.76f,0,crown.z);
+                    poles.Pole(foot,crown+new Vector3(-s*.12f,.19f,0),.053f,.046f);
+                    if(s>0)rope.Pole(crown-Vector3.up*.061f,crown+Vector3.up*.069f,.088f,.093f);
+                }
+                for(int end=0;end<2;end++){
+                    var peg=center+new Vector3(s*1.98f,0,end==0?-.93f:.91f);
+                    var top=peg+new Vector3(s*.071f,.32f,0);
+                    poles.Pole(peg,top,.063f,.042f);
+                    rope.Pole(Vector3.Lerp(peg,top,.69f),Point(.375f,end==0?.125f:.875f),.020f,.020f);
+                    rope.Pole(Vector3.Lerp(peg,top,.64f),Vector3.Lerp(peg,top,.78f),.061f,.060f);
                 }
             }
+            // Packed kit sits within the existing entrance recess.
+            BoundRoll(front+new Vector3(side*.09f,.106f,.075f),-6*side,trim,rope);
         }
 
         private void DressHearth(Vector3 hearth,Material wood,Material iron,ForestShade shade)
@@ -484,10 +614,16 @@ namespace Decennium.Foundation.Laboratory
                 var offset=Radial(i*2.0944f+.24f);
                 logs.Pole(pot+offset*.43f,apex+Vector3.up*.12f-offset*.06f,.047f,.036f);
             }
-            blacksmith.Pole(apex,pot+Vector3.up*.50f,.019f,.019f);
-            for(int side=-1;side<=1;side+=2)
-                blacksmith.Pole(pot+Vector3.up*.50f,pot+new Vector3(side*.19f,.30f,0),.016f,.016f);
-            blacksmith.Finish(this,"Kettle handle and hook");
+            blacksmith.Turn(pot,Quaternion.identity,(0,.064f),(.14f,.072f),(.226f,.147f),
+                (.244f,.24f),(.222f,.307f),(.241f,.333f),(.241f,.355f),(.214f,.355f),
+                (.201f,.299f),(.224f,.233f),(.202f,.162f),(0,.092f));
+            blacksmith.Pole(apex,pot+Vector3.up*.54f,.019f,.019f);
+            for(int side=-1;side<=1;side+=2){
+                var bend=pot+new Vector3(side*.18f,.472f,0);
+                blacksmith.Pole(pot+Vector3.up*.54f,bend,.016f,.016f);
+                blacksmith.Pole(bend,pot+new Vector3(side*.224f,.29f,0),.016f,.016f);
+            }
+            blacksmith.Finish(this,"Blackened kettle, handle and hook",true);
             logs.Finish(this,"Cook pot tripod",true);
             coals.Finish(this,"Campfire coal fragments");
             shade.Cast(pot,.52f,.49f,.37f);

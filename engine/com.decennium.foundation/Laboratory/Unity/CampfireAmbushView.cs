@@ -219,7 +219,7 @@ namespace Decennium.Foundation.Laboratory
             fork.name="continue-version";fork.style.display=DisplayStyle.None;
             AddButton(menu,"All actions",()=>{SetMenuVisible(false);ShowAllActions();},"menu-actions");
             automaticEnemies=new Toggle("Auto enemies & downed turns") {value=automaticEnemies?.value??true};automaticEnemies.AddToClassList("enemy-toggle");menu.Add(automaticEnemies);
-            Text(menu,"Click to move / target\nEsc or right-click · cancel\n1–4 · select companion\nWASD · pan   Q/E · rotate\nWheel · zoom   F · focus", "control-hint");
+            Text(menu,"Click to move / target\nEsc or right-click · cancel\n1–4 · select companion\nWASD / middle drag · pan\nQ/E · rotate   Wheel · zoom\nF · focus   T · target", "control-hint");
             targetPanel=Box(panel,"campfire-target","target-panel");targetPanel.pickingMode=PickingMode.Ignore;
             targetTitle=Text(targetPanel,"","target-title");targetTitle.pickingMode=PickingMode.Ignore;
             targetHealth=new ProgressBar {lowValue=0,highValue=100};targetHealth.AddToClassList("target-health");targetHealth.pickingMode=PickingMode.Ignore;
