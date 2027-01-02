@@ -1,0 +1,288 @@
+{
+  "launch": "CampfireInfiltration seed=1 revision=1 time=0 doses=3 actor=camp.party.thief phase=Approach",
+  "exeSha256": "0e74ad636ce1132a6165c348645008943dc1a5201978378827adf1d52de0312e",
+  "gameAssemblies": {
+    "Decennium.Foundation.Core.dll": "91ecd1eb454cd46abf2b20deeb88700ea74041ad801e996c4a11c02400e0a88e",
+    "Decennium.Foundation.LabModel.dll": "93cb0575739f5c2a7fcdf5dd4777cd9e45539bc1771adc7cc0740d6ef3fbe627",
+    "Decennium.Foundation.Persistence.dll": "9175369c9efcd85b62a3fb8d6351c7c5b85efabc7bd3d251067ba33ae680981c",
+    "Decennium.Foundation.UnityLaboratory.dll": "c644a3f5f6eace6943fba12054a6a4b84d7ecc8c9b2495894270ebfedf24267d",
+    "Decennium.Placeholders.dll": "7640a4f50650240cbb0c5267e69d470f87cdefbbb37364749458c4012f2b8e56"
+  },
+  "start": 1,
+  "end": 527,
+  "contiguous": true,
+  "exceptions": 0,
+  "units": "Milliseconds. Commits exclude player decision time. Queued and endOfFrame measure internal command dispatch start to task scheduling and Unity end of frame only. They do not measure input-to-photon latency. Synchronous commits can lack dispatch records.",
+  "sides": {
+    "enemy": {
+      "count": 181,
+      "uiMs": {
+        "medianMs": 7.4,
+        "p95Ms": 17.3,
+        "maxMs": 24.7
+      },
+      "totalMs": {
+        "medianMs": 173.3,
+        "p95Ms": 298.3,
+        "maxMs": 430.6
+      },
+      "optionsMs": {
+        "medianMs": 1.4,
+        "p95Ms": 67.6,
+        "maxMs": 244.0
+      },
+      "commandMs": {
+        "medianMs": 147.1,
+        "p95Ms": 221.5,
+        "maxMs": 268.5
+      }
+    },
+    "player": {
+      "count": 345,
+      "uiMs": {
+        "medianMs": 6.7,
+        "p95Ms": 19.5,
+        "maxMs": 94.2
+      },
+      "totalMs": {
+        "medianMs": 202.1,
+        "p95Ms": 328.1,
+        "maxMs": 734.8
+      },
+      "optionsMs": {
+        "medianMs": 38.4,
+        "p95Ms": 143.2,
+        "maxMs": 284.2
+      },
+      "commandMs": {
+        "medianMs": 129.2,
+        "p95Ms": 197.6,
+        "maxMs": 537.4
+      }
+    }
+  },
+  "dispatch": {
+    "dispatches": 523,
+    "rendered": 523,
+    "ambiguousFrames": [],
+    "sides": {
+      "enemy": {
+        "matched": 181,
+        "unpaired": 0,
+        "queued": {
+          "medianMs": 0.7,
+          "p95Ms": 1.3,
+          "maxMs": 4.6
+        },
+        "endOfFrame": {
+          "medianMs": 13.1,
+          "p95Ms": 17.3,
+          "maxMs": 30.8
+        }
+      },
+      "player": {
+        "matched": 342,
+        "unpaired": 3,
+        "queued": {
+          "medianMs": 0.9,
+          "p95Ms": 2.2,
+          "maxMs": 13.9
+        },
+        "endOfFrame": {
+          "medianMs": 15.9,
+          "p95Ms": 30.1,
+          "maxMs": 86.2
+        }
+      }
+    }
+  },
+  "mouseDown": {
+    "scope": "Mouse down observed in Unity world handler to end of frame only. Over HUD and busy are sampled labels, not outcomes. Does not measure physical input, command acceptance, motion onset, visible display or ignored clicks.",
+    "inputs": 271,
+    "acks": 271,
+    "ambiguousFrames": [],
+    "missingAck": 0,
+    "unmatchedAck": 0,
+    "all": {
+      "uniqueInputFrames": 271,
+      "matched": 271,
+      "endOfFrame": {
+        "medianMs": 18.1,
+        "p95Ms": 42.5,
+        "maxMs": 261.3
+      }
+    },
+    "overHud": {
+      "uniqueInputFrames": 160,
+      "matched": 160,
+      "endOfFrame": {
+        "medianMs": 15.05,
+        "p95Ms": 32.5,
+        "maxMs": 85.3
+      }
+    },
+    "world": {
+      "uniqueInputFrames": 111,
+      "matched": 111,
+      "endOfFrame": {
+        "medianMs": 21.9,
+        "p95Ms": 43.1,
+        "maxMs": 261.3
+      }
+    },
+    "busy": {
+      "uniqueInputFrames": 2,
+      "matched": 2,
+      "endOfFrame": {
+        "medianMs": 19.9,
+        "p95Ms": 32.0,
+        "maxMs": 32.0
+      }
+    },
+    "idle": {
+      "uniqueInputFrames": 269,
+      "matched": 269,
+      "endOfFrame": {
+        "medianMs": 18.1,
+        "p95Ms": 42.5,
+        "maxMs": 261.3
+      }
+    },
+    "cross": [
+      {
+        "overHud": true,
+        "busy": true,
+        "uniqueInputFrames": 1,
+        "matched": 1,
+        "endOfFrame": {
+          "medianMs": 32.0,
+          "p95Ms": 32.0,
+          "maxMs": 32.0
+        }
+      },
+      {
+        "overHud": true,
+        "busy": false,
+        "uniqueInputFrames": 159,
+        "matched": 159,
+        "endOfFrame": {
+          "medianMs": 14.9,
+          "p95Ms": 34.9,
+          "maxMs": 85.3
+        }
+      },
+      {
+        "overHud": false,
+        "busy": true,
+        "uniqueInputFrames": 1,
+        "matched": 1,
+        "endOfFrame": {
+          "medianMs": 7.8,
+          "p95Ms": 7.8,
+          "maxMs": 7.8
+        }
+      },
+      {
+        "overHud": false,
+        "busy": false,
+        "uniqueInputFrames": 110,
+        "matched": 110,
+        "endOfFrame": {
+          "medianMs": 22.05,
+          "p95Ms": 43.1,
+          "maxMs": 261.3
+        }
+      }
+    ]
+  },
+  "build14": {
+    "dispatch": {
+      "dispatches": 512,
+      "rendered": 512,
+      "ambiguousFrames": [],
+      "sides": {
+        "enemy": {
+          "matched": 174,
+          "unpaired": 0,
+          "queued": {
+            "medianMs": 0.8,
+            "p95Ms": 1.6,
+            "maxMs": 28.1
+          },
+          "endOfFrame": {
+            "medianMs": 14.8,
+            "p95Ms": 22.5,
+            "maxMs": 41.5
+          }
+        },
+        "player": {
+          "matched": 338,
+          "unpaired": 4,
+          "queued": {
+            "medianMs": 0.9,
+            "p95Ms": 2.1,
+            "maxMs": 52.2
+          },
+          "endOfFrame": {
+            "medianMs": 17.1,
+            "p95Ms": 31.0,
+            "maxMs": 69.9
+          }
+        }
+      }
+    },
+    "dispatchSha256": "05ed61d031430bdc109e953846c4287d826fd5e8d2dfa4bc1be817dd53bd630e",
+    "parent": "8712317b0e96783d1ca1504510674bf2ee4684f0",
+    "summarySha256": "9dd2b2a7390df8ee49e38448a6f2530747a3fa1515d099c2b04c293e5d12ea8e",
+    "commitsSha256": "5b54433fc76bc123389b570d78731806136b23e8e2733eaec696fa5bd8ef78c0",
+    "sides": {
+      "enemy": {
+        "count": 174,
+        "uiMs": {
+          "medianMs": 7.7,
+          "p95Ms": 14.2,
+          "maxMs": 18.7
+        },
+        "totalMs": {
+          "medianMs": 210.35,
+          "p95Ms": 361.9,
+          "maxMs": 462.9
+        },
+        "optionsMs": {
+          "medianMs": 2.2,
+          "p95Ms": 98.5,
+          "maxMs": 236.0
+        },
+        "commandMs": {
+          "medianMs": 179.45,
+          "p95Ms": 249.8,
+          "maxMs": 293.9
+        }
+      },
+      "player": {
+        "count": 342,
+        "uiMs": {
+          "medianMs": 7.7,
+          "p95Ms": 15.0,
+          "maxMs": 121.3
+        },
+        "totalMs": {
+          "medianMs": 220.35,
+          "p95Ms": 340.9,
+          "maxMs": 616.2
+        },
+        "optionsMs": {
+          "medianMs": 45.85,
+          "p95Ms": 140.8,
+          "maxMs": 272.6
+        },
+        "commandMs": {
+          "medianMs": 141.25,
+          "p95Ms": 220.4,
+          "maxMs": 386.9
+        }
+      }
+    },
+    "note": "Dispatch timings were recovered from the local Build14 log whose launch and every commit row match the published manual log extract. Separate Windows manual encounters. Decisions, revision counts and machine load can differ. Descriptive only."
+  }
+}

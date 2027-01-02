@@ -1,0 +1,96 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+
+public static class OptionControl {
+    const BindingFlags Hidden=BindingFlags.NonPublic|BindingFlags.Instance;
+    static readonly PropertyInfo FP=typeof(Command).GetProperty("Fingerprint",Hidden);
+    static object Key(Command c)=>new {c.Actor,c.Id,c.ExpectedRevision,c.X,c.Y,c.Target,kind=c.Kind.ToString(),fingerprint=(string)FP.GetValue(c)};
+    static long Now()=>Stopwatch.GetTimestamp();
+    static long Us(long t)=>(Now()-t)*1000000/Stopwatch.Frequency;
+    static long Bytes()=>GC.GetAllocatedBytesForCurrentThread();
+    static string Hash(byte[] bytes)=>Convert.ToHexString(SHA256.HashData(bytes));
+    static void Check(bool ok,string msg){if(!ok)throw new InvalidOperationException(msg);}
+    static string Error(Action action){
+        try{action();return "Success";}catch(TargetInvocationException ex){return ex.InnerException.GetType().Name;}
+        catch(Exception ex){return ex.GetType().Name;}
+    }
+    static object NegativeControls(CampfireSourceSession game,string actor){
+        // Detached fixtures only. No changed receipt, journal or grant enters submission.
+        var s=game.Capture();
+        var policy=(TestOnlySharedWorldPolicy)typeof(CampfireSourceSession).GetField("policy",Hidden).GetValue(game);
+        var grant=CampfireSourceScenario.PlayerAuthority();
+        string Discover(Snapshot at)=>Hash(JsonSerializer.SerializeToUtf8Bytes(policy.DiscoverCommands(at,grant,actor).Select(Key).ToArray()));
+        var normal=Discover(s);
+        var swapped=s.Copy();Array.Reverse(swapped.Receipts);
+        Check(Discover(swapped)==normal,"changed menu for unsorted receipts");
+        var conflict=s.Copy();var first=conflict.Receipts[0];
+        conflict.Receipts.Skip(1).First(r=>r.Principal!=first.Principal).Id=first.Id;
+        string duplicate=Error(()=>Discover(conflict));
+        Check(duplicate=="InvalidOperationException","duplicate id was hidden");
+        var simulation=(Simulation)typeof(CampfireSourceSession).GetField("simulation",Hidden).GetValue(game);
+        var bridge=typeof(Simulation).GetMethod("TryReadCampfireOptionsV1",Hidden).MakeGenericMethod(typeof(string));
+        var other=new SnapshotCodec().Decode(new SnapshotCodec().Encode(s));
+        Func<Snapshot,NativeReadContextV1,Func<Authority,Command,NativeCommandAssessmentV1>,string> inspect=(current,context,assess)=>{
+            object projection=context.Projection;
+            var type=projection.GetType();
+            var covers=type.GetMethod("Covers",Hidden);
+            var find=type.GetMethod("Find",Hidden);
+            bool Covered(Snapshot snapshot)=>(bool)covers.Invoke(projection,new object[]{snapshot});
+            var shuffled=current.Copy();
+            Array.Reverse(shuffled.Conditions);
+            var shorter=current.Copy();
+            shorter.Conditions=shorter.Conditions.Skip(1).ToArray();
+            Check(Covered(current)&&!Covered(shuffled)&&!Covered(shorter)&&Covered(current),"coverage changed");
+            foreach(var journal in current.Conditions)
+                Check(find.Invoke(projection,new object[]{journal})!=null,"missing current journal");
+            return Error(()=>find.Invoke(projection,new object[]{other.Conditions[0]}));
+        };
+        var args=new object[]{inspect,null};
+        Check((bool)bridge.Invoke(simulation,args),"condition identity check");
+        Check((string)args[1]=="InvalidOperationException","foreign journal was accepted");
+        return new{normal,duplicate,foreign=args[1],coverage=true};
+    }
+    public static string Run(string root,int passes) {
+        byte[] saved=File.ReadAllBytes(Path.Combine(root,"start.ddsave"));
+        var input=File.ReadLines(Path.Combine(root,"details.jsonl")).Take(16).Select(l=>JsonDocument.Parse(l).RootElement).ToArray();
+        var rows=new List<object>();object controls=null;
+        for(int pass=0;pass<passes;pass++){
+            var game=new CampfireSourceSession(seed:1,saved:saved);
+            Check(game.Capture().Revision==518&&saved.SequenceEqual(game.Save()),"bad checkpoint");
+            foreach(var line in input){
+                var fields=line.GetProperty("command");
+                var receipt=new CommandReceipt{Principal=line.GetProperty("Principal").GetString(),Revision=line.GetProperty("Revision").GetInt64(),
+                    Id=fields.GetProperty("Id").GetString(),Fingerprint=fields.GetProperty("fingerprint").GetString()};
+                var command=CommandHistory.Read(receipt);
+                if(pass==0&&receipt.Revision==523)controls=NegativeControls(game,command.Actor);
+                long a=Bytes(),t=Now();
+                var options=game.Options(command.Actor);
+                long optionsUs=Us(t),optionsBytes=Bytes()-a;
+                var cards=game.ActionCards(command.Actor).Select(card=>new{kind=card.Kind.ToString(),card.Available,card.BlockedReason,card.NativeReason,
+                    card.Description,card.EquipmentGuidance,choices=card.AvailableCommands.Select(Key).ToArray()}).ToArray();
+                var keys=options.Select(Key).ToArray();
+                Check(options.Any(c=>c.MatchesReceipt(receipt))&&options.Count==line.GetProperty("options").GetArrayLength(),"options r"+receipt.Revision);
+                string menu=Hash(JsonSerializer.SerializeToUtf8Bytes(new{keys,cards}));
+                a=Bytes();t=Now();
+                var answer=receipt.Principal=="camp.enemies"?game.StepEnemy():game.SubmitPlayer(command);
+                long submitUs=Us(t),submitBytes=Bytes()-a;
+                var at=game.Capture();var actual=at.Receipts.Last();
+                Check(answer.Outcome==Outcome.Committed&&actual.Principal==receipt.Principal&&command.MatchesReceipt(actual),"commit r"+receipt.Revision);
+                string save=Hash(game.Save());
+                Check(save==line.GetProperty("save").GetString()&&at.RandomState==line.GetProperty("RandomState").GetUInt32(),"trace r"+receipt.Revision);
+                rows.Add(new {pass,revision=at.Revision,actor=command.Actor,kind=command.Kind.ToString(),count=options.Count,menu,save,
+                    random=at.RandomState,optionsUs,optionsBytes,submitUs,submitBytes});
+            }
+        }
+        Check(controls!=null&&rows.Count==passes*16,"incomplete controls");
+        return JsonSerializer.Serialize(new{checkpoint=Hash(saved),controls,rows});
+    }
+}
