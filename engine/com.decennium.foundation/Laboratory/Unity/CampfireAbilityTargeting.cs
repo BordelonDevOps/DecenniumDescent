@@ -841,7 +841,7 @@ namespace Decennium.Foundation.Laboratory
                 :!pointed?ground?"Choose a marked point":targetingKind==CommandKind.AttackMeleeWeapon
                     ?"Choose a target · approach if out of reach":"Choose a marked character"
                 :valid?opening?"Click to declare · initiative comes first":"Click to confirm"
-                :canApproach?"Click to approach · attack checked in reach"
+                :canApproach?"Click to approach · confirm in reach"
                 :ground?"Choose a marked point":"Choose a marked character";
             if(CampfireCommanderProfile.IsCommand(targetingKind.Value))hint=CommanderHint(option);
             if(targetingKind==CommandKind.UseCunningMovement)hint=CunningHint(option,pointed);
@@ -957,7 +957,7 @@ namespace Decennium.Foundation.Laboratory
             approaching=false;approachTarget=null;RefreshTargeting();
             var body=presentation.Actors.Single(x=>x.Id==target);PreviewAbilityTarget(target,body.X,body.Y);
             if(AimIsValid&&CampfireScoutedProfile.Staging(presentation))feedback.text="In position. Click your target to start the ambush.";
-            else if(AimIsValid&&(string.IsNullOrEmpty(approachVariant)||approachVariant==targetVariant))ConfirmAbilityTarget();
+            else if(AimIsValid&&(string.IsNullOrEmpty(approachVariant)||approachVariant==targetVariant))PreviewArrivalAttack(target);
             else feedback.text=AimIsValid?"Check the weapon mode, then click the target to attack.":"Movement stopped. The selected attack is unavailable from here.";
             approachVariant=null;return true;
         }

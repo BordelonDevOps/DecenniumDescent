@@ -134,7 +134,7 @@ namespace Decennium.Foundation.Laboratory
                     else if(openingForecast!=null&&!openingForecast.Exact)
                         executeButton.tooltip="Odds unavailable. The defender’s response to Hide is private.";
                     if(warning!="")executeButton.tooltip+=warning;
-                    if(openingForecast!=null)Text(approachButtons,OddsSummary(openingForecast),"opening-odds");
+                    if(openingForecast!=null)Text(approachButtons,OddsSummary(openingForecast),"opening-odds").pickingMode=PickingMode.Ignore;
                 }
                 var discard=options.FirstOrDefault(c=>c.Kind==CommandKind.DiscardCampfireOpening);
                 if(discard!=null)AddButton(approachButtons,"Discard opening",()=>Execute(discard),"approach-button");

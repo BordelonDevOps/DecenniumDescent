@@ -273,11 +273,95 @@ namespace Decennium.Foundation.Laboratory
             BuildPoisonTray();
             BuildTurnControls(menu);
             InstallCampfireTrim();
+            // Ignore the entire decoration, including UI Toolkit's own progress
+            // children. The header also contains actual preparation controls.
+            MakeStatusTransparent(header);
+            MakeStatusTransparent(targetPanel);
+            InstallInputNotice();
             if(pendingCommand==null){
                 if(presentation==null)Log("Party ready at the camp perimeter.");
                 Refresh();
             }
         }
+        internal static void MakeStatusTransparent(VisualElement element)
+        {
+            if(element is Button||element is Toggle||element is DropdownField||element is ScrollView)return;
+            element.pickingMode=PickingMode.Ignore;
+            for(int i=0;i<element.hierarchy.childCount;i++)MakeStatusTransparent(element.hierarchy[i]);
+        }
+
+        private Label inputNotice;
+        private float inputNoticeUntil;
+        private int busyPressFrame=-1,hudPressFrame=-1,noticeFrame=-1;
+        internal bool HudOwnsPress=>hudPressFrame==Time.frameCount;
+        private void InstallInputNotice()
+        {
+            inputNotice=new Label {name="campfire-input-notice",pickingMode=PickingMode.Ignore};
+            var style=inputNotice.style;
+            style.position=Position.Absolute;style.top=Length.Percent(22);
+            style.alignSelf=Align.Center;style.unityTextAlign=TextAnchor.MiddleCenter;
+            style.fontSize=14;style.color=new Color(1,.86f,.59f);
+            style.backgroundColor=new Color(.052f,.075f,.086f,.95f);
+            style.paddingLeft=style.paddingRight=14;style.paddingTop=style.paddingBottom=5;
+            style.borderBottomLeftRadius=style.borderBottomRightRadius=10;
+            style.borderTopLeftRadius=style.borderTopRightRadius=10;
+            style.display=DisplayStyle.None;
+            panel.Add(inputNotice);
+            panel.RegisterCallback<PointerDownEvent>(e=>{
+                if(e.button!=0)return;
+                hudPressFrame=Time.frameCount;
+                // The Auto Party handoff has its own cancellation protocol.
+                var hit=e.target as VisualElement;
+                if(partySwitch!=null&&(hit==partySwitch||hit!=null&&partySwitch.Contains(hit)))return;
+                if(ConsumeBusyPress())e.StopImmediatePropagation();
+            },TrickleDown.TrickleDown);
+        }
+
+        private void Notice(string text)
+        {
+            if(inputNotice==null)return;
+            noticeFrame=Time.frameCount;
+            inputNotice.text=text;
+            inputNotice.style.display=DisplayStyle.Flex;
+            inputNotice.BringToFront();
+            inputNoticeUntil=Time.unscaledTime+1.05f;
+        }
+
+        // A click during a worker submission belongs to the old state, even
+        // when Update publishes the result before the world processes input.
+        internal bool ConsumeBusyPress()
+        {
+            if(busyPressFrame==Time.frameCount)return true;
+            if(pendingCommand==null)return false;
+            busyPressFrame=Time.frameCount;
+            Notice("Resolving action · click again when ready");
+            return true;
+        }
+
+        internal void ExplainWorldLock()
+        {
+            Notice(presentation?.SourceApproach?.PendingActivity!=null?"Finish or cancel preparation first"
+                :responseActor!=null?"Resolve the pending response first"
+                :awaitingStance?"Choose a stance first"
+                :ChoosingDoses?"Finish choosing poison first"
+                :presentation?.Encounter!=null?"Wait for your turn or resolve the current choice"
+                :"Finish the current choice first");
+        }
+
+        internal void ObservePrimaryPress(bool overHud)
+        {
+            if(!measure)return;
+            int frame=Time.frameCount;
+            double start=Stamp();
+            Debug.Log($"CampfireInput frame={frame} busy={(InputBusy||busyPressFrame==frame?1:0)} overHud={(overHud?1:0)}");
+            StartCoroutine(MeasureInputFrame(frame,start));
+        }
+        private System.Collections.IEnumerator MeasureInputFrame(int frame,double start)
+        {
+            yield return new WaitForEndOfFrame();
+            Debug.Log($"CampfireAck frame={frame} ms={Stamp()-start:F1}");
+        }
+
         private static VisualElement Box(VisualElement parent,string name,string css)
         {var value=new VisualElement {name=name};value.AddToClassList(css);parent.Add(value);return value;}
         private static Image Portrait(VisualElement parent,string actor,string name,string css)
@@ -421,6 +505,9 @@ namespace Decennium.Foundation.Laboratory
                 if(clear!=null){CancelNavigation();HideContext();HideAbilityTooltip();ExecuteCurrentOption(clear,source);return;}
             }
             if(kind==CommandKind.ReloadRepeatingCrossbow){ActivateSoldierReload(source);return;}
+            if(kind==CommandKind.Hide&&presentation.SourceApproach?.PendingActivity!=null){
+                ExplainWorldLock();return;
+            }
             if(kind==CommandKind.Hide&&source==CommandSource.Hud&&OpeningHideWait() is Command wait){
                 WaitThenHide(wait);return;
             }
@@ -1392,9 +1479,14 @@ namespace Decennium.Foundation.Laboratory
                 if(frameStart>0&&(now-frameStart)>.1)Debug.Log($"CampfireFrame frame={Time.frameCount} gapMs={(now-frameStart)*1000:F1}");
                 frameStart=now;
             }
+            bool press=UnityEngine.InputSystem.Mouse.current?.leftButton.wasPressedThisFrame==true;
+            if(inputNotice!=null&&inputNotice.style.display!=DisplayStyle.None
+                &&(Time.unscaledTime>=inputNoticeUntil||press&&noticeFrame!=Time.frameCount))
+                inputNotice.style.display=DisplayStyle.None;
             bool cancelled=ConsumeCancelInput();
             if(pendingCommand!=null){
                 if(!pendingCommand.IsCompleted)return;
+                if(press&&!cancelled)ConsumeBusyPress();
                 if(panel==null)Initialize();
                 var publish=publishCommand;publishCommand=null;pendingCommand=null;pendingStep=null;
                 UnlockCommandControls();

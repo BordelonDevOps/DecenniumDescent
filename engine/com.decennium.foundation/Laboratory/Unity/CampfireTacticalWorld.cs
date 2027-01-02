@@ -1143,6 +1143,12 @@ namespace Decennium.Foundation.Laboratory
             var document=view.GetComponent<UIDocument>();var root=document.rootVisualElement;
             var uiPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
             var picked=root.panel.Pick(uiPoint);bool overUi=picked!=null&&picked!=root&&picked.name!="campfire-panel";
+            if(mouse.leftButton.wasPressedThisFrame){
+                view.ObservePrimaryPress(overUi||view.HudOwnsPress);
+                if(view.HudOwnsPress||(!overUi||picked.name!="party-switch")&&view.ConsumeBusyPress()){
+                    heldPointer=point;ClearWorldAim();UpdateHoverTarget(null);return;
+                }
+            }
             if(overUi){heldPointer=point;ClearWorldAim();UpdateHoverTarget(null);return;}
             if(mouse.middleButton.isPressed){
                 var drag=mouse.delta.ReadValue();
@@ -1188,8 +1194,10 @@ namespace Decennium.Foundation.Laboratory
             if(!view.CanIssueWorldIntent){
                 UpdateHoverTarget(pointed?.Id);
                 ClearWorldAim();
-                if(mouse.leftButton.wasPressedThisFrame&&pointed!=null&&CampfireSourceScenario.Party.Contains(pointed.Id))
-                    view.SelectActor(pointed.Id);
+                if(mouse.leftButton.wasPressedThisFrame){
+                    if(pointed!=null&&CampfireSourceScenario.Party.Contains(pointed.Id))view.SelectActor(pointed.Id);
+                    else view.ExplainWorldLock();
+                }
                 return;
             }
             var ground=new Plane(Vector3.up,Vector3.zero);

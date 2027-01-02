@@ -26,7 +26,161 @@ namespace Decennium.Foundation.Laboratory.Tests
             Assert.IsFalse(Commit(null,20,true));
         }
 
+        [Test]
+        public void ArrivalPreviewRequiresExactMeleeChoiceAndAnotherRenderedFrame()
+        {
+            const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
+            var preview=typeof(CampfireAmbushView).GetMethod("CanPreviewArrival",flags);
+            var commit=typeof(CampfireTacticalWorld).GetMethod("CanCommitAimedAttack",flags);
+            var actor=CampfireSourceRosterContent.Paladin;
+            var first=CampfireSourceScenario.Enemies[0];
+            var second=CampfireSourceScenario.Enemies[1];
+            Command Strike(string foe)=>new Command("arrival",actor,6,CommandKind.AttackMeleeWeapon,foe);
+            var strike=Strike(first);
+            bool CanPreview(Command current,Command shown,string mover,string target,long revision)
+                =>(bool)preview.Invoke(null,new object[]{current,shown,mover,target,revision});
+            Assert.IsTrue(CanPreview(strike,strike,actor,first,6));
+            Assert.IsFalse(CanPreview(null,null,actor,first,6));
+            Assert.IsFalse(CanPreview(strike,Strike(first),actor,first,6),"Same fields from a replaced option list.");
+            Assert.IsFalse(CanPreview(strike,strike,actor,second,6));
+            Assert.IsFalse(CanPreview(strike,strike,CampfireSourceRosterContent.Thief,first,6));
+            Assert.IsFalse(CanPreview(strike,strike,actor,first,7));
+            var spell=new Command("other",actor,6,CommandKind.UseDivineSmite,first);
+            Assert.IsFalse(CanPreview(spell,spell,actor,first,6));
+            bool CanCommit(Command now,int shownFrame,bool selected)
+                =>(bool)commit.Invoke(null,new object[]{now,strike,shownFrame,21,selected});
+            Assert.IsFalse(CanCommit(strike,21,true),"Arrival and confirmation cannot share a frame.");
+            Assert.IsFalse(CanCommit(Strike(second),20,true),"A rapid retarget cannot consume another foe’s preview.");
+            Assert.IsFalse(CanCommit(strike,20,false),"Cancellation removes selection.");
+            Assert.IsTrue(CanCommit(strike,20,true));
+        }
+
+        [Test]
+        public void ApproachArrivalLeavesMeleeAimedWithoutSubmitting()
+        {
+            // Detached HUD input. This legacy encounter has no forecast, and
+            // these geometry and attack choices are never submitted to native.
+            var session=new CampfireSourceSession(seed:1,fireHazard:true);
+            var before=session.Save();
+            var state=session.Capture();
+            string actor=CampfireSourceRosterContent.Paladin;
+            string first=CampfireSourceScenario.Enemies[0],second=CampfireSourceScenario.Enemies[1];
+            state.Actors=new[]{new ActorState{Id=actor,X=2,Y=3},new ActorState{Id=first,X=3,Y=2},
+                new ActorState{Id=second,X=3,Y=4}};
+            Command Strike(string target)=>new Command("preview",actor,state.Revision,CommandKind.AttackMeleeWeapon,target);
+            var go=new UnityEngine.GameObject("Arrival HUD controls");
+            try{
+                var view=go.AddComponent<CampfireAmbushView>();
+                const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+                void Set(string field,object value)=>typeof(CampfireAmbushView).GetField(field,flags).SetValue(view,value);
+                Set("session",session);Set("panel",new VisualElement());Set("feedback",new Label());
+                Set("presentation",state);Set("selected",actor);Set("worldIntentEnabled",true);
+                Set("options",new[]{Strike(first),Strike(second)});
+                void Approach(){
+                    Set("targetingKind",CommandKind.AttackMeleeWeapon);Set("approachTarget",first);
+                    Set("approaching",true);
+                }
+                Approach();
+                view.ShowTargetActions(first);
+                Assert.AreEqual(CommandKind.AttackMeleeWeapon,view.TargetingKind);
+                Assert.AreEqual(first,view.AimedActor);
+                Assert.IsTrue(view.AimIsValid);
+                Assert.IsFalse(view.InputBusy,"Arrival must never submit the strike.");
+                view.PreviewAbilityTarget(second,3,4);
+                Assert.AreEqual(second,view.AimedActor);
+                Assert.IsTrue(view.AimIsValid);
+                view.CancelNavigation();
+                Assert.IsFalse(view.IsTargeting||view.HasAim||view.ConfirmAbilityTarget());
+                Approach();
+                Set("worldIntentEnabled",false); // Pending response owns the input.
+                view.ShowTargetActions(first);
+                Assert.IsFalse(view.IsTargeting||view.HasAim);
+                Set("worldIntentEnabled",true);
+                Assert.IsFalse(view.ConfirmAbilityTarget(),"Restoring control cannot revive an interrupted approach.");
+                Approach();
+                Set("options",Array.Empty<Command>());
+                view.ShowTargetActions(first);
+                Assert.IsFalse(view.AimIsValid,"An unavailable weapon must not select a replacement.");
+                Assert.IsFalse(view.InputBusy);
+                CollectionAssert.AreEqual(before,session.Save());
+            }finally{UnityEngine.Object.DestroyImmediate(go);}
+        }
+
         private sealed class HealingTestWindow : UnityEditor.EditorWindow { }
+
+        [TestCase(1024,640)]
+        [TestCase(1600,900)]
+        public void StatusChildrenPassThroughButControlsRetainClicks(int width,int height)
+        {
+            var window=UnityEngine.ScriptableObject.CreateInstance<HealingTestWindow>();
+            try{
+                window.position=new UnityEngine.Rect(0,0,width,height);
+                window.Show();
+                var root=window.rootVisualElement;
+                var stage=new VisualElement {pickingMode=PickingMode.Ignore};
+                stage.style.width=width;stage.style.height=height;
+                root.Add(stage);
+                var field=new Button();
+                field.StretchToParentSize();stage.Add(field);
+                var header=new VisualElement();
+                header.style.width=width*.3f;header.style.height=height*.22f;
+                stage.Add(header);
+                var status=new Label("Hidden");
+                status.style.height=22;
+                header.Add(status);
+                var hp=new ProgressBar {value=40};
+                hp.style.height=20;header.Add(hp);
+                var gear=new Button {text="Gear"};
+                gear.style.width=100;gear.style.height=25;header.Add(gear);
+                var method=typeof(CampfireAmbushView).GetMethod("MakeStatusTransparent",
+                    System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic);
+                method.Invoke(null,new object[]{header});
+                void CheckTree(VisualElement item){
+                    if(item==gear)return;
+                    Assert.AreEqual(PickingMode.Ignore,item.pickingMode,item.name);
+                    for(int i=0;i<item.hierarchy.childCount;i++)CheckTree(item.hierarchy[i]);
+                }
+                CheckTree(header);
+                Assert.AreEqual(PickingMode.Position,gear.pickingMode);
+                Assert.AreEqual(PickingMode.Position,field.pickingMode);
+                Assert.IsNotNull(root.panel);
+                // Pick forces a panel layout before reading world bounds.
+                root.panel.Pick(new UnityEngine.Vector2(8,8));
+                Assert.AreEqual(width,stage.layout.width,1f);
+                Assert.AreSame(field,root.panel.Pick(status.worldBound.center));
+                Assert.AreSame(field,root.panel.Pick(hp.worldBound.center));
+                Assert.AreSame(gear,root.panel.Pick(gear.worldBound.center));
+                gear.SetEnabled(false);
+                Assert.AreSame(gear,root.panel.Pick(gear.worldBound.center),"Disabled controls still shield the map.");
+            }finally{window.Close();}
+        }
+
+        [Test]
+        public void BusyPressIsAcknowledgedOnceAndCannotCrossPublication()
+        {
+            var go=new UnityEngine.GameObject("Busy input checks");
+            try{
+                var view=go.AddComponent<CampfireAmbushView>();
+                var root=new VisualElement();
+                const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+                void Set(string key,object value)=>typeof(CampfireAmbushView).GetField(key,flags).SetValue(view,value);
+                object Invoke(string key)=>typeof(CampfireAmbushView).GetMethod(key,flags).Invoke(view,null);
+                Set("panel",root);Invoke("InstallInputNotice");
+                var notice=root.Q<Label>("campfire-input-notice");
+                Assert.AreEqual(PickingMode.Ignore,notice.pickingMode);
+                Assert.IsFalse((bool)Invoke("ConsumeBusyPress"));
+                var worker=new System.Threading.Tasks.TaskCompletionSource<CommandResult>();
+                Set("pendingCommand",worker.Task);
+                Assert.IsTrue((bool)Invoke("ConsumeBusyPress"));
+                StringAssert.Contains("click again",notice.text);
+                Assert.AreEqual(DisplayStyle.Flex,notice.style.display.value);
+                Set("pendingCommand",null);
+                Assert.IsTrue((bool)Invoke("ConsumeBusyPress"),"Same-frame release cannot apply that press to a new state.");
+                Set("busyPressFrame",UnityEngine.Time.frameCount-1);
+                Assert.IsFalse((bool)Invoke("ConsumeBusyPress"),"A fresh click must work, even at the same pixel.");
+                Assert.AreEqual(1,root.childCount);
+            }finally{UnityEngine.Object.DestroyImmediate(go);}
+        }
 
         [Test]
         public void HealingPickersKeepChoicesAndDoNotCommitWhenEdited()

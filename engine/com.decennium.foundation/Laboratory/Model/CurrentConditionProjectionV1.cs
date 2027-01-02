@@ -36,8 +36,17 @@ namespace Decennium.Foundation.Laboratory
             => current != null && current.Revision == Stamp.Revision && current.SchemaVersion == Stamp.SchemaVersion
                 && current.WireSchemaVersion == Stamp.WireSchemaVersion && current.RuleClock == Stamp.RuleClock
                 && current.ContentFingerprint == Stamp.ContentFingerprint && current.TestOnly == Stamp.TestOnly
-                && current.Conditions.Length == entries.Length
-                && current.Conditions.Select((journal, index) => ReferenceEquals(journal, entries[index].Journal)).All(x => x);
+                && SameJournals(current.Conditions);
+
+        // Every read still compares the entire ordered set by identity. Do not
+        // retain a successful check across reads of a mutable detached snapshot.
+        private bool SameJournals(ConditionJournal[] journals)
+        {
+            if (journals.Length != entries.Length) return false;
+            for (int i = 0; i < journals.Length; i++)
+                if (!ReferenceEquals(journals[i], entries[i].Journal)) return false;
+            return true;
+        }
 
         internal ConditionHistory Read(ConditionJournal journal)
             => Find(journal).History;
@@ -52,8 +61,18 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private Entry Find(ConditionJournal journal)
-            => entries.SingleOrDefault(x => ReferenceEquals(x.Journal, journal))
-                ?? throw new InvalidOperationException("The owning condition projection does not cover this journal.");
+        {
+            // Preserve the runtime's original duplicate-match exception on malformed input.
+            static Entry Duplicate(Entry[] rows, ConditionJournal key)
+                => rows.SingleOrDefault(x => ReferenceEquals(x.Journal, key));
+            Entry match = null;
+            foreach (var entry in entries) {
+                if (!ReferenceEquals(entry.Journal, journal)) continue;
+                if (match != null) return Duplicate(entries, journal);
+                match = entry;
+            }
+            return match ?? throw new InvalidOperationException("The owning condition projection does not cover this journal.");
+        }
 
         private sealed class Entry
         {

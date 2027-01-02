@@ -300,29 +300,26 @@ namespace Decennium.Foundation.Laboratory
             var life=presentation.Lives.Single(x=>x.ActorId==actor);
             if(command==null)return .9f;
             if(command.Kind==CommandKind.EndRegularTurn){
-                // Handoffs and stance declarations carry no impact animation.
-                // Allow one short beat before dispatch, in addition to the
-                // next native submission. Never signal a hidden actor's HP.
-                if(!CampfireTacticalWorld.CanDisplayActor(presentation,actor))return .14f;
-                if(life.Dead||life.Hp==0)return CampfireSourceScenario.Party.Contains(actor)?.48f:.065f;
-                return .14f;
+                // Empty initiative slots still pay the full native command, but
+                // add no presentation hold. Keep hidden and live slots alike.
+                if(CampfireTacticalWorld.CanDisplayActor(presentation,actor)&&(life.Dead||life.Hp==0))
+                    return CampfireSourceScenario.Party.Contains(actor)?.48f:0;
+                return .055f;
             }
-            // A Shield declaration and a decline are decisions, not the
-            // strike. Only shorten automatic waits while the original
-            // attacker still owns the pending strike. Its eventual impact,
-            // Cast Shield, and every manual response keep their full beat.
-            if(partyAuto){
-                var ward=presentation.SourceWard;
-                if(ward!=null&&ward.PendingRevision>0&&ward.PendingAttacker==actor){
-                    if(ward.ShieldPending&&command.Kind==CommandKind.AttackCreatureFeature
-                        &&command.Actor==actor&&ward.PendingRevision==presentation.Revision)return .24f;
-                    if(!ward.ShieldPending&&command.Kind==CommandKind.DeclineShield)return .16f;
-                }
-                // These selections update the HUD without an attack clip.
-                if(command.Kind==CommandKind.SelectMercyBeneficiaries
-                    ||command.Kind==CommandKind.DesignateOverwatch)return .32f;
+            var ward=presentation.SourceWard;
+            if(ward!=null&&ward.PendingRevision>0&&ward.PendingAttacker==actor){
+                // Decline leaves the original strike to resolve on a later
+                // command. Never add a second attack beat for the decision.
+                if(!ward.ShieldPending&&command.Kind==CommandKind.DeclineShield)return .05f;
+                if(partyAuto&&ward.ShieldPending&&command.Kind==CommandKind.AttackCreatureFeature
+                    &&command.Actor==actor&&ward.PendingRevision==presentation.Revision)return .24f;
             }
-            if(command.Kind==CommandKind.SelectCombatStance)return .11f;
+            if(partyAuto&&(command.Kind==CommandKind.SelectMercyBeneficiaries
+                ||command.Kind==CommandKind.DesignateOverwatch))return .32f;
+            if(command.Kind==CommandKind.SelectCombatStance)return .025f;
+            if(command.Kind==CommandKind.TacticalStep&&CampfireSourceScenario.Enemies.Contains(command.Actor)
+                &&!CampfireSourceSession.HasPendingResponse(presentation)&&FrontlineImpactTarget==null)
+                return .105f;
             if(command.Kind==CommandKind.BeginWorldStep||command.Kind==CommandKind.TacticalStep)return .23f;
             return .84f;
         }

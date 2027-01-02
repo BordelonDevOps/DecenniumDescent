@@ -7,10 +7,33 @@ using UnityEngine.UIElements;
 
 namespace Decennium.Foundation.Laboratory
 {
-    /// <summary>One deliberate fire decision for the exact displayed state. This is a
-    /// HUD interlock, never a damage prediction or an alternative movement rule.</summary>
+    /// <summary>Player decisions at the boundaries of a route. Movement alone
+    /// authorizes neither entering a fire hazard nor spending an attack.</summary>
     public sealed partial class CampfireAmbushView
     {
+        internal static bool CanPreviewArrival(Command current,Command forecast,string actor,string target,long revision)
+            =>current!=null&&current.Kind==CommandKind.AttackMeleeWeapon&&ReferenceEquals(current,forecast)
+                &&current.Actor==actor&&current.Target==target&&current.ExpectedRevision==revision;
+
+        private void PreviewArrivalAttack(string target)
+        {
+            // The original click selected the approach, not a future paid attack.
+            // RefreshTargeting and PreviewAbilityTarget have recomputed the live
+            // variant, target and forecast after the final step and all reactions.
+            // Only the world pointer can confirm this selection, after it has
+            // actually shown the same forecast. Changing aim clears the selection.
+            var current=ArmedShot;
+            if(CanPreviewArrival(current,PointerForecastOption,selected,target,Revision)){
+                MarkShotPreview(current);
+                SetPresentationHint("In reach. Confirm the strike or press Esc.");
+            }else{
+                // Older profiles do not offer melee forecasts. Keep targeting
+                // open without fabricating odds or committing a fallback attack.
+                heldPreview=null;
+                SetPresentationHint("In reach. Check your target before striking.");
+            }
+        }
+
         private VisualElement firePrompt;
         private int closedFireFrame=-1;
         internal bool FireOwnsInput=>firePrompt!=null||closedFireFrame==Time.frameCount;
@@ -213,7 +236,7 @@ namespace Decennium.Foundation.Laboratory
 
         private void FollowRoute(Snapshot s)
         {
-            Active=true;Hint(target==null?"Moving · Esc to stop":view.IsTargeting?"Approaching · attack checked in reach · Esc to stop":"Approaching · choose an attack in reach");
+            Active=true;Hint(target==null?"Moving · Esc to stop":view.IsTargeting?"Approaching · confirm in reach · Esc to stop":"Approaching · choose an attack in reach");
             // Ground input already has a fresh, validated path. Dispatch through
             // the ordinary gates now, without a second search on the next frame.
             if(isActiveAndEnabled&&target==null&&CampfireScoutedProfile.IsSelected(s))

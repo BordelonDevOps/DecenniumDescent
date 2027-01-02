@@ -86,11 +86,30 @@ namespace Decennium.Foundation.Laboratory
                     yield return Make(CommandKind.HandleMeleeWeapon,crossbow.Id,inventory:new InventoryRequest(new RuleQuantity(1),handling:kind));
             foreach(var kind in new[]{CommandKind.DropProne,CommandKind.StandFromProne,CommandKind.Disengage})yield return Make(kind,turn);
             if(SourceMeleeClassRules.Owns(s,actor,CharacterFeatureIds.CommandStep)) {
-                var action=s.Receipts.OrderByDescending(x=>x.Revision)
+                var action=CommandStepCandidates(s).OrderByDescending(x=>x.Revision)
                     .FirstOrDefault(x=>CommandStepActionReceipt(s,x.Id,actor,s.Encounter.TurnOrdinal,turn)!=null);
                 if(action!=null)foreach(var ally in s.TacticalAllies.Where(x=>x.Includes(actor)).Select(x=>x.Other(actor)).OrderBy(x=>x,StringComparer.Ordinal))
                     yield return Make(CommandKind.OfferCommandStep,ally,combat:new CombatRequest(turn,action.Id));
             }
+        }
+
+        // CommandStepActionReceipt requires a receipt at or after this actor's
+        // current Start. Only prune the prefix in a single encounter with dense
+        // revisions and unambiguous IDs. Core uniqueness is scoped by principal,
+        // but Command Step looks up just the ID. Preserve its existing failure
+        // behavior on collisions and still validate each candidate in full.
+        private static IEnumerable<CommandReceipt> CommandStepCandidates(Snapshot s)
+        {
+            var rows=s.Receipts;
+            if(!CampfireCompletionProfile.IsSelected(s)||s.ClosedEncounters?.Length!=0
+                ||rows==null||rows.Length!=s.Revision||s.Encounter.StartRevisions.Count==0
+                ||s.Encounter.StartRevisions.Count!=s.Encounter.ObservedOrdinals.Count
+                ||s.Encounter.ObservedOrdinals.Last()!=s.Encounter.TurnOrdinal)return rows;
+            var ids=new HashSet<string>(StringComparer.Ordinal);
+            for(int i=0;i<rows.Length;i++)
+                if(rows[i]==null||rows[i].Revision!=i+1||!ids.Add(rows[i].Id))return rows;
+            long start=s.Encounter.StartRevisions.Last();
+            return rows.Where(row=>row.Revision>=start);
         }
     }
 }
