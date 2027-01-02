@@ -1,0 +1,186 @@
+{
+  "launch": "CampfireInfiltration seed=1 revision=1 time=0 doses=3 actor=camp.party.thief phase=Approach",
+  "exeSha256": "0e74ad636ce1132a6165c348645008943dc1a5201978378827adf1d52de0312e",
+  "gameAssemblies": {
+    "Decennium.Foundation.Core.dll": "91ecd1eb454cd46abf2b20deeb88700ea74041ad801e996c4a11c02400e0a88e",
+    "Decennium.Foundation.LabModel.dll": "93cb0575739f5c2a7fcdf5dd4777cd9e45539bc1771adc7cc0740d6ef3fbe627",
+    "Decennium.Foundation.Persistence.dll": "9175369c9efcd85b62a3fb8d6351c7c5b85efabc7bd3d251067ba33ae680981c",
+    "Decennium.Foundation.UnityLaboratory.dll": "0719a37045b7658faee995568a34807eed8b50f40d1dbc427d6e984e1d460b1c",
+    "Decennium.Placeholders.dll": "7640a4f50650240cbb0c5267e69d470f87cdefbbb37364749458c4012f2b8e56"
+  },
+  "start": 1,
+  "end": 57,
+  "contiguous": true,
+  "exceptions": 0,
+  "units": "Milliseconds. Commits exclude player decision time. Queued and endOfFrame measure internal command dispatch start to task scheduling and Unity end of frame only. They do not measure input-to-photon latency. Synchronous commits can lack dispatch records.",
+  "sides": {
+    "enemy": {
+      "count": 12,
+      "uiMs": {
+        "medianMs": 10.5,
+        "p95Ms": 23.3,
+        "maxMs": 23.3
+      },
+      "totalMs": {
+        "medianMs": 135.15,
+        "p95Ms": 390.7,
+        "maxMs": 390.7
+      },
+      "optionsMs": {
+        "medianMs": 1.5,
+        "p95Ms": 230.4,
+        "maxMs": 230.4
+      },
+      "commandMs": {
+        "medianMs": 100.65,
+        "p95Ms": 114.4,
+        "maxMs": 114.4
+      }
+    },
+    "player": {
+      "count": 44,
+      "uiMs": {
+        "medianMs": 7.5,
+        "p95Ms": 37.8,
+        "maxMs": 127.2
+      },
+      "totalMs": {
+        "medianMs": 171.95,
+        "p95Ms": 292.2,
+        "maxMs": 537.5
+      },
+      "optionsMs": {
+        "medianMs": 44.05,
+        "p95Ms": 146.6,
+        "maxMs": 161.5
+      },
+      "commandMs": {
+        "medianMs": 86.95,
+        "p95Ms": 142.1,
+        "maxMs": 485.5
+      }
+    }
+  },
+  "dispatch": {
+    "dispatches": 55,
+    "rendered": 55,
+    "ambiguousFrames": [],
+    "sides": {
+      "enemy": {
+        "matched": 12,
+        "unpaired": 0,
+        "queued": {
+          "medianMs": 0.75,
+          "p95Ms": 1.2,
+          "maxMs": 1.2
+        },
+        "endOfFrame": {
+          "medianMs": 15.9,
+          "p95Ms": 21.6,
+          "maxMs": 21.6
+        }
+      },
+      "player": {
+        "matched": 43,
+        "unpaired": 1,
+        "queued": {
+          "medianMs": 1.0,
+          "p95Ms": 4.7,
+          "maxMs": 24.8
+        },
+        "endOfFrame": {
+          "medianMs": 17.9,
+          "p95Ms": 46.5,
+          "maxMs": 109.1
+        }
+      }
+    }
+  },
+  "mouseDown": {
+    "scope": "Mouse down observed in Unity world handler to end of frame only. Over HUD and busy are sampled labels, not outcomes. Does not measure physical input, command acceptance, motion onset, visible display or ignored clicks.",
+    "inputs": 33,
+    "acks": 33,
+    "ambiguousFrames": [],
+    "missingAck": 0,
+    "unmatchedAck": 0,
+    "all": {
+      "uniqueInputFrames": 33,
+      "matched": 33,
+      "endOfFrame": {
+        "medianMs": 9.8,
+        "p95Ms": 217.8,
+        "maxMs": 303.2
+      }
+    },
+    "overHud": {
+      "uniqueInputFrames": 23,
+      "matched": 23,
+      "endOfFrame": {
+        "medianMs": 7.5,
+        "p95Ms": 81.7,
+        "maxMs": 217.8
+      }
+    },
+    "world": {
+      "uniqueInputFrames": 10,
+      "matched": 10,
+      "endOfFrame": {
+        "medianMs": 22.75,
+        "p95Ms": 303.2,
+        "maxMs": 303.2
+      }
+    },
+    "busy": {
+      "uniqueInputFrames": 0,
+      "matched": 0,
+      "endOfFrame": null
+    },
+    "idle": {
+      "uniqueInputFrames": 33,
+      "matched": 33,
+      "endOfFrame": {
+        "medianMs": 9.8,
+        "p95Ms": 217.8,
+        "maxMs": 303.2
+      }
+    },
+    "cross": [
+      {
+        "overHud": true,
+        "busy": true,
+        "uniqueInputFrames": 0,
+        "matched": 0,
+        "endOfFrame": null
+      },
+      {
+        "overHud": true,
+        "busy": false,
+        "uniqueInputFrames": 23,
+        "matched": 23,
+        "endOfFrame": {
+          "medianMs": 7.5,
+          "p95Ms": 81.7,
+          "maxMs": 217.8
+        }
+      },
+      {
+        "overHud": false,
+        "busy": true,
+        "uniqueInputFrames": 0,
+        "matched": 0,
+        "endOfFrame": null
+      },
+      {
+        "overHud": false,
+        "busy": false,
+        "uniqueInputFrames": 10,
+        "matched": 10,
+        "endOfFrame": {
+          "medianMs": 22.75,
+          "p95Ms": 303.2,
+          "maxMs": 303.2
+        }
+      }
+    ]
+  }
+}
